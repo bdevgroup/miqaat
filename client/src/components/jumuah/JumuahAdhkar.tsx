@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { BookOpen, ExternalLink, Heart, RotateCcw, Clock } from 'lucide-react';
+import { BookOpen, Heart, RotateCcw, Clock } from 'lucide-react';
 import { useTick } from '@/contexts/TickContext';
 import {
   inHourOfAcceptance,
@@ -11,9 +11,8 @@ import {
 } from '@/lib/jumuah';
 import { useI18n } from '@/i18n/useI18n';
 import { cn } from '@/lib/cn';
+import { KahfReaderDialog } from './KahfReaderDialog';
 import type { AppSettings, PrayerTimesResponse } from '@/types';
-
-const KAHF_URL = 'https://quran.com/al-kahf';
 
 /**
  * Friday adhkar panel — Surah Al-Kahf reminder, salawat tasbih, and a
@@ -32,6 +31,7 @@ export function JumuahAdhkar({
   const tz = settings.timezone || undefined;
 
   const [count, setCount] = useState(() => readSalawat(now, tz));
+  const [kahfOpen, setKahfOpen] = useState(false);
 
   // Re-read at midnight rollover so the counter resets visually.
   useEffect(() => {
@@ -51,15 +51,6 @@ export function JumuahAdhkar({
   const resetSalawat = () => {
     setCount(0);
     writeSalawat(now, 0, tz);
-  };
-
-  const openKahf = () => {
-    const api = window.electronAPI;
-    if (api?.openExternal) {
-      api.openExternal(KAHF_URL).catch(() => {});
-    } else {
-      window.open(KAHF_URL, '_blank', 'noopener,noreferrer');
-    }
   };
 
   const acceptanceHour = inHourOfAcceptance(now, prayerTimes, tz);
@@ -101,12 +92,15 @@ export function JumuahAdhkar({
           size="sm"
           variant="outline"
           className="gap-2 self-start"
-          onClick={openKahf}
+          onClick={() => setKahfOpen(true)}
         >
-          <ExternalLink className="h-3.5 w-3.5" />
+          <BookOpen className="h-3.5 w-3.5" />
           {t('jumuah.kahf.cta')}
         </Button>
       </section>
+
+      <KahfReaderDialog open={kahfOpen} onOpenChange={setKahfOpen} />
+
 
       <Separator />
 

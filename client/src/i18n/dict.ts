@@ -675,6 +675,15 @@ export const DICT: Dict = {
   },
   'jumuah.kahf.cta': { en: 'Open Al-Kahf', fr: 'Ouvrir Al-Kahf', ar: 'فتح سورة الكهف' },
 
+  'kahf.loading': { en: 'Loading Surah Al-Kahf…', fr: 'Chargement de la sourate Al-Kahf…', ar: 'جارٍ تحميل سورة الكهف…' },
+  'kahf.error':   {
+    en: 'Could not load the surah. Check your connection and try again.',
+    fr: 'Impossible de charger la sourate. Vérifiez votre connexion et réessayez.',
+    ar: 'تعذّر تحميل السورة. تحقّق من اتصالك وحاول مرة أخرى.',
+  },
+  'kahf.retry':   { en: 'Try again', fr: 'Réessayer', ar: 'إعادة المحاولة' },
+  'kahf.source':  { en: 'Translation', fr: 'Traduction', ar: 'الترجمة' },
+
   'jumuah.salawat.title':    { en: 'Salawat counter', fr: 'Compteur de Salawat', ar: 'عدّاد الصلاة على النبي' },
   'jumuah.salawat.subtitle': { en: 'Tap to send peace upon the Prophet ﷺ', fr: 'Touchez pour envoyer la paix sur le Prophète ﷺ', ar: 'انقر لإرسال الصلاة على النبي ﷺ' },
   'jumuah.salawat.hadith': {
