@@ -7,6 +7,7 @@ import { PrayerTimesModule } from './prayer-times/prayer-times.module';
 import { HijriModule } from './hijri/hijri.module';
 import { QiblaModule } from './qibla/qibla.module';
 import { CustomRecitersModule } from './custom-reciters/custom-reciters.module';
+import { ContentModule } from './content/content.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { CustomRecitersModule } from './custom-reciters/custom-reciters.module';
     HijriModule,
     QiblaModule,
     CustomRecitersModule,
+    ContentModule,
   ],
 })
 export class AppModule {}
