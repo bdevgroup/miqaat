@@ -25,6 +25,7 @@ import { buildCustomReciterId } from '@/lib/reciter';
 import { CustomRecitersPanel } from './CustomRecitersPanel';
 import { PrayerOffsetsPanel } from './PrayerOffsetsPanel';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
+import { SourcesCreditsPanel } from './SourcesCreditsPanel';
 import type { ThemeMode } from '@/types';
 
 // Per-prayer reciter override keys. Sunrise has no override — there's no
@@ -527,6 +528,15 @@ export function SettingsDialog({ settings }: { settings: AppSettings }) {
             </section>
           </>
         )}
+
+        <Separator />
+
+        <section className="flex flex-col gap-3">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            {t('sources.title')}
+          </h3>
+          <SourcesCreditsPanel />
+        </section>
 
         <Separator />
 
