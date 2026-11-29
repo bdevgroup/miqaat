@@ -19,15 +19,27 @@ interface SourceRow {
 }
 
 /**
+ * Which payload table a cache key belongs to. Attribution for every key lives
+ * in the shared `content_sources` table regardless; only the payload is split
+ * per content type so the cache stays legible (migrations 013 + 014).
+ */
+function payloadTableForKey(key: string): string {
+  if (key.startsWith('hadeethenc:')) return 'hadith_cache';
+  if (key.startsWith('quranenc:tafsir:')) return 'tafsir_cache';
+  return 'quran_translations';
+}
+
+/**
  * Desktop ContentCache adapter over better-sqlite3.
  *
- * Stores each @miqaat/content payload in `quran_translations` and its
- * attribution in `content_sources`, both keyed by the same cache key, so a
- * cached verse and its citation always travel together (and survive offline).
- * Writes are wrapped in a transaction so a row never exists without its
- * attribution. `get` never throws on a miss (returns null); a serialization
- * or DB error is logged and surfaced as a miss so a bad cache row can never
- * block a live fetch.
+ * Stores each @miqaat/content payload in a per-type table (Quran text in
+ * `quran_translations`, hadith in `hadith_cache`, tafsir in `tafsir_cache`)
+ * and its attribution in the shared `content_sources`, all keyed by the same
+ * cache key, so a cached item and its citation always travel together (and
+ * survive offline). Writes are wrapped in a transaction so a payload row never
+ * exists without its attribution. `get` never throws on a miss (returns null);
+ * a serialization or DB error is logged and surfaced as a miss so a bad cache
+ * row can never block a live fetch.
  */
 export class SqliteContentCache implements ContentCache {
   private readonly logger = new Logger('ContentCache');
@@ -37,8 +49,9 @@ export class SqliteContentCache implements ContentCache {
   async get<T>(key: string): Promise<CachedEntry<T> | null> {
     try {
       const db = this.database.db;
+      const table = payloadTableForKey(key);
       const payloadRow = db
-        .prepare('SELECT payload, fetched_at FROM quran_translations WHERE cache_key = ?')
+        .prepare(`SELECT payload, fetched_at FROM ${table} WHERE cache_key = ?`)
         .get(key) as PayloadRow | undefined;
       if (!payloadRow) return null;
 
@@ -69,13 +82,23 @@ export class SqliteContentCache implements ContentCache {
     const now = Date.now();
     const payload = JSON.stringify(value);
     const version = meta.version == null ? null : String(meta.version);
+    const table = payloadTableForKey(key);
 
     const tx = db.transaction(() => {
-      db.prepare(
-        `INSERT OR REPLACE INTO quran_translations
-           (cache_key, payload, translation_key, language, version, fetched_at)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-      ).run(key, payload, meta.translationKey ?? null, meta.language, version, now);
+      if (table === 'hadith_cache') {
+        db.prepare(
+          `INSERT OR REPLACE INTO hadith_cache
+             (cache_key, payload, language, fetched_at)
+           VALUES (?, ?, ?, ?)`,
+        ).run(key, payload, meta.language, now);
+      } else {
+        // quran_translations and tafsir_cache share the same column shape.
+        db.prepare(
+          `INSERT OR REPLACE INTO ${table}
+             (cache_key, payload, translation_key, language, version, fetched_at)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+        ).run(key, payload, meta.translationKey ?? null, meta.language, version, now);
+      }
 
       db.prepare(
         `INSERT OR REPLACE INTO content_sources

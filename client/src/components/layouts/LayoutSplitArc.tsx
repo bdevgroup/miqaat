@@ -10,6 +10,7 @@ import { QiblaCard } from '@/components/qibla/QiblaCard';
 import { QiblaCardSkeleton } from '@/components/qibla/QiblaCardSkeleton';
 import { JumuahHero } from '@/components/jumuah/JumuahHero';
 import { JumuahAdhkar } from '@/components/jumuah/JumuahAdhkar';
+import { HomeContentRow } from '@/components/content/HomeContentRow';
 import { useTick } from '@/contexts/TickContext';
 import { isJumuahActive } from '@/lib/jumuah';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -82,6 +83,7 @@ export function LayoutSplitArc({
                 lng={location?.lng}
                 className="min-h-0 flex-1"
               />
+              <HomeContentRow />
               <div className="flex justify-end">
                 <PrayerSourceBadge
                   source={prayerTimesQ.data.source}

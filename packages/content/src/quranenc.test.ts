@@ -184,26 +184,31 @@ describe('QuranEnc client — language mapping & config', () => {
 
   it('still attributes an unknown key with a complete citation', async () => {
     const { cache } = makeCache();
-    const url = 'https://quranenc.com/api/v1/translation/sura/urdu_junagarhi/18';
+    // A key with no bundled meta: language is derived from the key prefix.
+    const url = 'https://quranenc.com/api/v1/translation/sura/bengali_zakaria/18';
     const { http } = makeHttp({
-      [url]: { result: [{ sura: '18', aya: '1', arabic_text: 'ا', translation: 'ت', footnotes: '' }] },
+      [url]: { result: [{ sura: '18', aya: '1', arabic_text: 'ا', translation: 'ত', footnotes: '' }] },
     });
-    const res = await createContentClients({ http, cache }).quran.sura('urdu_junagarhi', 18);
+    const res = await createContentClients({ http, cache }).quran.sura('bengali_zakaria', 18);
     expect(res.attribution.platform).toBe('QuranEnc.com');
-    expect(res.attribution.translationKey).toBe('urdu_junagarhi');
-    expect(res.attribution.language).toBe('urdu');
-    expect(res.attribution.sourceUrl).toContain('urdu_junagarhi');
+    expect(res.attribution.translationKey).toBe('bengali_zakaria');
+    expect(res.attribution.language).toBe('bengali');
+    expect(res.attribution.sourceUrl).toContain('bengali_zakaria');
   });
 });
 
-describe('Phase 2/3 stubs keep the factory shape', () => {
-  it('exposes hadith and library clients that reject until implemented', async () => {
+describe('factory shape', () => {
+  it('exposes a real hadith client (Phase 2) and a stubbed library (Phase 3)', async () => {
     const { cache } = makeCache();
     const { http } = makeHttp({});
     const clients = createContentClients({ http, cache });
     expect(clients.hadith).toBeTruthy();
     expect(clients.library).toBeTruthy();
-    await expect(clients.hadith.categories('en')).rejects.toThrow(/Phase 2/);
+    // Library is still a Phase 3 stub and rejects accordingly.
     await expect(clients.library.listItems({ type: 'book', language: 'en' })).rejects.toThrow(/Phase 3/);
+    // Hadith is implemented: with no matching route the fake http throws a
+    // network error (not a "not implemented" message), and the cold-miss path
+    // surfaces it. Behaviour is covered in full by hadeethenc.test.ts.
+    await expect(clients.hadith.categories('en')).rejects.toThrow(/no route/);
   });
 });

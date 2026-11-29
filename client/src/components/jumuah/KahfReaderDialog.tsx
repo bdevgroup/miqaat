@@ -3,15 +3,17 @@ import {
 } from '@/components/ui/dialog';
 import { BookOpen, Loader2, AlertCircle } from 'lucide-react';
 import { useI18n } from '@/i18n/useI18n';
-import { useKahf, type Attribution } from '@/hooks/useContent';
-import { cn } from '@/lib/cn';
+import { useKahf } from '@/hooks/useContent';
+import { AyahList } from '@/components/content/AyahList';
+import { ContentSourceLine } from '@/components/content/ContentSourceLine';
 
 /**
  * In-app Surah Al-Kahf reader. Replaces the old quran.com deep link. Fetches
  * QuranEnc text via the loopback server (/api/content/kahf), renders the
- * Arabic alongside the chosen-language meaning, and shows a persistent source
- * line crediting QuranEnc.com, the translator, and the version. RTL-correct:
- * the Arabic column is always right-to-left regardless of UI direction.
+ * Arabic alongside the chosen-language meaning with a per-ayah tafsir drawer,
+ * and shows a persistent source line crediting QuranEnc.com, the translator,
+ * and the version. RTL-correct: the Arabic column is always right-to-left
+ * regardless of UI direction.
  */
 export function KahfReaderDialog({
   open,
@@ -23,9 +25,9 @@ export function KahfReaderDialog({
   const { t, lang } = useI18n();
   const { data, isLoading, isError, refetch } = useKahf(lang, open);
 
-  // For an Arabic UI the "meaning" is itself Arabic (Tafsir al-Muyassar),
-  // so the two columns are both RTL; otherwise the meaning follows the UI.
-  const meaningIsRtl = lang === 'ar';
+  // For an Arabic UI the "meaning" is itself Arabic (Tafsir al-Muyassar), and
+  // Urdu is RTL too, so the meaning column is RTL for both; otherwise LTR.
+  const meaningIsRtl = lang === 'ar' || lang === 'ur';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -61,58 +63,12 @@ export function KahfReaderDialog({
 
         {data && (
           <div className="min-h-0 flex-1 overflow-auto rounded-md border bg-card/40">
-            <ol className="divide-y">
-              {data.data.map((ayah) => (
-                <li key={ayah.aya} className="flex flex-col gap-2 p-4">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary/15 px-1.5 text-xs font-semibold tabular-nums text-primary">
-                      {ayah.aya}
-                    </span>
-                  </div>
-                  <p dir="rtl" className="font-display text-right text-2xl leading-loose">
-                    {ayah.arabic}
-                  </p>
-                  <p
-                    dir={meaningIsRtl ? 'rtl' : 'ltr'}
-                    className={cn(
-                      'text-sm leading-relaxed text-muted-foreground',
-                      meaningIsRtl && 'text-right',
-                    )}
-                  >
-                    {ayah.translation}
-                  </p>
-                </li>
-              ))}
-            </ol>
+            <AyahList ayat={data.data} meaningIsRtl={meaningIsRtl} />
           </div>
         )}
 
-        {data && <SourceLine attribution={data.attribution} />}
+        {data && <ContentSourceLine attribution={data.attribution} label={t('kahf.source')} />}
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** Persistent, non-dismissable attribution line. Required by IslamHouse's
- *  credit-only terms: cite the platform, the translator, and the version. */
-function SourceLine({ attribution }: { attribution: Attribution }) {
-  const { t } = useI18n();
-  const who = attribution.translator ?? attribution.author ?? attribution.publisher;
-  const version = attribution.version != null ? `v${attribution.version}` : null;
-  const parts = [who, version].filter(Boolean).join(' · ');
-
-  return (
-    <p className="shrink-0 text-[11px] leading-snug text-muted-foreground">
-      {t('kahf.source')}:{' '}
-      <a
-        href={attribution.sourceUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline underline-offset-2 hover:text-foreground"
-      >
-        {attribution.platform}
-      </a>
-      {parts ? ` · ${parts}` : ''}
-    </p>
   );
 }
