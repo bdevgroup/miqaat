@@ -96,9 +96,13 @@
         }
       ],
       "icon": "resources/icon.png",
-      "identity": null,
       "category": "public.app-category.lifestyle",
-      "artifactName": "${productName}-${version}-${arch}.${ext}"
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "entitlements.mac.plist",
+      "entitlementsInherit": "entitlements.mac.plist",
+      "notarize": true
     },
     "linux": {
       "target": [

@@ -9,11 +9,12 @@
 # creates the release on the first job to finish and the others
 # append their artifacts to the same release.
 #
-# macOS builds are unsigned for now (no Apple Developer account).
-# Users see a Gatekeeper warning on first launch — workaround
-# documented in the README. Once we have a Developer ID we'll add
-# `CSC_LINK` + `CSC_KEY_PASSWORD` secrets and the build will sign
-# + notarize automatically.
+# macOS builds are signed + notarized when the Apple secrets are
+# present (CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID,
+# APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID, see
+# docs/macos-signing.md). A fork without those secrets still builds
+# an unsigned macOS app, exactly as before (the Package step detects
+# the missing CSC_LINK and turns signing + notarization off).
 
 name: Release
 
@@ -86,10 +87,28 @@ jobs:
         # electron-builder picks the right target from build.{win,mac,linux}
         # automatically based on the host OS. Each runner produces its own
         # platform's artifacts and uploads them to the GitHub Release.
+        shell: bash
         env:
           # electron-builder reads GH_TOKEN, not GITHUB_TOKEN.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run release
+          # macOS signing (Developer ID cert, base64-encoded) + notarization.
+          # Unset on forks without the secrets; handled below.
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # On macOS without the signing cert (e.g. a fork), build unsigned
+          # and skip notarization so the release still succeeds. build.mac
+          # sets "notarize": true, so we must override it off in that case.
+          if [ "${{ matrix.os }}" = "macos-latest" ] && [ -z "$CSC_LINK" ]; then
+            echo "::notice::CSC_LINK secret not set, building macOS unsigned, notarization skipped"
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            npm run release -- -c.mac.notarize=false
+          else
+            npm run release
+          fi
 
       - name: Upload build artifact (debugging)
         if: always()

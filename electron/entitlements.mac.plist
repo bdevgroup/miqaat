@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Electron bundles V8, which JITs JavaScript. Hardened Runtime blocks
+       JIT and writable-executable memory by default, so these two are
+       required or the app crashes on launch once notarized. -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <!-- better-sqlite3 ships an unpacked native .node module (see asarUnpack).
+       Hardened Runtime library validation would refuse to load it unless it
+       carries the same Team ID signature, so we relax that one check. -->
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+  <!-- electron-updater and the dynamic server require resolution can set
+       DYLD_* vars in some flows; allow them under Hardened Runtime. -->
+  <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+  <true/>
+</dict>
+</plist>
