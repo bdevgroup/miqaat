@@ -83,11 +83,40 @@ export interface Hadith {
   translation: string;
   explanation: string;
   references: string[];
+  /** The hadith's short title/heading in the served language, as HadeethEnc
+   *  returns it. Additive (Phase 2) so a card has a legible heading without
+   *  truncating the text; part of the unaltered source, kept verbatim. Empty
+   *  string when the source has none. */
+  title: string;
+  /** Authentication grading line (e.g. "Sahih"), in the served language.
+   *  Additive (Phase 2); empty string when absent. Shown next to the hadith
+   *  so its grade travels with the text, as HadeethEnc presents it. */
+  grade: string;
 }
 
 export interface Category {
   id: string;
   title: string;
+}
+
+/** One row of a HadeethEnc category listing: enough to render a browsable
+ *  index and open the full hadith by id. */
+export interface HadithListItem {
+  id: number;
+  title: string;
+}
+
+/**
+ * One tafsir (exegesis) segment for an ayah, as served by the QuranEnc tafsir
+ * endpoint. Tafsir is organised by passage, so a single ayah resolves to the
+ * segment covering it, and the covered range is kept (`fromAya`..`toAya`) so
+ * the UI can say "verses 1–6" honestly rather than implying a per-ayah gloss.
+ */
+export interface Tafsir {
+  sura: number;
+  fromAya: number;
+  toAya: number;
+  text: string;
 }
 
 export interface LibraryItem {

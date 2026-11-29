@@ -9,10 +9,10 @@ import { DateTime } from 'luxon';
  * digits (so AR shows "26" rather than "٢٦") to keep the wall clock
  * visually consistent with prayer times rendered elsewhere.
  */
-const LUXON_LOCALES = { en: 'en', fr: 'fr', ar: 'ar-u-nu-latn' } as const;
+const LUXON_LOCALES = { en: 'en', fr: 'fr', ar: 'ar-u-nu-latn', ur: 'ur-u-nu-latn' } as const;
 
 /** "AH" suffix per locale — used after the Hijri year. */
-const HIJRI_ERA_SUFFIX = { en: 'AH', fr: 'AH', ar: 'هـ' } as const;
+const HIJRI_ERA_SUFFIX = { en: 'AH', fr: 'AH', ar: 'هـ', ur: 'ھ' } as const;
 
 export function HijriCard({ tz }: { tz?: string }) {
   const now = useTick();

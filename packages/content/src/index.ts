@@ -26,6 +26,8 @@ export interface ContentClientDeps {
   cache: ContentCache;
   /** Override the app-language → QuranEnc translation-key map. */
   translationKeys?: Record<string, string>;
+  /** Override the app-language → QuranEnc tafsir-key map. */
+  tafsirKeys?: Record<string, string>;
   /** Optional IslamHouse gateway api_key (Phase 3). */
   islamHouseApiKey?: string;
 }
@@ -37,6 +39,7 @@ export function createContentClients(deps: ContentClientDeps): ContentClients {
       http,
       cache,
       translationKeys: deps.translationKeys,
+      tafsirKeys: deps.tafsirKeys,
     }),
     hadith: createHadeethEncClient({ http, cache }),
     library: createIslamHouseClient({ http, cache, apiKey: deps.islamHouseApiKey }),
@@ -50,11 +53,18 @@ export type {
   Ayah,
   Hadith,
   Category,
+  HadithListItem,
+  Tafsir,
   LibraryItem,
   TranslationInfo,
 } from './types';
 export type { HttpClient, ContentCache } from './ports';
 export type { QuranEncClient } from './quranenc';
-export { DEFAULT_TRANSLATION_KEYS, TRANSLATION_META } from './quranenc';
+export {
+  DEFAULT_TRANSLATION_KEYS,
+  TRANSLATION_META,
+  DEFAULT_TAFSIR_KEYS,
+  TAFSIR_META,
+} from './quranenc';
 export type { HadeethEncClient } from './hadeethenc';
 export type { IslamHouseClient } from './islamhouse';

@@ -12,6 +12,7 @@ import { migration010PrayerOffsets } from './010_prayer_offsets';
 import { migration011GlobalOffset } from './011_global_offset';
 import { migration012FlushCorruptedCache } from './012_flush_corrupted_cache';
 import { migration013ContentCache } from './013_content_cache';
+import { migration014HadithTafsirCache } from './014_hadith_tafsir_cache';
 
 type Migration = { version: number; up: (db: any) => void };
 
@@ -29,6 +30,7 @@ const MIGRATIONS: Migration[] = [
   migration011GlobalOffset,
   migration012FlushCorruptedCache,
   migration013ContentCache,
+  migration014HadithTafsirCache,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
