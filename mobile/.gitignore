@@ -1,0 +1,32 @@
+# Expo / React Native
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native build output
+/ios
+/android
+
+# Metro
+.metro-health-check*
+
+# EAS / credentials — never commit signing material
+credentials.json
+*.p8
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist
+
+# Env
+.env
+.env.local
+.env*.local
+
+# Misc
+*.log
+.DS_Store
