@@ -11,6 +11,7 @@ import { QiblaCard } from '@/components/qibla/QiblaCard';
 import { QiblaCardSkeleton } from '@/components/qibla/QiblaCardSkeleton';
 import { JumuahHero } from '@/components/jumuah/JumuahHero';
 import { JumuahAdhkar } from '@/components/jumuah/JumuahAdhkar';
+import { HomeContentRow } from '@/components/content/HomeContentRow';
 import { useTick } from '@/contexts/TickContext';
 import { isJumuahActive } from '@/lib/jumuah';
 import { MapPin } from 'lucide-react';
@@ -106,6 +107,8 @@ export function LayoutSplit({
                   />
                 </div>
               )}
+
+              <HomeContentRow />
 
               <div className="flex justify-end">
                 <PrayerSourceBadge

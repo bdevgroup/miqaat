@@ -19,6 +19,7 @@ export const UNIT_SUFFIX = {
   en: { h: 'h', m: 'm', s: 's' },
   fr: { h: 'h', m: 'm', s: 's' },
   ar: { h: 'h', m: 'm', s: 's' },
+  ur: { h: 'h', m: 'm', s: 's' },
 } as const;
 
 export function diffHumanHMS(

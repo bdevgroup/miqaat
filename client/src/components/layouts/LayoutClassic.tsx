@@ -11,6 +11,7 @@ import { RadioPlayer } from '@/components/athan/RadioPlayer';
 import { QiblaCard } from '@/components/qibla/QiblaCard';
 import { QiblaCardSkeleton } from '@/components/qibla/QiblaCardSkeleton';
 import { HijriCard } from '@/components/date/HijriCard';
+import { HomeContentRow } from '@/components/content/HomeContentRow';
 import { StarMotif } from '@/components/motifs/StarMotif';
 import { formatTime } from '@/lib/time';
 import { MapPin } from 'lucide-react';
@@ -95,6 +96,7 @@ export function LayoutClassic({
               <RadioPlayer settings={settings} />
               <QiblaCard lat={location?.lat} lng={location?.lng} />
             </div>
+            <HomeContentRow />
             <div className="flex justify-end">
               <PrayerSourceBadge
                 source={prayerTimesQ.data.source}

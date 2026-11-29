@@ -31,6 +31,51 @@ export interface AttributedAyat {
   attribution: Attribution;
 }
 
+export interface SurahOfDay extends AttributedAyat {
+  sura: number;
+}
+
+export interface Tafsir {
+  sura: number;
+  fromAya: number;
+  toAya: number;
+  text: string;
+}
+
+export interface AttributedTafsir {
+  data: Tafsir;
+  attribution: Attribution;
+}
+
+export interface Hadith {
+  id: number;
+  text: string;
+  translation: string;
+  explanation: string;
+  references: string[];
+  title: string;
+  grade: string;
+}
+
+export interface AttributedHadith {
+  data: Hadith;
+  attribution: Attribution;
+}
+
+export interface HadithCategory {
+  id: string;
+  title: string;
+}
+
+export interface HadithListItem {
+  id: number;
+  title: string;
+}
+
+/** Content is immutable (Quran/tafsir) or stable (hadith); the server caches
+ *  it permanently, so the renderer keeps it forever too. */
+const IMMUTABLE = { staleTime: Infinity, gcTime: Infinity, retry: 1 } as const;
+
 /**
  * Surah Al-Kahf (18) in the given UI language. Fetched lazily (gated by
  * `enabled`) so opening the reader is what triggers the one network call;
@@ -47,8 +92,116 @@ export function useKahf(lang: Lang, enabled: boolean) {
       return data;
     },
     enabled,
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: 1,
+    ...IMMUTABLE,
+  });
+}
+
+/** Any surah by number, in the given UI language. Lazy (gated by `enabled`). */
+export function useSurah(lang: Lang, sura: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['content', 'surah', lang, sura],
+    queryFn: async (): Promise<AttributedAyat> => {
+      const { data } = await api.get<AttributedAyat>(`/content/surah/${sura}`, {
+        params: { lang },
+      });
+      return data;
+    },
+    enabled: enabled && sura > 0,
+    ...IMMUTABLE,
+  });
+}
+
+/** Daily-rotating "Surah of the day". The pick changes daily (server-side), so
+ *  this is keyed by the local date to refetch across a midnight rollover. */
+export function useSurahOfDay(lang: Lang, enabled: boolean) {
+  const day = new Date().toISOString().slice(0, 10);
+  return useQuery({
+    queryKey: ['content', 'surah-of-day', lang, day],
+    queryFn: async (): Promise<SurahOfDay> => {
+      const { data } = await api.get<SurahOfDay>('/content/surah-of-day', {
+        params: { lang },
+      });
+      return data;
+    },
+    enabled,
+    ...IMMUTABLE,
+  });
+}
+
+/** Tafsir for a single ayah, in the given UI language. Lazy — opening the
+ *  drawer is what triggers the fetch. */
+export function useTafsir(lang: Lang, sura: number, aya: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ['content', 'tafsir', lang, sura, aya],
+    queryFn: async (): Promise<AttributedTafsir> => {
+      const { data } = await api.get<AttributedTafsir>(`/content/tafsir/${sura}/${aya}`, {
+        params: { lang },
+      });
+      return data;
+    },
+    enabled: enabled && sura > 0 && aya > 0,
+    ...IMMUTABLE,
+  });
+}
+
+/** Daily-rotating "Hadith of the day". Keyed by local date for the rollover. */
+export function useHadithOfDay(lang: Lang, enabled: boolean) {
+  const day = new Date().toISOString().slice(0, 10);
+  return useQuery({
+    queryKey: ['content', 'hadith-of-day', lang, day],
+    queryFn: async (): Promise<AttributedHadith> => {
+      const { data } = await api.get<AttributedHadith>('/content/hadith/of-day', {
+        params: { lang },
+      });
+      return data;
+    },
+    enabled,
+    ...IMMUTABLE,
+  });
+}
+
+/** HadeethEnc topic list, in the given UI language. */
+export function useHadithCategories(lang: Lang, enabled: boolean) {
+  return useQuery({
+    queryKey: ['content', 'hadith-categories', lang],
+    queryFn: async (): Promise<HadithCategory[]> => {
+      const { data } = await api.get<HadithCategory[]>('/content/hadith/categories', {
+        params: { lang },
+      });
+      return data;
+    },
+    enabled,
+    ...IMMUTABLE,
+  });
+}
+
+/** First page of hadiths in a category. */
+export function useHadithList(lang: Lang, categoryId: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ['content', 'hadith-list', lang, categoryId],
+    queryFn: async (): Promise<HadithListItem[]> => {
+      const { data } = await api.get<HadithListItem[]>(
+        `/content/hadith/category/${categoryId}`,
+        { params: { lang } },
+      );
+      return data;
+    },
+    enabled: enabled && !!categoryId,
+    ...IMMUTABLE,
+  });
+}
+
+/** One explained hadith by id, in the given UI language. */
+export function useHadith(lang: Lang, id: number | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ['content', 'hadith', lang, id],
+    queryFn: async (): Promise<AttributedHadith> => {
+      const { data } = await api.get<AttributedHadith>(`/content/hadith/${id}`, {
+        params: { lang },
+      });
+      return data;
+    },
+    enabled: enabled && !!id,
+    ...IMMUTABLE,
   });
 }

@@ -1,11 +1,17 @@
-export type Lang = 'en' | 'fr' | 'ar';
+export type Lang = 'en' | 'fr' | 'ar' | 'ur';
 export const LANGS: Array<{ id: Lang; name: string; native: string; dir: 'ltr' | 'rtl' }> = [
   { id: 'en', name: 'English', native: 'English', dir: 'ltr' },
   { id: 'fr', name: 'French',  native: 'Français', dir: 'ltr' },
   { id: 'ar', name: 'Arabic',  native: 'العربية', dir: 'rtl' },
+  // Urdu (Phase 2). RTL is already wired, so Urdu rides the same direction
+  // handling as Arabic. Translation coverage is being filled in incrementally;
+  // any key without a `ur` value falls back to English via `translate` below.
+  { id: 'ur', name: 'Urdu',    native: 'اردو',    dir: 'rtl' },
 ];
 
-type Dict = Record<string, Record<Lang, string>>;
+// `en`, `fr`, and `ar` are complete, so they stay required. `ur` is optional
+// per key while its translation is filled in; `translate` falls back to `en`.
+type Dict = Record<string, Record<'en' | 'fr' | 'ar', string> & { ur?: string }>;
 
 export const DICT: Dict = {
   'app.tagline':      {
@@ -22,32 +28,32 @@ export const DICT: Dict = {
     ar: 'النساء ٤:١٠٣',
   },
 
-  'prayer.fajr':      { en: 'Fajr',     fr: 'Fajr',     ar: 'الفجر' },
-  'prayer.sunrise':   { en: 'Sunrise',  fr: 'Lever',    ar: 'الشروق' },
-  'prayer.dhuhr':     { en: 'Dhuhr',    fr: 'Dhouhr',   ar: 'الظهر' },
-  'prayer.asr':       { en: 'Asr',      fr: 'Asr',      ar: 'العصر' },
-  'prayer.maghrib':   { en: 'Maghrib',  fr: 'Maghrib',  ar: 'المغرب' },
-  'prayer.isha':      { en: 'Isha',     fr: 'Isha',     ar: 'العشاء' },
-  'prayer.jumuah':    { en: 'Jumu’ah',  fr: 'Joumou’a', ar: 'الجمعة' },
+  'prayer.fajr':      { en: 'Fajr',     fr: 'Fajr',     ar: 'الفجر',   ur: 'فجر' },
+  'prayer.sunrise':   { en: 'Sunrise',  fr: 'Lever',    ar: 'الشروق',  ur: 'طلوعِ آفتاب' },
+  'prayer.dhuhr':     { en: 'Dhuhr',    fr: 'Dhouhr',   ar: 'الظهر',   ur: 'ظہر' },
+  'prayer.asr':       { en: 'Asr',      fr: 'Asr',      ar: 'العصر',   ur: 'عصر' },
+  'prayer.maghrib':   { en: 'Maghrib',  fr: 'Maghrib',  ar: 'المغرب',  ur: 'مغرب' },
+  'prayer.isha':      { en: 'Isha',     fr: 'Isha',     ar: 'العشاء',  ur: 'عشاء' },
+  'prayer.jumuah':    { en: 'Jumu’ah',  fr: 'Joumou’a', ar: 'الجمعة',  ur: 'جمعہ' },
 
-  'ui.next':          { en: 'Next prayer', fr: 'Prochaine prière', ar: 'الصلاة القادمة' },
-  'ui.next.short':    { en: 'Next',        fr: 'Suivante',         ar: 'التالية' },
-  'ui.passed':        { en: 'Passed',      fr: 'Passée',           ar: 'مرت' },
-  'ui.in':            { en: 'in',          fr: 'dans',             ar: 'خلال' },
-  'ui.at':            { en: 'at',          fr: 'à',                ar: 'في' },
-  'ui.play':          { en: 'Play',        fr: 'Lire',             ar: 'تشغيل' },
-  'ui.stop':          { en: 'Stop',        fr: 'Arrêter',          ar: 'إيقاف' },
-  'ui.location':      { en: 'Location',    fr: 'Localisation',     ar: 'الموقع' },
+  'ui.next':          { en: 'Next prayer', fr: 'Prochaine prière', ar: 'الصلاة القادمة', ur: 'اگلی نماز' },
+  'ui.next.short':    { en: 'Next',        fr: 'Suivante',         ar: 'التالية',        ur: 'اگلی' },
+  'ui.passed':        { en: 'Passed',      fr: 'Passée',           ar: 'مرت',            ur: 'گزر گئی' },
+  'ui.in':            { en: 'in',          fr: 'dans',             ar: 'خلال',           ur: 'میں' },
+  'ui.at':            { en: 'at',          fr: 'à',                ar: 'في',             ur: 'بوقت' },
+  'ui.play':          { en: 'Play',        fr: 'Lire',             ar: 'تشغيل',          ur: 'چلائیں' },
+  'ui.stop':          { en: 'Stop',        fr: 'Arrêter',          ar: 'إيقاف',          ur: 'روکیں' },
+  'ui.location':      { en: 'Location',    fr: 'Localisation',     ar: 'الموقع',         ur: 'مقام' },
   'ui.location.click_change': { en: 'Click to change', fr: 'Cliquez pour changer', ar: 'انقر للتغيير' },
   'ui.set_location':  { en: 'Set location',fr: 'Définir la localisation', ar: 'تحديد الموقع' },
   'ui.search_city':   { en: 'Search any city in the world…', fr: 'Rechercher une ville…', ar: 'ابحث عن مدينة…' },
   'ui.use_gps':       { en: 'Use my current location (GPS)', fr: 'Utiliser ma position actuelle (GPS)', ar: 'استخدم موقعي الحالي (GPS)' },
   'ui.saved_locations':{en: 'Saved locations', fr: 'Localisations enregistrées', ar: 'المواقع المحفوظة' },
   'ui.current':       { en: 'current',    fr: 'actuelle',         ar: 'الحالي' },
-  'ui.quran':         { en: 'Quran',      fr: 'Coran',            ar: 'القرآن' },
-  'ui.converter':     { en: 'Converter',  fr: 'Convertisseur',    ar: 'محوّل' },
-  'ui.monthly':       { en: 'Monthly',    fr: 'Mensuel',          ar: 'شهري' },
-  'ui.help':          { en: 'Help',       fr: 'Aide',             ar: 'مساعدة' },
+  'ui.quran':         { en: 'Quran',      fr: 'Coran',            ar: 'القرآن',  ur: 'قرآن' },
+  'ui.converter':     { en: 'Converter',  fr: 'Convertisseur',    ar: 'محوّل',   ur: 'کنورٹر' },
+  'ui.monthly':       { en: 'Monthly',    fr: 'Mensuel',          ar: 'شهري',    ur: 'ماہانہ' },
+  'ui.help':          { en: 'Help',       fr: 'Aide',             ar: 'مساعدة',  ur: 'مدد' },
 
   'support.title':         { en: 'Support', fr: 'Soutenir', ar: 'الدعم' },
   'support.desc': {
@@ -681,8 +687,109 @@ export const DICT: Dict = {
     fr: 'Impossible de charger la sourate. Vérifiez votre connexion et réessayez.',
     ar: 'تعذّر تحميل السورة. تحقّق من اتصالك وحاول مرة أخرى.',
   },
-  'kahf.retry':   { en: 'Try again', fr: 'Réessayer', ar: 'إعادة المحاولة' },
-  'kahf.source':  { en: 'Translation', fr: 'Traduction', ar: 'الترجمة' },
+  'kahf.retry':   { en: 'Try again', fr: 'Réessayer', ar: 'إعادة المحاولة', ur: 'دوبارہ کوشش کریں' },
+  'kahf.source':  { en: 'Translation', fr: 'Traduction', ar: 'الترجمة', ur: 'ترجمہ' },
+
+  // --- Phase 2: content (tafsir, hadith, surah/hadith of the day) ---------
+  'content.source': { en: 'Source', fr: 'Source', ar: 'المصدر', ur: 'ماخذ' },
+  'content.loading': { en: 'Loading…', fr: 'Chargement…', ar: 'جارٍ التحميل…', ur: 'لوڈ ہو رہا ہے…' },
+  'content.error': {
+    en: 'Could not load this. Check your connection and try again.',
+    fr: 'Impossible de charger. Vérifiez votre connexion et réessayez.',
+    ar: 'تعذّر التحميل. تحقّق من اتصالك وحاول مرة أخرى.',
+    ur: 'یہ لوڈ نہیں ہو سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔',
+  },
+  'content.retry': { en: 'Try again', fr: 'Réessayer', ar: 'إعادة المحاولة', ur: 'دوبارہ کوشش کریں' },
+
+  // Tafsir drawer
+  'tafsir.title': { en: 'Tafsir', fr: 'Tafsir', ar: 'التفسير', ur: 'تفسیر' },
+  'tafsir.open': { en: 'Tafsir', fr: 'Tafsir', ar: 'التفسير', ur: 'تفسیر' },
+  'tafsir.hide': { en: 'Hide tafsir', fr: 'Masquer le tafsir', ar: 'إخفاء التفسير', ur: 'تفسیر چھپائیں' },
+  'tafsir.verses': { en: 'Verses', fr: 'Versets', ar: 'الآيات', ur: 'آیات' },
+  'tafsir.verse': { en: 'Verse', fr: 'Verset', ar: 'الآية', ur: 'آیت' },
+  'tafsir.none': {
+    en: 'No tafsir available for this verse.',
+    fr: 'Aucun tafsir disponible pour ce verset.',
+    ar: 'لا يوجد تفسير متاح لهذه الآية.',
+    ur: 'اس آیت کے لیے کوئی تفسیر دستیاب نہیں۔',
+  },
+
+  // Surah of the day
+  'surahday.title': { en: 'Surah of the day', fr: 'Sourate du jour', ar: 'سورة اليوم', ur: 'آج کی سورت' },
+  'surahday.subtitle': {
+    en: 'A short surah to read today',
+    fr: 'Une courte sourate à lire aujourd’hui',
+    ar: 'سورة قصيرة لقراءتها اليوم',
+    ur: 'آج پڑھنے کے لیے ایک مختصر سورت',
+  },
+  'surahday.open': { en: 'Read', fr: 'Lire', ar: 'اقرأ', ur: 'پڑھیں' },
+  'surahday.surah': { en: 'Surah', fr: 'Sourate', ar: 'سورة', ur: 'سورت' },
+
+  // Hadith of the day + collection
+  'hadith.ofday.title': { en: 'Hadith of the day', fr: 'Hadith du jour', ar: 'حديث اليوم', ur: 'آج کی حدیث' },
+  'hadith.ofday.subtitle': {
+    en: 'A daily hadith with its explanation',
+    fr: 'Un hadith quotidien avec son explication',
+    ar: 'حديث يومي مع شرحه',
+    ur: 'روزانہ ایک حدیث اس کی تشریح کے ساتھ',
+  },
+  'hadith.read_more': { en: 'Read explanation', fr: 'Lire l’explication', ar: 'قراءة الشرح', ur: 'تشریح پڑھیں' },
+  'hadith.explanation': { en: 'Explanation', fr: 'Explication', ar: 'الشرح', ur: 'تشریح' },
+  'hadith.references': { en: 'References', fr: 'Références', ar: 'المراجع', ur: 'حوالہ جات' },
+  'hadith.grade': { en: 'Grade', fr: 'Authenticité', ar: 'الدرجة', ur: 'درجہ' },
+  'hadith.browse.title': { en: 'Hadith collection', fr: 'Collection de hadiths', ar: 'مجموعة الأحاديث', ur: 'احادیث کا مجموعہ' },
+  'hadith.browse.subtitle': {
+    en: 'Browse by topic, from HadeethEnc',
+    fr: 'Parcourir par thème, depuis HadeethEnc',
+    ar: 'تصفّح حسب الموضوع، من HadeethEnc',
+    ur: 'موضوع کے لحاظ سے دیکھیں، بشکریہ HadeethEnc',
+  },
+  'hadith.browse.open': { en: 'Browse hadith', fr: 'Parcourir les hadiths', ar: 'تصفّح الأحاديث', ur: 'احادیث دیکھیں' },
+  'hadith.browse.categories': { en: 'Topics', fr: 'Thèmes', ar: 'المواضيع', ur: 'موضوعات' },
+  'hadith.browse.back': { en: 'Back', fr: 'Retour', ar: 'رجوع', ur: 'واپس' },
+  'hadith.browse.empty': {
+    en: 'No hadiths found here.',
+    fr: 'Aucun hadith trouvé ici.',
+    ar: 'لا توجد أحاديث هنا.',
+    ur: 'یہاں کوئی حدیث نہیں ملی۔',
+  },
+
+  // Sources & credits panel
+  'sources.title': { en: 'Sources & credits', fr: 'Sources et crédits', ar: 'المصادر والاعتماد', ur: 'ماخذ اور اعتراف' },
+  'sources.hint': {
+    en: 'Quran, tafsir, and hadith text in Miqāt comes from IslamHouse’s free, credit-only platforms. The original text is preserved unchanged and cited with its version.',
+    fr: 'Le texte du Coran, du tafsir et des hadiths dans Miqāt provient des plateformes gratuites d’IslamHouse. Le texte original est préservé et cité avec sa version.',
+    ar: 'نصوص القرآن والتفسير والحديث في مِيقات مصدرها منصّات إسلام هاوس المجانية. يُحفظ النص الأصلي دون تغيير ويُنسب مع إصدارته.',
+    ur: 'مِیقات میں قرآن، تفسیر اور حدیث کا متن اسلام ہاؤس کے مفت پلیٹ فارمز سے لیا گیا ہے۔ اصل متن بغیر تبدیلی کے محفوظ اور اپنے ورژن کے ساتھ منسوب ہے۔',
+  },
+  'sources.active_translation': { en: 'Active translation', fr: 'Traduction active', ar: 'الترجمة النشطة', ur: 'فعال ترجمہ' },
+  'sources.active_tafsir': { en: 'Active tafsir', fr: 'Tafsir actif', ar: 'التفسير النشط', ur: 'فعال تفسیر' },
+  'sources.quran.desc': {
+    en: 'Quran translations and meanings',
+    fr: 'Traductions et significations du Coran',
+    ar: 'ترجمات القرآن ومعانيه',
+    ur: 'قرآن کے تراجم اور معانی',
+  },
+  'sources.tafsir.desc': {
+    en: 'Tafsir (exegesis) of the Quran',
+    fr: 'Tafsir (exégèse) du Coran',
+    ar: 'تفسير القرآن',
+    ur: 'قرآن کی تفسیر',
+  },
+  'sources.hadith.desc': {
+    en: 'Explained and translated hadith',
+    fr: 'Hadiths expliqués et traduits',
+    ar: 'أحاديث مشروحة ومترجمة',
+    ur: 'تشریح شدہ اور ترجمہ شدہ احادیث',
+  },
+  'sources.library.desc': {
+    en: 'Books, articles, and audio',
+    fr: 'Livres, articles et audio',
+    ar: 'كتب ومقالات وصوتيات',
+    ur: 'کتابیں، مضامین اور آڈیو',
+  },
+  'sources.version': { en: 'Version', fr: 'Version', ar: 'الإصدار', ur: 'ورژن' },
+  'sources.visit': { en: 'Visit', fr: 'Visiter', ar: 'زيارة', ur: 'ملاحظہ کریں' },
 
   'jumuah.salawat.title':    { en: 'Salawat counter', fr: 'Compteur de Salawat', ar: 'عدّاد الصلاة على النبي' },
   'jumuah.salawat.subtitle': { en: 'Tap to send peace upon the Prophet ﷺ', fr: 'Touchez pour envoyer la paix sur le Prophète ﷺ', ar: 'انقر لإرسال الصلاة على النبي ﷺ' },
