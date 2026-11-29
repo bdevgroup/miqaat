@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Miqaat",
+    "slug": "miqaat",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "miqaat",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.miqaat.app"
+    },
+    "android": {
+      "package": "com.miqaat.app"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    }
+  }
+}
