@@ -59,22 +59,6 @@ Grab the latest from [Releases](https://github.com/bdevgroup/miqaat/releases/lat
 | macOS 12+ Intel | `Miqaat-X.Y.Z-x64.dmg` |
 | Linux | `Miqaat-X.Y.Z-x64.AppImage` or `Miqaat-X.Y.Z-x64.deb` |
 
-### macOS — first-launch workaround
-
-The macOS builds are unsigned (no Apple Developer account yet). On first launch you'll see one of these — they're all the same Gatekeeper warning:
-
-- *"Miqaat is damaged and can't be opened"*
-- *"Miqaat cannot be opened because Apple cannot check it for malicious software"*
-- *"...may harm your Mac"*
-
-Bypass with one Terminal command. Open **Terminal.app** (⌘+Space → "Terminal") and paste:
-
-```bash
-xattr -cr /Applications/Miqaat.app
-```
-
-That clears the `com.apple.quarantine` attribute Gatekeeper uses to flag downloaded apps. After this, double-clicking launches normally — and you only need to run it once per install. When Miqāt earns its Apple Developer cert, this step goes away.
-
 ### Windows — first-launch workaround
 
 SmartScreen may show *"Windows protected your PC"* on first launch (same root cause: unsigned binary). Click **More info** → **Run anyway**.
