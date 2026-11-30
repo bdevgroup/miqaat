@@ -15,9 +15,13 @@ No em dashes are used in this doc, per project convention.
 - `electron/entitlements.mac.plist`: new Hardened Runtime entitlements
   (JIT for V8, plus a library-validation relaxation for the `better-sqlite3`
   native module).
-- `.github/workflows/release.yml`: the Package step now passes the Apple
-  secrets, and on macOS with no `CSC_LINK` it builds unsigned and skips
-  notarization so forks and secret-less runs still succeed.
+- `.github/workflows/release.yml`: a dedicated "Set up macOS signing
+  keychain" step imports the Developer ID cert into its own keychain and
+  hands it to electron-builder via `CSC_KEYCHAIN` (electron-builder's own
+  `CSC_LINK` import breaks at `set-key-partition-list` on the runner). The
+  Package step provides the notarization credentials. On macOS with no
+  `CSC_LINK`, the build stays unsigned so forks and secret-less runs still
+  succeed.
 
 Nothing works until you add the five secrets below. That part is yours: the
 certificate and passwords are credentials, so they go straight into GitHub,
