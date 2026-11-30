@@ -13,8 +13,8 @@
 # present (CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID,
 # APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID, see
 # docs/macos-signing.md). A fork without those secrets still builds
-# an unsigned macOS app, exactly as before (the Package step detects
-# the missing CSC_LINK and turns signing + notarization off).
+# an unsigned macOS app, exactly as before (the keychain-setup step
+# detects the missing CSC_LINK and turns signing + notarization off).
 
 name: Release
 
@@ -83,27 +83,65 @@ jobs:
       - name: Build all workspaces
         run: npm run build
 
+      # Import the Developer ID cert into a dedicated keychain ourselves,
+      # instead of letting electron-builder manage it. electron-builder's
+      # internal CSC_LINK import breaks at `security set-key-partition-list`
+      # on the macOS runner, so we do the keychain steps explicitly and hand
+      # electron-builder a ready keychain via CSC_KEYCHAIN. A fork or a run
+      # without the cert sets MIQAAT_MAC_SIGN=0 and the build stays unsigned.
+      - name: Set up macOS signing keychain
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CSC_LINK}" ]; then
+            echo "::notice::No CSC_LINK secret, macOS build will be unsigned"
+            echo "MIQAAT_MAC_SIGN=0" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          KEYCHAIN="$RUNNER_TEMP/miqaat-signing.keychain-db"
+          KEYCHAIN_PWD="$(openssl rand -base64 24)"
+          CERT_PATH="$RUNNER_TEMP/certificate.p12"
+          echo "${CSC_LINK}" | base64 --decode > "$CERT_PATH"
+          security create-keychain -p "$KEYCHAIN_PWD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PWD" "$KEYCHAIN"
+          security import "$CERT_PATH" -P "${CSC_KEY_PASSWORD}" -k "$KEYCHAIN" \
+            -T /usr/bin/codesign -T /usr/bin/productbuild
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PWD" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+          rm -f "$CERT_PATH"
+          echo "CSC_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+          echo "MIQAAT_MAC_SIGN=1" >> "$GITHUB_ENV"
+          echo "Imported signing identity:"
+          security find-identity -v -p codesigning "$KEYCHAIN" | grep "Developer ID" || true
+
       - name: Package + publish
         # electron-builder picks the right target from build.{win,mac,linux}
         # automatically based on the host OS. Each runner produces its own
         # platform's artifacts and uploads them to the GitHub Release.
+        #
+        # On macOS we do NOT pass CSC_LINK / CSC_KEY_PASSWORD here: the cert
+        # is already in the keychain from the step above, and electron-builder
+        # discovers the Developer ID identity via CSC_KEYCHAIN. Passing
+        # CSC_LINK would make it re-import and hit the keychain bug again.
         shell: bash
         env:
           # electron-builder reads GH_TOKEN, not GITHUB_TOKEN.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # macOS signing (Developer ID cert, base64-encoded) + notarization.
-          # Unset on forks without the secrets; handled below.
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          # Notarization credentials (read by electron-builder when notarize is on).
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          # On macOS without the signing cert (e.g. a fork), build unsigned
-          # and skip notarization so the release still succeeds. build.mac
-          # sets "notarize": true, so we must override it off in that case.
-          if [ "${{ matrix.os }}" = "macos-latest" ] && [ -z "$CSC_LINK" ]; then
-            echo "::notice::CSC_LINK secret not set, building macOS unsigned, notarization skipped"
+          # macOS with no cert (fork / missing secret): build unsigned and
+          # skip notarization, since build.mac sets "notarize": true.
+          if [ "${{ matrix.os }}" = "macos-latest" ] && [ "${MIQAAT_MAC_SIGN:-0}" != "1" ]; then
+            echo "::notice::Building macOS unsigned; notarization skipped"
             export CSC_IDENTITY_AUTO_DISCOVERY=false
             npm run release -- -c.mac.notarize=false
           else
