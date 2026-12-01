@@ -48,7 +48,12 @@ jobs:
       # the two that work and fix the third than to ship nothing.
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # macOS pinned to macos-14 (not macos-latest): when macos-latest
+        # rolled to a newer image, GitHub repeatedly failed to allocate a
+        # runner for it (jobs cancelled at ~15 min with no runner). The
+        # prior stable image allocates reliably. Revisit once -latest is
+        # healthy again.
+        os: [windows-latest, macos-14, ubuntu-latest]
 
     steps:
       - name: Checkout
@@ -99,7 +104,7 @@ jobs:
       # electron-builder a ready keychain via CSC_KEYCHAIN. A fork or a run
       # without the cert sets MIQAAT_MAC_SIGN=0 and the build stays unsigned.
       - name: Set up macOS signing keychain
-        if: matrix.os == 'macos-latest'
+        if: matrix.os == 'macos-14'
         shell: bash
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
@@ -149,7 +154,7 @@ jobs:
         run: |
           # macOS with no cert (fork / missing secret): build unsigned and
           # skip notarization, since build.mac sets "notarize": true.
-          if [ "${{ matrix.os }}" = "macos-latest" ] && [ "${MIQAAT_MAC_SIGN:-0}" != "1" ]; then
+          if [ "${{ matrix.os }}" = "macos-14" ] && [ "${MIQAAT_MAC_SIGN:-0}" != "1" ]; then
             echo "::notice::Building macOS unsigned; notarization skipped"
             export CSC_IDENTITY_AUTO_DISCOVERY=false
             npm run release -- -c.mac.notarize=false
