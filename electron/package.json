@@ -67,6 +67,14 @@
       {
         "from": "../client/dist",
         "to": "client"
+      },
+      {
+        "from": "../packages/content/dist",
+        "to": "server/node_modules/@miqaat/content/dist"
+      },
+      {
+        "from": "../packages/content/package.json",
+        "to": "server/node_modules/@miqaat/content/package.json"
       }
     ],
     "asarUnpack": [
