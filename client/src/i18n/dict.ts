@@ -783,13 +783,87 @@ export const DICT: Dict = {
     ur: 'تشریح شدہ اور ترجمہ شدہ احادیث',
   },
   'sources.library.desc': {
-    en: 'Books, articles, and audio',
-    fr: 'Livres, articles et audio',
-    ar: 'كتب ومقالات وصوتيات',
-    ur: 'کتابیں، مضامین اور آڈیو',
+    en: 'Read and listen library: books, articles, and audio. Each item is credited to its author and publisher.',
+    fr: 'Bibliothèque lire et écouter : livres, articles et audio. Chaque élément est crédité à son auteur et à son éditeur.',
+    ar: 'مكتبة اقرأ واستمع: كتب ومقالات وصوتيات. كل عنصر منسوب إلى مؤلفه وناشره.',
+    ur: 'پڑھیں اور سنیں لائبریری: کتابیں، مضامین اور آڈیو۔ ہر آئٹم اپنے مصنف اور ناشر سے منسوب ہے۔',
   },
   'sources.version': { en: 'Version', fr: 'Version', ar: 'الإصدار', ur: 'ورژن' },
   'sources.visit': { en: 'Visit', fr: 'Visiter', ar: 'زيارة', ur: 'ملاحظہ کریں' },
+
+  /* Library — "Read and listen" (IslamHouse.com) */
+
+  'library.nav':   { en: 'Library', fr: 'Bibliothèque', ar: 'المكتبة', ur: 'لائبریری' },
+  'library.title': { en: 'Read and listen', fr: 'Lire et écouter', ar: 'اقرأ واستمع', ur: 'پڑھیں اور سنیں' },
+  'library.subtitle': {
+    en: 'Books, articles, and audio from IslamHouse.com',
+    fr: 'Livres, articles et audio depuis IslamHouse.com',
+    ar: 'كتب ومقالات وصوتيات من IslamHouse.com',
+    ur: 'IslamHouse.com سے کتابیں، مضامین اور آڈیو',
+  },
+  'library.back':  { en: 'Back', fr: 'Retour', ar: 'رجوع', ur: 'واپس' },
+  'library.empty': {
+    en: 'Nothing here in this language yet.',
+    fr: 'Rien ici dans cette langue pour le moment.',
+    ar: 'لا يوجد شيء بهذه اللغة بعد.',
+    ur: 'ابھی اس زبان میں کچھ نہیں ہے۔',
+  },
+  'library.read':   { en: 'Read', fr: 'Lire', ar: 'قراءة', ur: 'پڑھیں' },
+  'library.listen': { en: 'Listen', fr: 'Écouter', ar: 'استماع', ur: 'سنیں' },
+  'library.no_attachments': {
+    en: 'No files are attached to this item.',
+    fr: 'Aucun fichier n’est joint à cet élément.',
+    ar: 'لا توجد ملفات مرفقة بهذا العنصر.',
+    ur: 'اس آئٹم کے ساتھ کوئی فائل منسلک نہیں ہے۔',
+  },
+
+  'library.tab.all':      { en: 'All', fr: 'Tout', ar: 'الكل', ur: 'سب' },
+  'library.tab.books':    { en: 'Books', fr: 'Livres', ar: 'كتب', ur: 'کتابیں' },
+  'library.tab.articles': { en: 'Articles', fr: 'Articles', ar: 'مقالات', ur: 'مضامین' },
+  'library.tab.audios':   { en: 'Audio', fr: 'Audio', ar: 'صوتيات', ur: 'آڈیو' },
+
+  'library.type.books':    { en: 'Book', fr: 'Livre', ar: 'كتاب', ur: 'کتاب' },
+  'library.type.articles': { en: 'Article', fr: 'Article', ar: 'مقال', ur: 'مضمون' },
+  'library.type.audios':   { en: 'Audio', fr: 'Audio', ar: 'صوت', ur: 'آڈیو' },
+  'library.type.videos':   { en: 'Video', fr: 'Vidéo', ar: 'فيديو', ur: 'ویڈیو' },
+  'library.type.fatwa':    { en: 'Fatwa', fr: 'Fatwa', ar: 'فتوى', ur: 'فتویٰ' },
+
+  'library.kind.audio':    { en: 'Audio', fr: 'Audio', ar: 'صوت', ur: 'آڈیو' },
+  'library.kind.pdf':      { en: 'PDF', fr: 'PDF', ar: 'PDF', ur: 'PDF' },
+  'library.kind.document': { en: 'Document', fr: 'Document', ar: 'مستند', ur: 'دستاویز' },
+  'library.kind.video':    { en: 'Video', fr: 'Vidéo', ar: 'فيديو', ur: 'ویڈیو' },
+  'library.kind.other':    { en: 'File', fr: 'Fichier', ar: 'ملف', ur: 'فائل' },
+
+  /* Adhkar — morning/evening (Hisn al-Muslim, sourced from the library) */
+
+  'adhkar.nav':   { en: 'Adhkar', fr: 'Adhkar', ar: 'الأذكار', ur: 'اذکار' },
+  'adhkar.title': { en: 'Morning & evening adhkar', fr: 'Adhkar du matin et du soir', ar: 'أذكار الصباح والمساء', ur: 'صبح و شام کے اذکار' },
+  'adhkar.subtitle': {
+    en: 'Fortress of the Muslim, from IslamHouse.com',
+    fr: 'La Forteresse du musulman, depuis IslamHouse.com',
+    ar: 'حصن المسلم، من IslamHouse.com',
+    ur: 'حصنِ مسلم، IslamHouse.com سے',
+  },
+  'adhkar.morning': { en: 'Morning', fr: 'Matin', ar: 'الصباح', ur: 'صبح' },
+  'adhkar.evening': { en: 'Evening', fr: 'Soir', ar: 'المساء', ur: 'شام' },
+  'adhkar.placeholder.morning': {
+    en: 'A structured, per-dhikr morning list with counters is coming. For now, the full sourced collection is below.',
+    fr: 'Une liste du matin structurée, dhikr par dhikr avec compteurs, arrive. Pour l’instant, la collection source complète est ci-dessous.',
+    ar: 'قائمة أذكار الصباح المفصّلة ذكرًا بذكر مع عدّادات قادمة قريبًا. حاليًا، المجموعة المصدرية الكاملة في الأسفل.',
+    ur: 'گنتی کے ساتھ ترتیب وار صبح کے اذکار کی فہرست جلد آ رہی ہے۔ فی الحال، مکمل ماخذ مجموعہ نیچے ہے۔',
+  },
+  'adhkar.placeholder.evening': {
+    en: 'A structured, per-dhikr evening list with counters is coming. For now, the full sourced collection is below.',
+    fr: 'Une liste du soir structurée, dhikr par dhikr avec compteurs, arrive. Pour l’instant, la collection source complète est ci-dessous.',
+    ar: 'قائمة أذكار المساء المفصّلة ذكرًا بذكر مع عدّادات قادمة قريبًا. حاليًا، المجموعة المصدرية الكاملة في الأسفل.',
+    ur: 'گنتی کے ساتھ ترتیب وار شام کے اذکار کی فہرست جلد آ رہی ہے۔ فی الحال، مکمل ماخذ مجموعہ نیچے ہے۔',
+  },
+  'adhkar.not_found': {
+    en: 'The Fortress of the Muslim is not available in this language yet. Try the Library.',
+    fr: 'La Forteresse du musulman n’est pas encore disponible dans cette langue. Essayez la Bibliothèque.',
+    ar: 'حصن المسلم غير متوفر بهذه اللغة بعد. جرّب المكتبة.',
+    ur: 'حصنِ مسلم ابھی اس زبان میں دستیاب نہیں۔ لائبریری آزمائیں۔',
+  },
 
   'jumuah.salawat.title':    { en: 'Salawat counter', fr: 'Compteur de Salawat', ar: 'عدّاد الصلاة على النبي' },
   'jumuah.salawat.subtitle': { en: 'Tap to send peace upon the Prophet ﷺ', fr: 'Touchez pour envoyer la paix sur le Prophète ﷺ', ar: 'انقر لإرسال الصلاة على النبي ﷺ' },

@@ -7,6 +7,7 @@ import {
   type ContentClients,
   type Hadith,
   type HadithListItem,
+  type LibraryItem,
   type Tafsir,
   type TranslationInfo,
 } from '@miqaat/content';
@@ -60,9 +61,18 @@ export class ContentService {
   private readonly clients: ContentClients;
 
   constructor(private readonly database: DatabaseService) {
+    // Optional IslamHouse gateway api_key, read server-side only. When unset,
+    // the @miqaat/content client falls back to IslamHouse's documented free
+    // public key, so the library works out of the box. The key never reaches
+    // the renderer: all outbound IslamHouse calls happen here.
+    const islamHouseApiKey = process.env.ISLAMHOUSE_API_KEY?.trim() || undefined;
+    if (islamHouseApiKey) {
+      this.logger.log('IslamHouse: using an injected api_key from the environment.');
+    }
     this.clients = createContentClients({
       http: new AxiosHttpClient(),
       cache: new SqliteContentCache(this.database),
+      islamHouseApiKey,
     });
   }
 
@@ -135,5 +145,18 @@ export class ContentService {
   async getHadithOfDay(language: string): Promise<Attributed<Hadith>> {
     const id = HADITH_OF_DAY_POOL[dayIndex() % HADITH_OF_DAY_POOL.length];
     return this.getHadith(id, language);
+  }
+
+  // --- Library (IslamHouse.com) --------------------------------------------
+
+  /** First page of library items of a type ("books" | "articles" | "audios" |
+   *  "videos" | "fatwa" | "showall") in the chosen app language. */
+  async getLibraryItems(language: string, type: string): Promise<LibraryItem[]> {
+    return this.clients.library.listItems({ type, language });
+  }
+
+  /** One library item with its attachments, in the chosen app language. */
+  async getLibraryItem(id: string, language: string): Promise<Attributed<LibraryItem>> {
+    return this.clients.library.item(id, language);
   }
 }
