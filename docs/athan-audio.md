@@ -208,3 +208,43 @@ If you extract the actual HLS URL from the SNRT player's network tab and want in
 **"The Athan doesn't fire automatically at prayer time"** — two common causes: (a) Chromium blocks autoplay without a user gesture — fixed in `electron/src/main.ts` via `autoplayPolicy: 'no-user-gesture-required'`, so a restart of `npm run dev` picks it up; (b) the in-app master notifications toggle is off. Open the bell icon in the top bar and confirm it's enabled. The OS notification permission is only needed for the desktop toast — audio plays regardless.
 
 **"Audio plays but very quiet"** — check the volume slider in the Athan Player. It syncs to the `volume` setting in SQLite on change. Also verify the file itself isn't mastered too quiet; re-encode at higher gain if needed (`ffmpeg -i in.mp3 -filter:a "volume=1.5" out.mp3`).
+
+## IslamHouse audio (Phase 3 — Read and listen)
+
+Phase 3 adds the opt-in "Read and listen" Library and an Adhkar surface, both
+sourced from IslamHouse.com through the `@miqaat/content` library client and the
+`/api/content/library/*` routes. Audio items there (recitations, lectures, dua)
+play in-app with a native `<audio>` player in `LibraryItemView`, streamed from
+IslamHouse's CDN (direct `https://d1.islamhouse.com/...mp3` URLs returned in each
+item's `attachments[]`). Every item shows its IslamHouse source line.
+
+This is deliberately kept OUT of the prayer-times critical path. The four Athan
+reciters and the Dua track stay bundled local MP3s (offline-first: the call to
+prayer must never depend on a network fetch), and the live radio stations stay
+on their existing stream infrastructure. IslamHouse audio is additive listening,
+not a replacement for either.
+
+### How to enrich the Athan reciters or Radio with IslamHouse audio later
+
+IslamHouse attachment `url` fields are plain HTTPS MP3s, so wiring them in is a
+data change, not a code change:
+
+- Radio: add a `RadioStation` entry in `client/src/types/index.ts` with
+  `streamUrl` set to an IslamHouse CDN MP3 URL. These are finite recordings, not
+  continuous streams, so they behave as a single long track (fine for passive
+  listening; like the other stations they never fire at prayer time).
+- Athan reciter: to ship an IslamHouse recitation as a selectable Athan, download
+  the MP3 to `client/public/audio/athan-<id>.mp3` and add the matching `Reciter`
+  entry (keep it a bundled local file so the athan stays offline-first), and
+  record its attribution in `client/public/audio/LICENSES.md`. Do not point a
+  reciter at a remote URL: a failed fetch at prayer time would silence the Athan.
+- Quran recitations specifically: IslamHouse v3 also exposes
+  `/v3/{key}/quran/get-author-recitations/{authorId}/{lang}/json` and
+  `/v3/{key}/quran/get-sura-recitations/{sura}/{lang}/json`, which return
+  per-sura recitation audio. These are not wired into `@miqaat/content` yet; add a
+  `quranAudio` surface to the IslamHouse client first if a full recitation
+  browser is wanted.
+
+Only clearly-licensed IslamHouse material should be promoted into the Athan/radio
+surfaces; keep attribution intact (author/publisher + IslamHouse.com), as the
+library UI already does per item.

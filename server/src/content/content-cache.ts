@@ -25,6 +25,7 @@ interface SourceRow {
  */
 function payloadTableForKey(key: string): string {
   if (key.startsWith('hadeethenc:')) return 'hadith_cache';
+  if (key.startsWith('islamhouse:')) return 'library_cache';
   if (key.startsWith('quranenc:tafsir:')) return 'tafsir_cache';
   return 'quran_translations';
 }
@@ -91,6 +92,16 @@ export class SqliteContentCache implements ContentCache {
              (cache_key, payload, language, fetched_at)
            VALUES (?, ?, ?, ?)`,
         ).run(key, payload, meta.language, now);
+      } else if (table === 'library_cache') {
+        // The library cache key encodes the type for list rows
+        // ("islamhouse:list:{type}:{lang}"); store it when present so the
+        // table is legible/filterable, else null.
+        const type = key.startsWith('islamhouse:list:') ? key.split(':')[2] ?? null : null;
+        db.prepare(
+          `INSERT OR REPLACE INTO library_cache
+             (cache_key, payload, type, language, fetched_at)
+           VALUES (?, ?, ?, ?, ?)`,
+        ).run(key, payload, type, meta.language, now);
       } else {
         // quran_translations and tafsir_cache share the same column shape.
         db.prepare(

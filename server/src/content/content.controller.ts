@@ -5,12 +5,15 @@ import type {
   Category,
   Hadith,
   HadithListItem,
+  LibraryItem,
   Tafsir,
   TranslationInfo,
 } from '@miqaat/content';
+import { LIBRARY_TYPES } from '@miqaat/content';
 import { ContentService } from './content.service';
 
 const SUPPORTED_LANGS = new Set(['en', 'fr', 'ar', 'ur']);
+const SUPPORTED_LIBRARY_TYPES = new Set<string>(LIBRARY_TYPES);
 
 function parseLang(raw: string | undefined): string {
   const lang = (raw ?? 'en').toLowerCase();
@@ -41,6 +44,23 @@ function parseId(raw: string): number {
     throw new BadRequestException('id must be a positive integer');
   }
   return n;
+}
+
+function parseLibraryType(raw: string | undefined): string {
+  const type = (raw ?? 'showall').toLowerCase();
+  // An unknown type falls back to "showall" rather than erroring; the UI only
+  // sends a known slug, but a stray value should still return something.
+  return SUPPORTED_LIBRARY_TYPES.has(type) ? type : 'showall';
+}
+
+/** IslamHouse item ids are large positive integers but arrive as strings; keep
+ *  them as strings end-to-end (the client/API treat them as path segments),
+ *  validating only that it is a plausible id. */
+function parseLibraryId(raw: string): string {
+  if (!/^\d{1,12}$/.test(raw)) {
+    throw new BadRequestException('id must be a numeric library item id');
+  }
+  return raw;
 }
 
 @Controller('content')
@@ -126,5 +146,26 @@ export class ContentController {
     @Query('lang') lang: string,
   ): Promise<Attributed<Hadith>> {
     return this.content.getHadith(parseId(id), parseLang(lang));
+  }
+
+  // --- Library (IslamHouse.com) --------------------------------------------
+
+  /** First page of library items of a type, in the chosen language. The type
+   *  comes in as a query param so one route serves books/articles/audios/.... */
+  @Get('library/items')
+  async libraryItems(
+    @Query('type') type: string,
+    @Query('lang') lang: string,
+  ): Promise<LibraryItem[]> {
+    return this.content.getLibraryItems(parseLang(lang), parseLibraryType(type));
+  }
+
+  /** One library item with its attachments, in the chosen language. */
+  @Get('library/item/:id')
+  async libraryItem(
+    @Param('id') id: string,
+    @Query('lang') lang: string,
+  ): Promise<Attributed<LibraryItem>> {
+    return this.content.getLibraryItem(parseLibraryId(id), parseLang(lang));
   }
 }
