@@ -95,17 +95,6 @@ const ITEM_WIRE = {
   ],
 };
 
-const AUTHORS_URL =
-  `https://api3.islamhouse.com/v3/${K}/main/get-authors-data/showall/showall/countdesc/en/1/40/json`;
-const AUTHORS_WIRE = {
-  links: { current_page: 1, pages_number: 273, total_items: 5442 },
-  data: [
-    { id: 8636, title: 'Islamic Propagation Office in Rabwah', items_count: '9682', description: 'A charity.' },
-    { id: 8712, title: 'Islam : Question & Answer', items_count: 2637, description: '' },
-    { id: 'bad', items_count: 1 }, // no title -> dropped
-  ],
-};
-
 describe('IslamHouse library — listItems', () => {
   it('lists items by type+language, mapping fields and dropping bad rows', async () => {
     const { cache } = makeCache();
@@ -215,23 +204,6 @@ describe('IslamHouse library — item details', () => {
     const clients = createContentClients({ http, cache });
     await expect(clients.library.item('2847108', 'en')).rejects.toThrow(/not found/);
     expect(store.size).toBe(0);
-  });
-});
-
-describe('IslamHouse library — authors', () => {
-  it('lists authors with item counts, dropping bad rows', async () => {
-    const { cache } = makeCache();
-    const { http } = makeHttp({ [AUTHORS_URL]: AUTHORS_WIRE });
-    const clients = createContentClients({ http, cache });
-    const authors = await clients.library.listAuthors('en');
-    expect(authors).toHaveLength(2);
-    expect(authors[0]).toEqual({
-      id: '8636',
-      title: 'Islamic Propagation Office in Rabwah',
-      itemsCount: 9682,
-      description: 'A charity.',
-    });
-    expect(authors[1].itemsCount).toBe(2637);
   });
 });
 

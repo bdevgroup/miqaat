@@ -168,15 +168,3 @@ export interface LibraryItem {
    *  (the v3 list endpoint omits them); filled by `item(id)` details. */
   attachments: LibraryAttachment[];
 }
-
-/**
- * One IslamHouse author/source (Phase 3), for a "browse by author" index.
- * Additive; carries just enough to render a row and open the author's items.
- */
-export interface LibraryAuthor {
-  id: string;
-  title: string;
-  /** Number of items by this author/source, for sorting and display. */
-  itemsCount: number;
-  description: string;
-}

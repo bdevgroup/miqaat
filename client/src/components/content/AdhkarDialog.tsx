@@ -24,6 +24,30 @@ type Period = 'morning' | 'evening';
  * so that structure cannot be built from the API this phase. The morning/evening
  * toggle and the note make this explicit; the sourced book is fully real.
  */
+
+/**
+ * Verified IslamHouse "Hisn al-Muslim (Fortress of the Muslim)" item ids per
+ * interface language (api3.islamhouse.com, confirmed 2026-12-01). The v3 API
+ * has no search endpoint, the book is not always on the first page of the
+ * books list (Arabic is on page 2), and non-Latin titles carry diacritics
+ * (the Urdu title is "حِصن") that defeat a naive substring match, so we look it
+ * up by id directly for the languages we know. A language not listed here
+ * falls back to the title scan below, which correctly reports "not available"
+ * when no edition exists (e.g. French has only generic dua collections).
+ */
+const HISN_ITEM_IDS: Record<string, string> = {
+  en: '2846907',
+  ar: '2847093',
+  ur: '2846918',
+};
+
+/** Diacritic- and case-insensitive test for a Fortress-of-the-Muslim title,
+ *  used only as a fallback for languages without a known id above. */
+function looksLikeHisn(title: string): boolean {
+  const normalized = title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  return /hisn|fortress|forteresse|حصن/.test(normalized);
+}
+
 export function AdhkarDialog({
   open,
   onOpenChange,
@@ -35,12 +59,17 @@ export function AdhkarDialog({
   const uiRtl = lang === 'ar' || lang === 'ur';
   const [period, setPeriod] = useState<Period>('morning');
 
-  // Find the Hisn al-Muslim book in the library (books, current language).
-  const books = useLibraryItems(lang, 'books', open);
-  const hisnId = useMemo(() => {
-    const match = books.data?.find((b) => /hisn|fortress|حصن|قلعہ|forteresse/i.test(b.title));
+  // Prefer a known item id for the current language; only scan the books list
+  // as a fallback for languages we have not mapped (keeps the lookup reliable
+  // and avoids a list fetch entirely where the id is known).
+  const mappedId = HISN_ITEM_IDS[lang] ?? null;
+  const books = useLibraryItems(lang, 'books', open && mappedId === null);
+  const scannedId = useMemo(() => {
+    if (mappedId) return null;
+    const match = books.data?.find((b) => looksLikeHisn(b.title));
     return match?.id ?? null;
-  }, [books.data]);
+  }, [books.data, mappedId]);
+  const hisnId = mappedId ?? scannedId;
   const hisn = useLibraryItem(lang, hisnId, open && hisnId !== null);
 
   function handleOpenChange(next: boolean) {

@@ -5,7 +5,6 @@ import type {
   Category,
   Hadith,
   HadithListItem,
-  LibraryAuthor,
   LibraryItem,
   Tafsir,
   TranslationInfo,
@@ -159,13 +158,6 @@ export class ContentController {
     @Query('lang') lang: string,
   ): Promise<LibraryItem[]> {
     return this.content.getLibraryItems(parseLang(lang), parseLibraryType(type));
-  }
-
-  /** Library authors/sources list, in the chosen language. Declared before the
-   *  :id route so "authors" is never mistaken for an item id. */
-  @Get('library/authors')
-  async libraryAuthors(@Query('lang') lang: string): Promise<LibraryAuthor[]> {
-    return this.content.getLibraryAuthors(parseLang(lang));
   }
 
   /** One library item with its attachments, in the chosen language. */

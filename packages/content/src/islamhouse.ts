@@ -17,9 +17,6 @@
  *                                       description, url }] }
  *                  attachments[].url is a direct CDN link (mp3/pdf/...), so no
  *                  separate attachment call is needed.
- *   - authors:     GET /v3/{key}/main/get-authors-data/{type}/{kind}/{sorttype}/{lang}/{pageNum}/{limit}/json
- *                  (type=showall, kind=showall, sorttype=countdesc)
- *                  -> { links: {...}, data: [{ id, title, items_count, description }] }
  *
  * api_key: every v3 request takes a `key` path segment. IslamHouse publishes a
  * free public key in its API overview ("It's free to use"), used here as the
@@ -43,7 +40,6 @@ import type {
   Attributed,
   Attribution,
   LibraryAttachment,
-  LibraryAuthor,
   LibraryItem,
 } from './types';
 
@@ -72,9 +68,6 @@ export interface IslamHouseClient {
   listItems(opts: { type: string; language: string }): Promise<LibraryItem[]>;
   /** Full details for one item (incl. attachments), wrapped with attribution. */
   item(id: string, language: string): Promise<Attributed<LibraryItem>>;
-  /** List authors/sources (first page), most prolific first. Additive to the
-   *  Appendix 6 surface; the seams are untouched. */
-  listAuthors(language: string): Promise<LibraryAuthor[]>;
 }
 
 export interface IslamHouseDeps {
@@ -95,11 +88,6 @@ function asString(v: unknown): string {
   if (typeof v === 'string') return v;
   if (typeof v === 'number') return String(v);
   return '';
-}
-
-function asInt(v: unknown): number {
-  const n = Number(v);
-  return Number.isFinite(n) ? Math.trunc(n) : 0;
 }
 
 /** The v3 API signals an empty result as `{ "error": "...There is no Data" }`
@@ -210,27 +198,6 @@ function parseItemList(body: unknown, lang: string): LibraryItem[] {
   return out;
 }
 
-function parseAuthors(body: unknown): LibraryAuthor[] {
-  if (isNoData(body)) return [];
-  if (!isRecord(body) || !Array.isArray(body.data)) {
-    throw new Error('IslamHouse: malformed authors list (no data array)');
-  }
-  const out: LibraryAuthor[] = [];
-  for (const row of body.data) {
-    if (!isRecord(row)) continue;
-    const id = asString(row.id);
-    const title = asString(row.title);
-    if (!id || !title) continue;
-    out.push({
-      id,
-      title,
-      itemsCount: asInt(row.items_count),
-      description: asString(row.description),
-    });
-  }
-  return out;
-}
-
 // --- attribution ----------------------------------------------------------
 
 function buildAttribution(item: LibraryItem): Attribution {
@@ -331,19 +298,6 @@ export function createIslamHouseClient(deps: IslamHouseDeps): IslamHouseClient {
         }
         throw err;
       }
-    },
-
-    async listAuthors(language: string): Promise<LibraryAuthor[]> {
-      const url =
-        `${BASE}/${encodeURIComponent(key)}/main/get-authors-data/` +
-        `showall/showall/countdesc/${encodeURIComponent(language)}/1/${LIST_LIMIT}/json`;
-      const res = await readThrough<LibraryAuthor[]>(
-        `islamhouse:authors:${language}`,
-        url,
-        parseAuthors,
-        listAttribution(language),
-      );
-      return res.data;
     },
   };
 }

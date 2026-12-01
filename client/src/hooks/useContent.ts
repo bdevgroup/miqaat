@@ -98,14 +98,6 @@ export interface AttributedLibraryItem {
   attribution: Attribution;
 }
 
-/** One IslamHouse author/source (Phase 3). */
-export interface LibraryAuthor {
-  id: string;
-  title: string;
-  itemsCount: number;
-  description: string;
-}
-
 /** Library item type slugs the server understands. */
 export type LibraryType = 'showall' | 'books' | 'articles' | 'audios' | 'videos' | 'fatwa';
 
@@ -272,21 +264,6 @@ export function useLibraryItem(lang: Lang, id: string | null, enabled: boolean) 
       return data;
     },
     enabled: enabled && !!id,
-    ...IMMUTABLE,
-  });
-}
-
-/** Library authors/sources list, in the given UI language. */
-export function useLibraryAuthors(lang: Lang, enabled: boolean) {
-  return useQuery({
-    queryKey: ['content', 'library-authors', lang],
-    queryFn: async (): Promise<LibraryAuthor[]> => {
-      const { data } = await api.get<LibraryAuthor[]>('/content/library/authors', {
-        params: { lang },
-      });
-      return data;
-    },
-    enabled,
     ...IMMUTABLE,
   });
 }

@@ -57,7 +57,6 @@ export type {
   Tafsir,
   LibraryItem,
   LibraryAttachment,
-  LibraryAuthor,
   TranslationInfo,
 } from './types';
 export type { HttpClient, ContentCache } from './ports';

@@ -8,8 +8,7 @@
  *
  *   library_cache → one IslamHouse v3 payload per cache key, e.g.
  *                   "islamhouse:list:books:en"   (a LibraryItem[] page),
- *                   "islamhouse:item:en:2847108" (one LibraryItem w/ attachments),
- *                   "islamhouse:authors:en"      (a LibraryAuthor[] page).
+ *                   "islamhouse:item:en:2847108" (one LibraryItem w/ attachments).
  *                   `payload` is the JSON-serialized value. Library metadata is
  *                   stable, so rows are long-lived; a row is simply overwritten
  *                   on the next successful fetch.

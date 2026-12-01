@@ -7,7 +7,6 @@ import {
   type ContentClients,
   type Hadith,
   type HadithListItem,
-  type LibraryAuthor,
   type LibraryItem,
   type Tafsir,
   type TranslationInfo,
@@ -159,10 +158,5 @@ export class ContentService {
   /** One library item with its attachments, in the chosen app language. */
   async getLibraryItem(id: string, language: string): Promise<Attributed<LibraryItem>> {
     return this.clients.library.item(id, language);
-  }
-
-  /** First page of library authors/sources in the chosen app language. */
-  async getLibraryAuthors(language: string): Promise<LibraryAuthor[]> {
-    return this.clients.library.listAuthors(language);
   }
 }
