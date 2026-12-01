@@ -63,6 +63,15 @@ jobs:
           node-version: 22
           cache: npm
 
+      # node-gyp rebuilds the better-sqlite3 native module (via
+      # electron-builder install-app-deps) and imports `distutils`, which
+      # Python 3.12 removed. The hosted runners now default to 3.12, so pin
+      # 3.11 (which still ships distutils) to keep the native build working.
+      - name: Setup Python 3.11 (node-gyp needs distutils)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
