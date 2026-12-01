@@ -56,6 +56,8 @@ export type {
   HadithListItem,
   Tafsir,
   LibraryItem,
+  LibraryAttachment,
+  LibraryAuthor,
   TranslationInfo,
 } from './types';
 export type { HttpClient, ContentCache } from './ports';
@@ -67,4 +69,5 @@ export {
   TAFSIR_META,
 } from './quranenc';
 export type { HadeethEncClient } from './hadeethenc';
-export type { IslamHouseClient } from './islamhouse';
+export type { IslamHouseClient, LibraryType } from './islamhouse';
+export { ISLAMHOUSE_PUBLIC_KEY, LIBRARY_TYPES } from './islamhouse';

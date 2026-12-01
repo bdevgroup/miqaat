@@ -119,8 +119,64 @@ export interface Tafsir {
   text: string;
 }
 
+/**
+ * One downloadable/playable file attached to an IslamHouse library item
+ * (Phase 3). `url` is a direct CDN link from the v3 item-details response;
+ * `kind` is derived from the file's extension so the UI can pick a player
+ * (audio) or an "open" link (pdf/document). Part of the item, kept verbatim.
+ */
+export interface LibraryAttachment {
+  url: string;
+  kind: 'audio' | 'pdf' | 'document' | 'video' | 'other';
+  /** The attachment's own description/title, as the source gives it. */
+  label: string;
+  /** Human-readable size, e.g. "20.1 MB", as the source gives it. */
+  sizeLabel: string;
+}
+
+/**
+ * One IslamHouse library item (Phase 3): a book, article, audio, video or
+ * fatwa, served in a given interface language.
+ *
+ * The three fields `{ id, title, language }` are the LOCKED Appendix 6 shape.
+ * Everything below them is ADDITIVE (Phase 3), mirroring the additive-only
+ * approach of Phases 1 and 2: the extra fields are what a legible, credited
+ * library card and reader need (type, description, author/publisher for the
+ * mandatory source line, the canonical source URL, and the attachments that
+ * make an item readable or playable). The seams are untouched.
+ */
 export interface LibraryItem {
   id: string;
   title: string;
+  /** Interface language the item was served in (ISO code, e.g. "en"). */
   language: string;
+  /** Item type slug: "books" | "articles" | "audios" | "videos" | "fatwa".
+   *  A free string (not a union) so a new IslamHouse type never breaks the
+   *  contract; the UI treats unknown types generically. */
+  type: string;
+  /** Short description in the served language. May contain source HTML, which
+   *  is preserved verbatim (do-not-alter policy); the UI strips tags for
+   *  display. Empty string when the source has none. */
+  description: string;
+  /** Primary author/writer display name, or "" when the source names none. */
+  author: string;
+  /** Publisher/source display name, or "" when the source names none. */
+  publisher: string;
+  /** Canonical islamhouse.com page for this item, in the served language. */
+  sourceUrl: string;
+  /** Downloadable/playable files (audio mp3, pdf, ...). Empty on a list row
+   *  (the v3 list endpoint omits them); filled by `item(id)` details. */
+  attachments: LibraryAttachment[];
+}
+
+/**
+ * One IslamHouse author/source (Phase 3), for a "browse by author" index.
+ * Additive; carries just enough to render a row and open the author's items.
+ */
+export interface LibraryAuthor {
+  id: string;
+  title: string;
+  /** Number of items by this author/source, for sorting and display. */
+  itemsCount: number;
+  description: string;
 }

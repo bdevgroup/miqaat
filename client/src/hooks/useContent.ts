@@ -72,6 +72,43 @@ export interface HadithListItem {
   title: string;
 }
 
+/** One downloadable/playable file on a library item (Phase 3). */
+export interface LibraryAttachment {
+  url: string;
+  kind: 'audio' | 'pdf' | 'document' | 'video' | 'other';
+  label: string;
+  sizeLabel: string;
+}
+
+/** One IslamHouse library item (Phase 3). Mirrors @miqaat/content LibraryItem. */
+export interface LibraryItem {
+  id: string;
+  title: string;
+  language: string;
+  type: string;
+  description: string;
+  author: string;
+  publisher: string;
+  sourceUrl: string;
+  attachments: LibraryAttachment[];
+}
+
+export interface AttributedLibraryItem {
+  data: LibraryItem;
+  attribution: Attribution;
+}
+
+/** One IslamHouse author/source (Phase 3). */
+export interface LibraryAuthor {
+  id: string;
+  title: string;
+  itemsCount: number;
+  description: string;
+}
+
+/** Library item type slugs the server understands. */
+export type LibraryType = 'showall' | 'books' | 'articles' | 'audios' | 'videos' | 'fatwa';
+
 /** Content is immutable (Quran/tafsir) or stable (hadith); the server caches
  *  it permanently, so the renderer keeps it forever too. */
 const IMMUTABLE = { staleTime: Infinity, gcTime: Infinity, retry: 1 } as const;
@@ -202,6 +239,54 @@ export function useHadith(lang: Lang, id: number | null, enabled: boolean) {
       return data;
     },
     enabled: enabled && !!id,
+    ...IMMUTABLE,
+  });
+}
+
+// --- Library (IslamHouse.com) ----------------------------------------------
+
+/** First page of library items of a type, in the given UI language. Lazy —
+ *  gated by `enabled` so the opt-in library only fetches when opened. */
+export function useLibraryItems(lang: Lang, type: LibraryType, enabled: boolean) {
+  return useQuery({
+    queryKey: ['content', 'library-items', lang, type],
+    queryFn: async (): Promise<LibraryItem[]> => {
+      const { data } = await api.get<LibraryItem[]>('/content/library/items', {
+        params: { lang, type },
+      });
+      return data;
+    },
+    enabled,
+    ...IMMUTABLE,
+  });
+}
+
+/** One library item with its attachments, in the given UI language. */
+export function useLibraryItem(lang: Lang, id: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ['content', 'library-item', lang, id],
+    queryFn: async (): Promise<AttributedLibraryItem> => {
+      const { data } = await api.get<AttributedLibraryItem>(`/content/library/item/${id}`, {
+        params: { lang },
+      });
+      return data;
+    },
+    enabled: enabled && !!id,
+    ...IMMUTABLE,
+  });
+}
+
+/** Library authors/sources list, in the given UI language. */
+export function useLibraryAuthors(lang: Lang, enabled: boolean) {
+  return useQuery({
+    queryKey: ['content', 'library-authors', lang],
+    queryFn: async (): Promise<LibraryAuthor[]> => {
+      const { data } = await api.get<LibraryAuthor[]>('/content/library/authors', {
+        params: { lang },
+      });
+      return data;
+    },
+    enabled,
     ...IMMUTABLE,
   });
 }

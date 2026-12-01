@@ -198,17 +198,19 @@ describe('QuranEnc client — language mapping & config', () => {
 });
 
 describe('factory shape', () => {
-  it('exposes a real hadith client (Phase 2) and a stubbed library (Phase 3)', async () => {
+  it('exposes real hadith (Phase 2) and library (Phase 3) clients', async () => {
     const { cache } = makeCache();
     const { http } = makeHttp({});
     const clients = createContentClients({ http, cache });
     expect(clients.hadith).toBeTruthy();
     expect(clients.library).toBeTruthy();
-    // Library is still a Phase 3 stub and rejects accordingly.
-    await expect(clients.library.listItems({ type: 'book', language: 'en' })).rejects.toThrow(/Phase 3/);
-    // Hadith is implemented: with no matching route the fake http throws a
+    // Both are implemented: with no matching route the fake http throws a
     // network error (not a "not implemented" message), and the cold-miss path
-    // surfaces it. Behaviour is covered in full by hadeethenc.test.ts.
+    // surfaces it. Full behaviour is covered in hadeethenc.test.ts and
+    // islamhouse.test.ts.
     await expect(clients.hadith.categories('en')).rejects.toThrow(/no route/);
+    await expect(clients.library.listItems({ type: 'book', language: 'en' })).rejects.toThrow(
+      /no route/,
+    );
   });
 });
