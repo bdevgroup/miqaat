@@ -223,11 +223,24 @@ body {
 @keyframes miqaat-overlay-out { from { opacity: 1 } to { opacity: 0 } }
 @keyframes miqaat-sheet-in-bottom  { from { transform: translateY(100%) } to { transform: translateY(0) } }
 @keyframes miqaat-sheet-out-bottom { from { transform: translateY(0) } to { transform: translateY(100%) } }
+@keyframes miqaat-sheet-in-top     { from { transform: translateY(-100%) } to { transform: translateY(0) } }
+@keyframes miqaat-sheet-out-top    { from { transform: translateY(0) } to { transform: translateY(-100%) } }
+@keyframes miqaat-sheet-in-left    { from { transform: translateX(-100%) } to { transform: translateX(0) } }
+@keyframes miqaat-sheet-out-left   { from { transform: translateX(0) } to { transform: translateX(-100%) } }
+@keyframes miqaat-sheet-in-right   { from { transform: translateX(100%) } to { transform: translateX(0) } }
+@keyframes miqaat-sheet-out-right  { from { transform: translateX(0) } to { transform: translateX(100%) } }
 
 .miqaat-sheet-overlay[data-state='open']   { animation: miqaat-overlay-in 240ms ease-out; }
 .miqaat-sheet-overlay[data-state='closed'] { animation: miqaat-overlay-out 200ms ease-in; }
+
 .miqaat-sheet-bottom[data-state='open']    { animation: miqaat-sheet-in-bottom 320ms cubic-bezier(0.32, 0.72, 0, 1); }
 .miqaat-sheet-bottom[data-state='closed']  { animation: miqaat-sheet-out-bottom 260ms cubic-bezier(0.32, 0.72, 0, 1); }
+.miqaat-sheet-top[data-state='open']       { animation: miqaat-sheet-in-top 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+.miqaat-sheet-top[data-state='closed']     { animation: miqaat-sheet-out-top 260ms cubic-bezier(0.32, 0.72, 0, 1); }
+.miqaat-sheet-left[data-state='open']      { animation: miqaat-sheet-in-left 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+.miqaat-sheet-left[data-state='closed']    { animation: miqaat-sheet-out-left 260ms cubic-bezier(0.32, 0.72, 0, 1); }
+.miqaat-sheet-right[data-state='open']     { animation: miqaat-sheet-in-right 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+.miqaat-sheet-right[data-state='closed']   { animation: miqaat-sheet-out-right 260ms cubic-bezier(0.32, 0.72, 0, 1); }
 
 /* ─────────────────────────────────────────────────────────────────────────
  * react-grid-layout theming for the customizable dashboard (LayoutCustom).
