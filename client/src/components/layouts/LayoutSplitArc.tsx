@@ -4,7 +4,6 @@ import { UpdateCard } from '@/components/layout/UpdateCard';
 import { NextPrayerBanner } from '@/components/prayer/NextPrayerBanner';
 import { NextPrayerBannerSkeleton } from '@/components/prayer/NextPrayerBannerSkeleton';
 import { PrayerArcStrip } from '@/components/prayer/PrayerArcStrip';
-import { PrayerSourceBadge } from '@/components/prayer/PrayerSourceBadge';
 import { AthanPlayer } from '@/components/athan/AthanPlayer';
 import { RadioPlayer } from '@/components/athan/RadioPlayer';
 import { QiblaDailyTabs } from '@/components/content/QiblaDailyTabs';
@@ -80,12 +79,6 @@ export function LayoutSplitArc({
                 <JumuahAdhkar settings={settings} prayerTimes={prayerTimesQ.data} />
               )}
               <QiblaDailyTabs lat={location?.lat} lng={location?.lng} />
-              <div className="flex justify-end">
-                <PrayerSourceBadge
-                  source={prayerTimesQ.data.source}
-                  cached={prayerTimesQ.data.cached}
-                />
-              </div>
             </>
           )}
         </div>
