@@ -51,6 +51,8 @@ export const DICT: Dict = {
   'ui.saved_locations':{en: 'Saved locations', fr: 'Localisations enregistrées', ar: 'المواقع المحفوظة' },
   'ui.current':       { en: 'current',    fr: 'actuelle',         ar: 'الحالي' },
   'ui.quran':         { en: 'Quran',      fr: 'Coran',            ar: 'القرآن',  ur: 'قرآن' },
+  'nav.menu':         { en: 'Menu',       fr: 'Menu',             ar: 'القائمة', ur: 'مینو' },
+  'nav.title':        { en: 'Navigate',   fr: 'Navigation',       ar: 'التنقّل', ur: 'نیویگیشن' },
   'ui.converter':     { en: 'Converter',  fr: 'Convertisseur',    ar: 'محوّل',   ur: 'کنورٹر' },
   'ui.monthly':       { en: 'Monthly',    fr: 'Mensuel',          ar: 'شهري',    ur: 'ماہانہ' },
   'ui.help':          { en: 'Help',       fr: 'Aide',             ar: 'مساعدة',  ur: 'مدد' },
