@@ -42,7 +42,7 @@ export function LayoutSplit({
         {/* `min-h-full` makes the column span the section's full height even
             when content is shorter, so QiblaCard's `flex-1` below has space
             to grow into. `min-h-0` keeps inner overflow honest. */}
-        <div className="mx-auto flex min-h-full w-full max-w-5xl flex-1 flex-col gap-4">
+        <div className="mx-auto flex min-h-full w-full max-w-5xl shrink-0 flex-col gap-4">
           {!location && (
             <Card className="flex items-center gap-3 p-5 text-sm text-muted-foreground">
               <MapPin className="h-4 w-4" />
@@ -99,7 +99,7 @@ export function LayoutSplit({
                 /* Default: Qibla fills the rest of the centre column —
                    `flex-1` + `min-h-0` so the compass scales fluidly and
                    the map mode gets full vertical real estate. */
-                <div data-tour="qibla" className="flex min-h-0 flex-1 flex-col">
+                <div data-tour="qibla" className="flex flex-1 flex-col">
                   <QiblaCard
                     lat={location?.lat}
                     lng={location?.lng}
