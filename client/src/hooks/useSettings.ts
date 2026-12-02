@@ -50,6 +50,7 @@ const DEFAULTS: AppSettings = {
   offset_isha: '0',
   global_offset_min: '0',
   tour_completed: 'false',
+  custom_layout: '',
 };
 
 export function useSettings() {

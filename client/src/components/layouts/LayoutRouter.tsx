@@ -6,6 +6,7 @@ import { LayoutHero } from './LayoutHero';
 import { LayoutSunArc } from './LayoutSunArc';
 import { LayoutFocus } from './LayoutFocus';
 import { LayoutCompact } from './LayoutCompact';
+import { LayoutCustom } from './LayoutCustom';
 import type { LayoutProps } from './types';
 import type { LayoutKey } from '@/components/layout/LayoutSwitcher';
 
@@ -16,6 +17,7 @@ const LAYOUT_MAP: Record<LayoutKey, ComponentType<LayoutProps>> = {
   hero: LayoutHero,
   sunarc: LayoutSunArc,
   focus: LayoutFocus,
+  custom: LayoutCustom,
 };
 
 export function LayoutRouter(props: LayoutProps) {
