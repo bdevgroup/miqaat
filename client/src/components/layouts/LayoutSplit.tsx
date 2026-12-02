@@ -1,5 +1,6 @@
 import { Card } from '@/components/ui/card';
 import { HijriCard } from '@/components/date/HijriCard';
+import { UpdateCard } from '@/components/layout/UpdateCard';
 import { NextPrayerBanner } from '@/components/prayer/NextPrayerBanner';
 import { NextPrayerBannerSkeleton } from '@/components/prayer/NextPrayerBannerSkeleton';
 import { PrayerGrid } from '@/components/prayer/PrayerGrid';
@@ -8,6 +9,7 @@ import { PrayerSourceBadge } from '@/components/prayer/PrayerSourceBadge';
 import { AthanPlayer } from '@/components/athan/AthanPlayer';
 import { RadioPlayer } from '@/components/athan/RadioPlayer';
 import { QiblaCard } from '@/components/qibla/QiblaCard';
+import { QiblaDailyTabs } from '@/components/content/QiblaDailyTabs';
 import { QiblaCardSkeleton } from '@/components/qibla/QiblaCardSkeleton';
 import { JumuahHero } from '@/components/jumuah/JumuahHero';
 import { JumuahAdhkar } from '@/components/jumuah/JumuahAdhkar';
@@ -35,6 +37,7 @@ export function LayoutSplit({
           <div data-tour="athan-player">
             <AthanPlayer settings={settings} />
           </div>
+          <UpdateCard />
         </div>
       </aside>
 
@@ -85,30 +88,24 @@ export function LayoutSplit({
                    breakpoint, so when the radio rail is visible the centre
                    has enough width to split. Below lg, falls back to the
                    stacked single-column path so nothing gets squashed. */
-                <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
-                  <JumuahAdhkar settings={settings} prayerTimes={prayerTimesQ.data} />
-                  <div data-tour="qibla" className="flex min-h-105 flex-col lg:min-h-0">
-                    <QiblaCard
-                      lat={location?.lat}
-                      lng={location?.lng}
-                      className="flex-1"
-                    />
+                <>
+                  <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
+                    <JumuahAdhkar settings={settings} prayerTimes={prayerTimesQ.data} />
+                    <div data-tour="qibla" className="flex min-h-105 flex-col lg:min-h-0">
+                      <QiblaCard
+                        lat={location?.lat}
+                        lng={location?.lng}
+                        className="flex-1"
+                      />
+                    </div>
                   </div>
-                </div>
+                  <HomeContentRow />
+                </>
               ) : (
-                /* Default: Qibla fills the rest of the centre column —
-                   `flex-1` + `min-h-0` so the compass scales fluidly and
-                   the map mode gets full vertical real estate. */
-                <div data-tour="qibla" className="flex min-h-0 flex-1 flex-col">
-                  <QiblaCard
-                    lat={location?.lat}
-                    lng={location?.lng}
-                    className="flex-1"
-                  />
-                </div>
+                /* Default: Qibla and the daily reads as sibling tabs, so the
+                   compass and the Surah/Hadith cards never stack and overlap. */
+                <QiblaDailyTabs lat={location?.lat} lng={location?.lng} />
               )}
-
-              <HomeContentRow />
 
               <div className="flex justify-end">
                 <PrayerSourceBadge

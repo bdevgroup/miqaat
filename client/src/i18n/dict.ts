@@ -858,6 +858,7 @@ export const DICT: Dict = {
   /* Adhkar — morning/evening (Hisn al-Muslim, sourced from the library) */
 
   'adhkar.nav':   { en: 'Adhkar', fr: 'Adhkar', ar: 'الأذكار', ur: 'اذکار' },
+  'reads.tab':    { en: 'Daily Reads', fr: 'Lectures du jour', ar: 'قراءات اليوم', ur: 'روزانہ مطالعہ' },
   'adhkar.title': { en: 'Morning & evening adhkar', fr: 'Adhkar du matin et du soir', ar: 'أذكار الصباح والمساء', ur: 'صبح و شام کے اذکار' },
   'adhkar.subtitle': {
     en: 'Fortress of the Muslim, from IslamHouse.com',
@@ -962,6 +963,7 @@ export const DICT: Dict = {
   'update.ready':       { en: 'Update ready — restart to install', fr: 'Mise à jour prête — redémarrez pour installer', ar: 'التحديث جاهز — أعد التشغيل للتثبيت' },
   'update.install':     { en: 'Restart & install', fr: 'Redémarrer et installer', ar: 'إعادة التشغيل والتثبيت' },
   'update.download':    { en: 'Download from GitHub', fr: 'Télécharger depuis GitHub', ar: 'تنزيل من GitHub' },
+  'update.dismiss':     { en: 'Dismiss', fr: 'Ignorer', ar: 'تجاهل', ur: 'برخاست' },
 };
 
 export function translate(key: string, lang: Lang): string {
