@@ -5,7 +5,6 @@ import { NextPrayerBanner } from '@/components/prayer/NextPrayerBanner';
 import { NextPrayerBannerSkeleton } from '@/components/prayer/NextPrayerBannerSkeleton';
 import { PrayerGrid } from '@/components/prayer/PrayerGrid';
 import { PrayerGridSkeleton } from '@/components/prayer/PrayerGridSkeleton';
-import { PrayerSourceBadge } from '@/components/prayer/PrayerSourceBadge';
 import { AthanPlayer } from '@/components/athan/AthanPlayer';
 import { RadioPlayer } from '@/components/athan/RadioPlayer';
 import { QiblaCard } from '@/components/qibla/QiblaCard';
@@ -106,13 +105,6 @@ export function LayoutSplit({
                    compass and the Surah/Hadith cards never stack and overlap. */
                 <QiblaDailyTabs lat={location?.lat} lng={location?.lng} />
               )}
-
-              <div className="flex justify-end">
-                <PrayerSourceBadge
-                  source={prayerTimesQ.data.source}
-                  cached={prayerTimesQ.data.cached}
-                />
-              </div>
             </>
           )}
         </div>
