@@ -26,11 +26,11 @@
     "@nestjs/platform-express": "^10.4.0",
     "adhan": "^4.4.3",
     "axios": "^1.7.7",
-    "better-sqlite3": "^11.7.0",
+    "better-sqlite3": "^13.2.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "electron-log": "^5.2.0",
-    "electron-updater": "^6.3.9",
+    "electron-updater": "^6.8.11",
     "luxon": "^3.5.0",
     "multer": "^1.4.4",
     "reflect-metadata": "^0.2.2",
@@ -39,14 +39,14 @@
   "devDependencies": {
     "@types/node": "^22.7.0",
     "cross-env": "^7.0.3",
-    "electron": "^34.0.0",
-    "electron-builder": "^25.0.0",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
     "typescript": "^5.6.0"
   },
   "build": {
     "appId": "com.developbettersolutions.miqaat",
     "productName": "Miqaat",
-    "electronVersion": "34.5.8",
+    "electronVersion": "45.6.0",
     "asar": true,
     "directories": {
       "output": "dist-build"
