@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { DateTime } from 'luxon';
 import { TopBar } from '@/components/layout/TopBar';
-import { BottomBar } from '@/components/layout/BottomBar';
 import { UpdateBanner } from '@/components/layout/UpdateBanner';
 import { ClockMismatchBanner } from '@/components/layout/ClockMismatchBanner';
 import { AppShellSkeleton } from '@/components/layout/AppShellSkeleton';
@@ -151,8 +150,6 @@ function Shell() {
         motifEnabled={motifEnabled}
         tz={tz}
       />
-
-      <BottomBar settings={settings} />
 
       <Onboarding open={onboardingOpen} onDone={() => setOnboardingOpen(false)} />
       <AudioElement />
