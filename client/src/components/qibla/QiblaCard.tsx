@@ -33,8 +33,8 @@ export function QiblaCard({
   }
 
   return (
-    <Card className={cn('flex flex-col gap-3 p-5', className)}>
-      <Tabs defaultValue="arrow" className="flex flex-1 flex-col gap-3">
+    <Card className={cn('flex min-h-[22rem] flex-col gap-3 overflow-hidden p-5', className)}>
+      <Tabs defaultValue="arrow" className="flex min-h-0 flex-1 flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
             <Compass className="h-3.5 w-3.5" /> {t('qibla.title')}
@@ -51,7 +51,7 @@ export function QiblaCard({
 
         <TabsContent
           value="arrow"
-          className="flex flex-1 flex-col items-center justify-center gap-4"
+          className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4"
         >
           <CompassRose bearing={qibla.bearing} t={t} />
           <div className="text-center">

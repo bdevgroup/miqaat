@@ -42,7 +42,7 @@ export function LayoutSplitArc({
       </aside>
 
       <section className="flex flex-1 flex-col overflow-auto p-5">
-        <div className="mx-auto flex min-h-full w-full max-w-5xl flex-1 flex-col gap-4">
+        <div className="mx-auto flex min-h-full w-full max-w-5xl shrink-0 flex-col gap-4">
           {!location && (
             <Card className="flex items-center gap-3 p-5 text-sm text-muted-foreground">
               <MapPin className="h-4 w-4" />
