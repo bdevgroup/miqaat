@@ -121,6 +121,10 @@ export interface AppSettings {
   /** First-launch product tour completion flag. 'true' once the user has
    *  finished or dismissed the driver.js walkthrough. */
   tour_completed: string;
+  /** Saved arrangement for the "Custom" dashboard layout — JSON of
+   *  `{ items: Array<{ i, x, y, w, h }> }` in react-grid-layout units.
+   *  Empty string means "use the built-in starter arrangement". */
+  custom_layout: string;
 }
 
 export const CUSTOM_METHOD_ID = '0';

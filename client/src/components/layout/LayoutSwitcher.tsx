@@ -6,7 +6,7 @@ import { useI18n } from '@/i18n/useI18n';
 import type { AppSettings } from '@/types';
 import { LayoutGrid } from 'lucide-react';
 
-export type LayoutKey = 'split' | 'splitarc' | 'classic' | 'hero' | 'sunarc' | 'focus';
+export type LayoutKey = 'split' | 'splitarc' | 'classic' | 'hero' | 'sunarc' | 'focus' | 'custom';
 
 /**
  * Layout id → i18n keys for name + description. Names are kept short so
@@ -23,6 +23,7 @@ export const LAYOUTS: Array<{
   { id: 'hero',     nameKey: 'layout.hero.name',     descKey: 'layout.hero.desc' },
   { id: 'sunarc',   nameKey: 'layout.sunarc.name',   descKey: 'layout.sunarc.desc' },
   { id: 'focus',    nameKey: 'layout.focus.name',    descKey: 'layout.focus.desc' },
+  { id: 'custom',   nameKey: 'layout.custom.name',   descKey: 'layout.custom.desc' },
 ];
 
 export function LayoutSwitcher({ settings }: { settings: AppSettings }) {
