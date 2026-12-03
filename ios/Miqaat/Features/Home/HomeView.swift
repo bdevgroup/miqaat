@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The single home screen, composed to mirror the desktop's default layout in a
 /// phone-friendly column: a location header, the ambient hero, the Hijri clock,
@@ -6,6 +7,8 @@ import SwiftUI
 /// view model so every card ticks and re-locates together.
 struct HomeView: View {
     @StateObject private var vm: PrayerTimesViewModel
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     @MainActor
     init() {
@@ -33,6 +36,9 @@ struct HomeView: View {
                 .padding(20)
             }
         }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { Task { await vm.refreshNotificationStatus() } }
+        }
     }
 
     private var header: some View {
@@ -44,13 +50,49 @@ struct HomeView: View {
                 Text(vm.location.name)
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(Theme.ink)
+                Spacer(minLength: 0)
+                notificationButton
             }
             if vm.locationState == .denied {
                 Text("Location off — showing Mecca. Enable it in Settings for local times.")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             }
+            if vm.notificationsEnabled && vm.notificationStatus == .denied {
+                Text("Notifications are off in Settings — tap the bell to open them.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+            }
         }
+    }
+
+    private var notificationButton: some View {
+        Button {
+            Task {
+                if vm.notificationsEnabled {
+                    await vm.setNotifications(false)
+                } else {
+                    await vm.setNotifications(true)
+                    if vm.notificationStatus == .denied { openAppSettings() }
+                }
+            }
+        } label: {
+            Image(systemName: bellSymbol)
+                .font(.system(size: 17))
+                .foregroundStyle(bellColor)
+                .frame(width: 32, height: 32)
+        }
+        .accessibilityLabel(vm.notificationsEnabled ? "Turn off prayer notifications" : "Turn on prayer notifications")
+    }
+
+    private var bellSymbol: String {
+        guard vm.notificationsEnabled else { return "bell.slash" }
+        return vm.notificationStatus == .denied ? "bell.badge" : "bell.fill"
+    }
+
+    private var bellColor: Color {
+        guard vm.notificationsEnabled else { return Theme.muted }
+        return vm.notificationStatus == .denied ? Theme.muted : Theme.primary
     }
 
     private var locationIcon: String {
@@ -59,6 +101,10 @@ struct HomeView: View {
         case .denied: return "location.slash"
         case .resolving: return "location"
         }
+    }
+
+    private func openAppSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
     }
 }
 
