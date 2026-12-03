@@ -620,6 +620,24 @@ export const DICT: Dict = {
   'layout.sunarc.desc':    { en: 'Sunrise→sunset arc', fr: 'Arc lever→coucher',   ar: 'قوس الشروق إلى الغروب' },
   'layout.focus.name':     { en: 'Focus Mode',         fr: 'Mode focus',          ar: 'وضع التركيز' },
   'layout.focus.desc':     { en: 'Minimal · next prayer only', fr: 'Minimal · prochaine prière uniquement', ar: 'مبسّط · الصلاة القادمة فقط' },
+  'layout.custom.name':    { en: 'Custom',             fr: 'Personnalisé',        ar: 'مخصّص',      ur: 'حسبِ ضرورت' },
+  'layout.custom.desc':    { en: 'Arrange your own widgets', fr: 'Organisez vos propres widgets', ar: 'رتّب عناصرك بنفسك', ur: 'اپنے وجٹ خود ترتیب دیں' },
+
+  // Customizable dashboard (LayoutCustom)
+  'widget.clock':   { en: 'Clock & Date',  fr: 'Horloge & date',  ar: 'الساعة والتاريخ', ur: 'گھڑی و تاریخ' },
+  'widget.next':    { en: 'Next Prayer',   fr: 'Prochaine prière', ar: 'الصلاة القادمة', ur: 'اگلی نماز' },
+  'widget.arc':     { en: 'Prayer Arc',    fr: 'Arc des prières', ar: 'قوس الصلوات',   ur: 'نماز آرک' },
+  'widget.grid':    { en: 'Prayer Times',  fr: 'Heures de prière', ar: 'أوقات الصلاة',  ur: 'اوقاتِ نماز' },
+  'widget.qibla':   { en: 'Qibla',         fr: 'Qibla',           ar: 'القبلة',        ur: 'قبلہ' },
+  'widget.athan':   { en: 'Athan Player',  fr: 'Lecteur Athan',   ar: 'مشغّل الأذان',  ur: 'اذان پلیئر' },
+  'widget.radio':   { en: 'Live Radio',    fr: 'Radio en direct', ar: 'راديو مباشر',   ur: 'لائیو ریڈیو' },
+  'widget.daily':   { en: 'Daily Reads',   fr: 'Lectures du jour', ar: 'قراءات اليوم', ur: 'روزانہ مطالعہ' },
+  'widget.add':     { en: 'Add widget',    fr: 'Ajouter',         ar: 'إضافة عنصر',    ur: 'وجٹ شامل کریں' },
+  'widget.library': { en: 'Widget library', fr: 'Bibliothèque',   ar: 'مكتبة العناصر', ur: 'وجٹ لائبریری' },
+  'widget.edit':    { en: 'Edit',          fr: 'Modifier',        ar: 'تحرير',         ur: 'ترمیم' },
+  'widget.done':    { en: 'Done',          fr: 'Terminé',         ar: 'تمّ',           ur: 'مکمل' },
+  'widget.none':    { en: 'All widgets are on the board.', fr: 'Tous les widgets sont affichés.', ar: 'كل العناصر مُضافة.', ur: 'تمام وجٹ شامل ہیں۔' },
+  'widget.remove':  { en: 'Remove widget', fr: 'Retirer',         ar: 'إزالة',         ur: 'ہٹائیں' },
 
   /* ---------------------------------------------------------------------- */
   /* Jumu'ah Mubarak — Friday-only surface */
