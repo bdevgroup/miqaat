@@ -9,13 +9,21 @@ export function createTray(
   getMainWindow: () => BrowserWindow | null,
   onToggleWidget?: () => void,
 ): Tray | null {
-  const iconPath = path.join(app.getAppPath(), 'resources', 'tray-32.png');
+  // macOS menu-bar icons must be monochrome *template* images so the system
+  // renders them crisp and auto-inverts them for light/dark bars and the
+  // selected (highlighted) state. Electron auto-loads the @2x retina variant
+  // from the matching "…@2x.png" sibling. Other platforms keep the colored
+  // 32px tray asset.
+  const resDir = path.join(app.getAppPath(), 'resources');
+  const isMac = process.platform === 'darwin';
+  const iconPath = path.join(resDir, isMac ? 'trayTemplate.png' : 'tray-32.png');
   // Graceful fallback: skip tray if icon isn't present yet (dev without assets)
   if (!fs.existsSync(iconPath)) {
-    console.warn(`[tray] tray-32.png not found at ${iconPath} — skipping tray icon.`);
+    console.warn(`[tray] tray icon not found at ${iconPath} — skipping tray icon.`);
     return null;
   }
   const img = nativeImage.createFromPath(iconPath);
+  if (isMac) img.setTemplateImage(true);
   tray = new Tray(img);
 
   const menu = Menu.buildFromTemplate([

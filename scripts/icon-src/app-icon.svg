@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Miqāt desktop app icon (dock / Windows / Linux): bold gold sunrise on a warm
+  near-black squircle with a soft glow. Source for icon.png (512) and
+  icon.ico (256), rendered by scripts/generate-icons.mjs.
+  Separate from the kinetic "sundial" favicon (client/public/favicon.svg).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="miqāt">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="60%" r="42%">
+      <stop offset="0%" stop-color="#e6b45a" stop-opacity="0.42"/>
+      <stop offset="60%" stop-color="#e6b45a" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#e6b45a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="squircle">
+      <rect x="0" y="0" width="512" height="512" rx="115" ry="115"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <rect x="0" y="0" width="512" height="512" fill="#0e0c0a"/>
+    <rect x="0" y="0" width="512" height="512" fill="url(#sheen)"/>
+    <rect x="0" y="0" width="512" height="512" fill="url(#glow)"/>
+
+    <!-- sunrise glyph, scaled from the 100-unit glyph field and centred low -->
+    <g transform="translate(49.5,120.5) scale(4.13)"
+       fill="#dfae56" stroke="#dfae56" stroke-width="4.6" stroke-linecap="round">
+      <line x1="27" y1="60" x2="17" y2="60"/>
+      <line x1="30.08" y1="48.5" x2="21.42" y2="43.5"/>
+      <line x1="38.5" y1="40.08" x2="33.5" y2="31.42"/>
+      <line x1="50" y1="37" x2="50" y2="27"/>
+      <line x1="61.5" y1="40.08" x2="66.5" y2="31.42"/>
+      <line x1="69.92" y1="48.5" x2="78.58" y2="43.5"/>
+      <line x1="73" y1="60" x2="83" y2="60"/>
+      <path d="M33 60 A17 17 0 0 1 67 60 Z" stroke="none"/>
+      <rect x="14" y="57.8" width="72" height="4.4" rx="2.2" stroke="none"/>
+    </g>
+  </g>
+</svg>

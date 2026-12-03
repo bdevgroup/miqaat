@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Miqāt app-icon glyph: a bold sunrise (half-sun + rays + horizon).
+  Standalone, monochrome, legible down to 16px. The `{{COLOR}}` token is
+  substituted by scripts/generate-icons.mjs (gold for the tray, black for the
+  macOS template). viewBox is tuned so the glyph fills ~88% of a square canvas.
+  NOTE: this is the APP/TRAY mark and is intentionally separate from the
+  kinetic "sundial" brand in client/public/favicon.svg — do not merge them.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8.75 2.2 82.5 82.5" role="img" aria-label="miqāt">
+  <g fill="{{COLOR}}" stroke="{{COLOR}}" stroke-width="4.6" stroke-linecap="round">
+    <!-- rays (every 30°, -90°..90° around the sun centre at 50,60) -->
+    <line x1="27" y1="60" x2="17" y2="60"/>
+    <line x1="30.08" y1="48.5" x2="21.42" y2="43.5"/>
+    <line x1="38.5" y1="40.08" x2="33.5" y2="31.42"/>
+    <line x1="50" y1="37" x2="50" y2="27"/>
+    <line x1="61.5" y1="40.08" x2="66.5" y2="31.42"/>
+    <line x1="69.92" y1="48.5" x2="78.58" y2="43.5"/>
+    <line x1="73" y1="60" x2="83" y2="60"/>
+    <!-- half-sun disc -->
+    <path d="M33 60 A17 17 0 0 1 67 60 Z" stroke="none"/>
+    <!-- horizon line -->
+    <rect x="14" y="57.8" width="72" height="4.4" rx="2.2" stroke="none"/>
+  </g>
+</svg>
