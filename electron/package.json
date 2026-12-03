@@ -46,6 +46,7 @@
   "build": {
     "appId": "com.developbettersolutions.miqaat",
     "productName": "Miqaat",
+    "executableName": "miqaat",
     "electronVersion": "45.6.0",
     "asar": true,
     "directories": {
