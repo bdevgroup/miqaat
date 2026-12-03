@@ -1,9 +1,9 @@
 # Miqāt iOS (Swift + SwiftUI)
 
-A native iOS skeleton for Miqāt, per the mobile platform decision (native per
-platform): Swift/SwiftUI for the App Store. It renders the prayer-times screen and a
-verse-of-the-day card against **stub** services, so the structure and the UX are
-in place and the real work is clearly marked with `TODO`s.
+A native iOS app for Miqāt, per the mobile platform decision (native per
+platform): Swift/SwiftUI for the App Store. Prayer-time computation is **real**
+(ported from the desktop canonical and parity-tested); location and content are
+still stubbed, with the remaining work marked by `TODO`s.
 
 This folder is independent of the desktop npm workspaces and of the `mobile/`
 Expo scaffold.
@@ -35,44 +35,76 @@ To run on a device, set your Apple Developer team (**96W2TNAB6W**) in Xcode's
 Signing & Capabilities, or add `DEVELOPMENT_TEAM` in `project.yml` and
 regenerate.
 
+## Tests
+
+```bash
+xcodebuild test -project Miqaat.xcodeproj -scheme Miqaat \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+`MiqaatTests/PrayerParityTests.swift` is a **parity test**: it recomputes a
+matrix of city x method x date x madhab with the Swift port and asserts every
+prayer matches the desktop canonical (adhan-js) to the minute. The golden values
+in `MiqaatTests/Fixtures/parity-fixtures.json` are generated from
+`server/src/prayer-times/adhan-compute.ts`:
+
+```bash
+# from the repo root
+TZ=UTC node scripts/gen-ios-parity-fixtures.mjs > ios/MiqaatTests/Fixtures/parity-fixtures.json
+```
+
+Regenerate them if the desktop mapping changes, then re-run the test.
+
 ## Layout
 
 ```
 ios/
-  project.yml                 XcodeGen spec (bundle id, version, settings)
+  project.yml                 XcodeGen spec (bundle id, version, Adhan package, test target)
   Miqaat/
     MiqaatApp.swift           @main App entry
     ContentView.swift         root screen (prayer times + verse card)
     Theme.swift               brand colours (gold on near-black)
-    Models/                   Prayer, PrayerSchedule, PrayerTime
+    Models/                   Prayer, PrayerSchedule, PrayerTime, CalculationSettings
     Services/
-      PrayerTimeService.swift  protocol + StubPrayerTimeService (TODO: port adhan)
+      AdhanMapping.swift       Aladhan method -> Adhan params (port of the canonical)
+      PrayerTimeService.swift  protocol + AdhanPrayerTimeService (Adhan Swift)
       LocationProvider.swift   protocol + StubLocationProvider (hardcoded Mecca)
     Features/
       PrayerTimes/            view + view model (live next-prayer + countdown)
       VerseOfDay/             placeholder card (TODO: content client)
     Resources/Assets.xcassets AppIcon (sunrise brand) + AccentColor (gold)
+  MiqaatTests/
+    PrayerParityTests.swift   parity vs the desktop canonical
+    Fixtures/parity-fixtures.json  golden values generated from the desktop
 ```
+
+Prayer-time math uses the [Adhan Swift](https://github.com/batoulapps/adhan-swift)
+package (pinned in `project.yml`) — the sibling of the desktop's adhan-js, by the
+same authors. `AdhanMapping` is a one-to-one port of the desktop's Aladhan
+method mapping, so results match.
 
 ## Real vs placeholder
 
 | Area | Status |
 | --- | --- |
 | App structure, navigation, theme | **Real** |
-| Prayer schedule UI + next-prayer highlight + countdown | **Real** (against stub data) |
+| Prayer schedule UI + next-prayer highlight + countdown | **Real** |
+| **Prayer-time math** | **Real** — Adhan Swift + the ported method mapping, parity-tested vs the desktop to the minute |
 | App icon (sunrise brand, 1024) | **Real** |
-| Prayer-time math | **Stub** — fixed times; port `adhan` + the desktop method mapping |
 | Location | **Stub** — hardcoded Mecca; add CoreLocation + picker |
 | Verse of the day / content | **Stub** — card only; call the content APIs with URLSession |
 | Notifications, Qibla, Hijri, athan audio | Not started |
 
 ## Next steps
 
-1. **Prayer math parity.** Port `server/src/prayer-times/adhan-compute.ts` and the
-   `adhan` algorithm to Swift; add a parity test against the canonical fixtures so
-   iOS, Android, desktop, and the Expo scaffold agree to the minute.
-2. **CoreLocation** for device position + a saved-location picker.
-3. **Content client** (URLSession) for the Al-Kahf verse with the enforced
+1. **CoreLocation** for device position + a saved-location picker (feed the real
+   coordinates into the now-working `AdhanPrayerTimeService`).
+2. **Content client** (URLSession) for the Al-Kahf verse with the enforced
    attribution line.
-4. **UserNotifications** for prayer and Thursday Al-Kahf reminders.
+3. **UserNotifications** for prayer and Thursday Al-Kahf reminders.
+4. **Settings UI** to choose method/madhab (the mapping already supports all
+   Aladhan methods and both madhabs).
 5. Qibla (CoreMotion), Hijri date, athan audio (AVFoundation), widgets.
+6. Mirror this port and parity test on Android (Kotlin) so both native apps and
+   the desktop agree.

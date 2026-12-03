@@ -1,36 +1,43 @@
 import Foundation
+import Adhan
 
-/// Computes a day's `PrayerSchedule` for a location.
-///
-/// TODO (parity): port the desktop server's Aladhan-method -> parameter mapping
-/// (`server/src/prayer-times/adhan-compute.ts`) and the `adhan` astronomical
-/// algorithm to Swift, and cover it with a parity test against the canonical
-/// fixtures so iOS, Android, desktop, and the Expo scaffold agree to the minute.
+/// Computes a day's `PrayerSchedule` for a location and calculation settings.
 protocol PrayerTimeComputing {
-    func schedule(for date: Date, at location: Location) -> PrayerSchedule
+    func schedule(for date: Date, at location: Location, settings: CalculationSettings) -> PrayerSchedule
 }
 
-/// Placeholder that returns fixed, plausible times so the UI renders during
-/// scaffolding. NOT astronomically correct — replace with the real port.
-struct StubPrayerTimeService: PrayerTimeComputing {
-    func schedule(for date: Date, at location: Location) -> PrayerSchedule {
-        let tz = location.timeZone
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = tz
+/// Real service backed by the Adhan Swift library (the sibling of the desktop's
+/// adhan-js). Parameters come from `AdhanMapping`, so the results match the
+/// desktop canonical and the Expo scaffold (verified by MiqaatTests parity tests).
+struct AdhanPrayerTimeService: PrayerTimeComputing {
+    func schedule(
+        for date: Date,
+        at location: Location,
+        settings: CalculationSettings = .default
+    ) -> PrayerSchedule {
+        let coords = Coordinates(latitude: location.latitude, longitude: location.longitude)
+        let params = AdhanMapping.parameters(for: settings)
 
-        func at(_ hour: Int, _ minute: Int) -> Date {
-            cal.date(bySettingHour: hour, minute: minute, second: 0, of: date) ?? date
+        // Use the civil day at the location to pick which date to compute.
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = location.timeZone
+        let comps = cal.dateComponents([.year, .month, .day], from: date)
+
+        guard let t = PrayerTimes(coordinates: coords, date: comps, calculationParameters: params) else {
+            // Only happens near the poles under midnight-sun / polar-night.
+            return PrayerSchedule(times: [], timeZone: location.timeZone)
         }
 
-        // Fixed placeholder clock times (local to the location's time zone).
-        let times: [PrayerTime] = [
-            PrayerTime(prayer: .fajr, date: at(5, 12)),
-            PrayerTime(prayer: .sunrise, date: at(6, 34)),
-            PrayerTime(prayer: .dhuhr, date: at(12, 18)),
-            PrayerTime(prayer: .asr, date: at(15, 41)),
-            PrayerTime(prayer: .maghrib, date: at(18, 2)),
-            PrayerTime(prayer: .isha, date: at(19, 24)),
-        ]
-        return PrayerSchedule(times: times, timeZone: tz)
+        return PrayerSchedule(
+            times: [
+                PrayerTime(prayer: .fajr, date: t.fajr),
+                PrayerTime(prayer: .sunrise, date: t.sunrise),
+                PrayerTime(prayer: .dhuhr, date: t.dhuhr),
+                PrayerTime(prayer: .asr, date: t.asr),
+                PrayerTime(prayer: .maghrib, date: t.maghrib),
+                PrayerTime(prayer: .isha, date: t.isha),
+            ],
+            timeZone: location.timeZone
+        )
     }
 }
