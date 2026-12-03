@@ -79,7 +79,7 @@ ios/
   project.yml                 XcodeGen spec (bundle id, version, Adhan package, test target)
   Miqaat/
     MiqaatApp.swift           @main App entry
-    ContentView.swift         root (hosts HomeView)
+    ContentView.swift         two-tab shell (Home + Qibla map) over one shared view model
     Theme.swift               .miqat brand tokens (exact desktop HSL) + HSL/hex Color inits
     Models/                   Prayer (+ SF Symbols), PrayerSchedule, PrayerTime, CalculationSettings,
                               CalculationMethods (selectable methods + madhabs), Reciter (athan catalog)
@@ -98,7 +98,7 @@ ios/
       Home/                   HomeView (composition), SolarPhase, SunArcView
       PrayerTimes/            view model (shared), NextPrayerHero, PrayerGridView
       Hijri/                  HijriCardView (clock + Gregorian + Hijri)
-      Qibla/                  QiblaCardView (compass rose + needle)
+      Qibla/                  QiblaCardView (compass rose + needle), QiblaMapView (MapKit tab)
       Settings/               SettingsView (location + method/madhab + custom angles)
       VerseOfDay/             placeholder card (TODO: content client)
     Resources/Assets.xcassets AppIcon (sunrise brand) + AccentColor (gold)
@@ -122,6 +122,7 @@ method mapping, so results match.
 | **Prayer-time math** | **Real** — Adhan Swift + the ported method mapping, parity-tested vs the desktop to the minute |
 | Hijri date | **Real** — computed on device (Umm al-Qura), English + Arabic month names |
 | Qibla direction | **Real** — bearing + distance ported from the server, with a live compass (CoreLocation heading) |
+| Qibla map | **Real** — a full-screen MapKit tab with "You" + "Makkah" markers and the great-circle (geodesic) line between them |
 | App icon (sunrise brand, 1024) | **Real** |
 | Location | **Real** — CoreLocation fix, reverse-geocoded for name + time zone; Mecca fallback before the first fix / when denied; a saved-location picker to pin a city |
 | Notifications | **Real** — per-prayer reminders + Thursday Al-Kahf and Friday Jumu'ah reminders, pre-scheduled so they fire with the app closed (UserNotifications) |
@@ -133,7 +134,6 @@ method mapping, so results match.
 
 1. **Content client** (URLSession) for the Al-Kahf verse with the enforced
    attribution line.
-2. **Qibla map** so the user can see the direction to Makkah on a map.
 4. **UserNotifications** for prayer and Thursday Al-Kahf reminders.
 5. Athan audio (AVFoundation), a Qibla map tab, widgets.
 6. Mirror this port and parity test on Android (Kotlin) so both native apps and
