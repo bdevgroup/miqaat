@@ -12,16 +12,19 @@ final class PrayerTimesViewModel: ObservableObject {
     @Published private(set) var countdown: String = ""
 
     private let service: PrayerTimeComputing
+    private let settings: CalculationSettings
     private var timer: AnyCancellable?
 
     init(
-        service: PrayerTimeComputing = StubPrayerTimeService(),
-        locationProvider: LocationProviding = StubLocationProvider()
+        service: PrayerTimeComputing = AdhanPrayerTimeService(),
+        locationProvider: LocationProviding = StubLocationProvider(),
+        settings: CalculationSettings = .default
     ) {
         self.service = service
+        self.settings = settings
         let loc = locationProvider.currentLocation()
         self.location = loc
-        self.schedule = service.schedule(for: Date(), at: loc)
+        self.schedule = service.schedule(for: Date(), at: loc, settings: settings)
         refresh()
 
         timer = Timer.publish(every: 1, on: .main, in: .common)
@@ -37,7 +40,7 @@ final class PrayerTimesViewModel: ObservableObject {
         } else {
             // All of today's markers have passed: roll over to tomorrow's Fajr.
             let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now) ?? now
-            let nextDay = service.schedule(for: tomorrow, at: location)
+            let nextDay = service.schedule(for: tomorrow, at: location, settings: settings)
             if let fajr = nextDay.times.first(where: { $0.prayer == .fajr }) {
                 next = fajr
                 countdown = Self.format(interval: fajr.date.timeIntervalSince(now))
