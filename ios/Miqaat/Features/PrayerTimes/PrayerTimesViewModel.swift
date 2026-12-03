@@ -40,11 +40,14 @@ final class PrayerTimesViewModel: ObservableObject {
     @Published private(set) var locationState: LocationState
     @Published private(set) var notificationsEnabled: Bool
     @Published private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
+    @Published private(set) var settings: CalculationSettings
+    /// A city the user pinned in Settings; when set it overrides the GPS fix.
+    @Published private(set) var pinnedLocation: Location?
 
     private let service: PrayerTimeComputing
-    private let settings: CalculationSettings
     private let locationManager: LocationManager?
     private let scheduler = NotificationScheduler()
+    private let isLive: Bool
     private static let notificationsKey = "notifications_enabled"
     private var timer: AnyCancellable?
     private var cancellables = Set<AnyCancellable>()
@@ -55,12 +58,19 @@ final class PrayerTimesViewModel: ObservableObject {
         fallback: Location = .mecca,
         settings: CalculationSettings = .default
     ) {
+        let live = locationManager != nil
+        let loadedSettings = live ? Self.loadSettings() : settings
+        let loadedPinned = live ? Self.loadPinned() : nil
+        let initial = loadedPinned ?? fallback
+
         self.service = service
-        self.settings = settings
         self.locationManager = locationManager
-        self.location = fallback
-        self.schedule = service.schedule(for: Date(), at: fallback, settings: settings)
-        self.locationState = locationManager == nil ? .resolved : .resolving
+        self.isLive = live
+        self.settings = loadedSettings
+        self.pinnedLocation = loadedPinned
+        self.location = initial
+        self.schedule = service.schedule(for: Date(), at: initial, settings: loadedSettings)
+        self.locationState = loadedPinned != nil ? .resolved : (live ? .resolving : .resolved)
         self.notificationsEnabled = UserDefaults.standard.object(forKey: Self.notificationsKey) as? Bool ?? true
         refresh()
 
@@ -161,17 +171,76 @@ final class PrayerTimesViewModel: ObservableObject {
         return .upcoming
     }
 
-    // MARK: Updates
+    // MARK: Settings & location updates
 
-    private func apply(_ newLocation: Location) {
-        location = newLocation
-        locationState = .resolved
-        schedule = service.schedule(for: now, at: newLocation, settings: settings)
+    /// Current calculation-method display name.
+    var methodName: String { CalculationCatalog.methodName(settings.method) }
+    /// Current madhab display name.
+    var madhabName: String { CalculationCatalog.madhabName(settings.madhab) }
+    /// Whether the shown location is a pinned city (vs. the live GPS fix).
+    var isPinned: Bool { pinnedLocation != nil }
+
+    func setMethod(_ id: Int) {
+        guard settings.method != id else { return }
+        settings.method = id
+        saveSettings()
+        recompute()
+    }
+
+    func setMadhab(_ id: Int) {
+        guard settings.madhab != id else { return }
+        settings.madhab = id
+        saveSettings()
+        recompute()
+    }
+
+    func setCustomAngles(fajr: Double?, isha: Double?, interval: Int?) {
+        settings.customFajrAngle = fajr
+        settings.customIshaAngle = isha
+        settings.customIshaInterval = interval
+        saveSettings()
+        recompute()
+    }
+
+    /// Pin a specific city, overriding the GPS fix.
+    func pin(_ city: Location) {
+        pinnedLocation = city
+        savePinned(city)
+        adopt(city)
+    }
+
+    /// Clear the pin and return to the live GPS fix.
+    func useCurrentLocation() {
+        pinnedLocation = nil
+        savePinned(nil)
+        if let last = locationManager?.location {
+            adopt(last)
+        } else {
+            locationState = isLive ? .resolving : .resolved
+            locationManager?.start()
+        }
+    }
+
+    /// Recompute today's schedule for the current location + settings.
+    private func recompute() {
+        schedule = service.schedule(for: now, at: location, settings: settings)
         refresh(now: now)
         Task { await self.rescheduleNotifications() }
     }
 
+    private func adopt(_ newLocation: Location) {
+        location = newLocation
+        locationState = .resolved
+        recompute()
+    }
+
+    private func apply(_ newLocation: Location) {
+        guard pinnedLocation == nil else { return } // a pinned city overrides GPS
+        adopt(newLocation)
+    }
+
     private func apply(_ status: CLAuthorizationStatus) {
+        guard pinnedLocation == nil else { return } // pinned city needs no GPS
         switch status {
         case .denied, .restricted:
             if locationState != .resolved { locationState = .denied }
@@ -202,6 +271,61 @@ final class PrayerTimesViewModel: ObservableObject {
         let total = max(0, Int(interval))
         let h = total / 3600, m = (total % 3600) / 60, s = total % 60
         return String(format: "%02d:%02d:%02d", h, m, s)
+    }
+
+    // MARK: Persistence
+
+    private func saveSettings() {
+        let d = UserDefaults.standard
+        d.set(settings.method, forKey: "calc_method")
+        d.set(settings.madhab, forKey: "madhab")
+        setOptional(settings.customFajrAngle, "custom_fajr_angle")
+        setOptional(settings.customIshaAngle, "custom_isha_angle")
+        setOptional(settings.customIshaInterval.map(Double.init), "custom_isha_interval")
+    }
+
+    private func setOptional(_ value: Double?, _ key: String) {
+        if let value { UserDefaults.standard.set(value, forKey: key) }
+        else { UserDefaults.standard.removeObject(forKey: key) }
+    }
+
+    private static func loadSettings() -> CalculationSettings {
+        let d = UserDefaults.standard
+        guard d.object(forKey: "calc_method") != nil else { return .default }
+        func dbl(_ k: String) -> Double? { d.object(forKey: k) == nil ? nil : d.double(forKey: k) }
+        let interval = d.object(forKey: "custom_isha_interval") == nil ? nil : Int(d.double(forKey: "custom_isha_interval"))
+        return CalculationSettings(
+            method: d.integer(forKey: "calc_method"),
+            madhab: d.integer(forKey: "madhab"),
+            customFajrAngle: dbl("custom_fajr_angle"),
+            customIshaAngle: dbl("custom_isha_angle"),
+            customIshaInterval: interval
+        )
+    }
+
+    private func savePinned(_ loc: Location?) {
+        let d = UserDefaults.standard
+        if let loc {
+            d.set(loc.name, forKey: "pinned_name")
+            d.set(loc.latitude, forKey: "pinned_lat")
+            d.set(loc.longitude, forKey: "pinned_lng")
+            d.set(loc.timeZoneIdentifier, forKey: "pinned_tz")
+        } else {
+            ["pinned_name", "pinned_lat", "pinned_lng", "pinned_tz"].forEach(d.removeObject(forKey:))
+        }
+    }
+
+    private static func loadPinned() -> Location? {
+        let d = UserDefaults.standard
+        guard let name = d.string(forKey: "pinned_name"),
+              let tz = d.string(forKey: "pinned_tz"),
+              d.object(forKey: "pinned_lat") != nil else { return nil }
+        return Location(
+            name: name,
+            latitude: d.double(forKey: "pinned_lat"),
+            longitude: d.double(forKey: "pinned_lng"),
+            timeZoneIdentifier: tz
+        )
     }
 }
 
