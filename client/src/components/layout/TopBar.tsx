@@ -1,4 +1,5 @@
 import { LogoMark } from '@/components/brand/LogoMark';
+import { NavDrawer } from './NavDrawer';
 import { LocationPicker } from '@/components/location/LocationPicker';
 import { ThemeToggle } from './ThemeToggle';
 import { CompactToggle } from './CompactToggle';
@@ -15,6 +16,7 @@ export function TopBar({ settings }: { settings: AppSettings }) {
   return (
     <header className="flex items-center justify-between gap-4 border-b bg-background/80 px-6 py-3 backdrop-blur">
       <div className="flex min-w-0 items-center gap-3">
+        <NavDrawer settings={settings} />
         <LogoMark variant="chrome" size={32} />
         {/* Tagline — language-aware typography. EN/FR get the small
             uppercase/wide-tracking chrome label. AR gets a Quranic verse
