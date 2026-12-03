@@ -2,7 +2,8 @@
 
 A native iOS app for Miqāt, per the mobile platform decision (native per
 platform): Swift/SwiftUI for the App Store. Prayer-time computation is **real**
-(ported from the desktop canonical and parity-tested); location and content are
+(ported from the desktop canonical and parity-tested) and location is **real**
+(CoreLocation, reverse-geocoded for the city name and time zone); content is
 still stubbed, with the remaining work marked by `TODO`s.
 
 This folder is independent of the desktop npm workspaces and of the `mobile/`
@@ -69,7 +70,8 @@ ios/
     Services/
       AdhanMapping.swift       Aladhan method -> Adhan params (port of the canonical)
       PrayerTimeService.swift  protocol + AdhanPrayerTimeService (Adhan Swift)
-      LocationProvider.swift   protocol + StubLocationProvider (hardcoded Mecca)
+      LocationProvider.swift   Location value + fallback provider (Mecca)
+      LocationManager.swift    CoreLocation-backed live position (reverse-geocoded)
     Features/
       PrayerTimes/            view + view model (live next-prayer + countdown)
       VerseOfDay/             placeholder card (TODO: content client)
@@ -92,14 +94,14 @@ method mapping, so results match.
 | Prayer schedule UI + next-prayer highlight + countdown | **Real** |
 | **Prayer-time math** | **Real** — Adhan Swift + the ported method mapping, parity-tested vs the desktop to the minute |
 | App icon (sunrise brand, 1024) | **Real** |
-| Location | **Stub** — hardcoded Mecca; add CoreLocation + picker |
+| Location | **Real** — CoreLocation fix, reverse-geocoded for name + time zone; Mecca fallback before the first fix / when denied. TODO: saved-location picker |
 | Verse of the day / content | **Stub** — card only; call the content APIs with URLSession |
 | Notifications, Qibla, Hijri, athan audio | Not started |
 
 ## Next steps
 
-1. **CoreLocation** for device position + a saved-location picker (feed the real
-   coordinates into the now-working `AdhanPrayerTimeService`).
+1. **Saved-location picker** so the user can pin a city instead of using the
+   live CoreLocation fix (the service already takes any `Location`).
 2. **Content client** (URLSession) for the Al-Kahf verse with the enforced
    attribution line.
 3. **UserNotifications** for prayer and Thursday Al-Kahf reminders.

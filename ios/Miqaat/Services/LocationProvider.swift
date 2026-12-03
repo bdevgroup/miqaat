@@ -24,11 +24,14 @@ struct Location: Equatable {
     )
 }
 
-/// Supplies the current location.
+/// Supplies a static starting location.
 ///
-/// TODO: replace `StubLocationProvider` with a CoreLocation-backed
-/// implementation (request authorisation, observe updates) plus a saved-location
-/// picker, matching the roadmap.
+/// The live device position now comes from `LocationManager` (CoreLocation),
+/// which the view model observes. This protocol stays for the pre-fix fallback
+/// and for deterministic previews/tests.
+///
+/// TODO: add a saved-location picker so the user can pin a city, matching the
+/// roadmap.
 protocol LocationProviding {
     func currentLocation() -> Location
 }

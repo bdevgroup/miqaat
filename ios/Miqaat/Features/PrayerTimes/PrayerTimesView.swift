@@ -2,7 +2,17 @@ import SwiftUI
 
 /// Today's prayer schedule with a live next-prayer highlight and countdown.
 struct PrayerTimesView: View {
-    @StateObject private var model = PrayerTimesViewModel()
+    @StateObject private var model: PrayerTimesViewModel
+
+    @MainActor
+    init() {
+        _model = StateObject(wrappedValue: PrayerTimesViewModel())
+    }
+
+    /// Inject a view model (previews/tests).
+    init(model: PrayerTimesViewModel) {
+        _model = StateObject(wrappedValue: model)
+    }
 
     private var timeFormatter: DateFormatter {
         let f = DateFormatter()
@@ -39,6 +49,11 @@ struct PrayerTimesView: View {
                     .foregroundStyle(Theme.goldSoft)
                     .monospacedDigit()
             }
+            if model.locationState == .denied {
+                Text("Location off — showing Mecca. Enable it in Settings for local times.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+            }
         }
     }
 
@@ -60,6 +75,6 @@ struct PrayerTimesView: View {
 }
 
 #Preview {
-    ZStack { Theme.background.ignoresSafeArea(); PrayerTimesView().padding() }
+    ZStack { Theme.background.ignoresSafeArea(); PrayerTimesView(model: .preview).padding() }
         .preferredColorScheme(.dark)
 }
