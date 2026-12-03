@@ -6,10 +6,17 @@ import { CompactToggle } from './CompactToggle';
 import { WidgetToggle } from './WidgetToggle';
 import { SettingsDialog } from '@/components/settings/SettingsDialog';
 import { NotificationsDialog } from '@/components/notifications/NotificationsDialog';
+import { PrayerSourceBadge } from '@/components/prayer/PrayerSourceBadge';
 import { useI18n } from '@/i18n/useI18n';
-import type { AppSettings } from '@/types';
+import type { AppSettings, PrayerTimesResponse } from '@/types';
 
-export function TopBar({ settings }: { settings: AppSettings }) {
+export function TopBar({
+  settings,
+  prayerTimes,
+}: {
+  settings: AppSettings;
+  prayerTimes?: PrayerTimesResponse;
+}) {
   const { t, lang } = useI18n();
   const isArabic = lang === 'ar';
 
@@ -44,6 +51,9 @@ export function TopBar({ settings }: { settings: AppSettings }) {
       </div>
 
       <div className="flex items-center gap-2">
+        {prayerTimes && (
+          <PrayerSourceBadge source={prayerTimes.source} cached={prayerTimes.cached} />
+        )}
         <span data-tour="location"><LocationPicker /></span>
         <NotificationsDialog settings={settings} />
         <CompactToggle settings={settings} />

@@ -10,11 +10,15 @@ export function QiblaCard({
   lat,
   lng,
   className,
+  hideHeader = false,
 }: {
   lat?: number;
   lng?: number;
   /** Allow caller to pass `flex-1` so the card grows in a flex column. */
   className?: string;
+  /** Hide the "QIBLA" title row when the card is embedded under an outer tab
+   *  that already labels it (keeps the Arrow/Map toggle). */
+  hideHeader?: boolean;
 }) {
   const { data: qibla } = useQibla(lat, lng);
   const { t } = useI18n();
@@ -33,12 +37,14 @@ export function QiblaCard({
   }
 
   return (
-    <Card className={cn('flex flex-col gap-3 p-5', className)}>
-      <Tabs defaultValue="arrow" className="flex flex-1 flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            <Compass className="h-3.5 w-3.5" /> {t('qibla.title')}
-          </div>
+    <Card className={cn('flex min-h-[22rem] flex-col gap-3 overflow-hidden p-5', className)}>
+      <Tabs defaultValue="arrow" className="flex min-h-0 flex-1 flex-col gap-3">
+        <div className={cn('flex items-center', hideHeader ? 'justify-end' : 'justify-between')}>
+          {!hideHeader && (
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              <Compass className="h-3.5 w-3.5" /> {t('qibla.title')}
+            </div>
+          )}
           <TabsList>
             <TabsTrigger value="arrow">
               <Compass className="mr-1 h-3.5 w-3.5" /> {t('qibla.arrow')}
@@ -51,7 +57,7 @@ export function QiblaCard({
 
         <TabsContent
           value="arrow"
-          className="flex flex-1 flex-col items-center justify-center gap-4"
+          className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4"
         >
           <CompassRose bearing={qibla.bearing} t={t} />
           <div className="text-center">

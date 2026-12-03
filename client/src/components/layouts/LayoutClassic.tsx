@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/card';
 import { Countdown } from '@/components/prayer/Countdown';
 import { PrayerGrid } from '@/components/prayer/PrayerGrid';
 import { PrayerGridSkeleton } from '@/components/prayer/PrayerGridSkeleton';
-import { PrayerSourceBadge } from '@/components/prayer/PrayerSourceBadge';
 import { AthanPlayer } from '@/components/athan/AthanPlayer';
 import { RadioPlayer } from '@/components/athan/RadioPlayer';
 import { QiblaCard } from '@/components/qibla/QiblaCard';
@@ -97,12 +96,6 @@ export function LayoutClassic({
               <QiblaCard lat={location?.lat} lng={location?.lng} />
             </div>
             <HomeContentRow />
-            <div className="flex justify-end">
-              <PrayerSourceBadge
-                source={prayerTimesQ.data.source}
-                cached={prayerTimesQ.data.cached}
-              />
-            </div>
           </>
         )}
       </div>
