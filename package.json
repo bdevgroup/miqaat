@@ -30,6 +30,7 @@
     "test:e2e:setup": "npm run build && npm --workspace electron run install:prod-deps && npm --workspace electron run package -- --dir",
     "fetch:audio": "node scripts/fetch-athans.mjs",
     "generate:icons": "node scripts/generate-icons.mjs",
+    "generate:mobile-icons": "node scripts/generate-mobile-icons.mjs",
     "release:bump": "node scripts/bump-version.mjs"
   },
   "devDependencies": {

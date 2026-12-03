@@ -90,37 +90,23 @@ as-is on React Native. If you later prefer the built artifact, build the package
 and swap the two mappings above for a `"@miqaat/content": "file:../packages/content"`
 dependency plus `watchFolders` on `packages/content/dist`.
 
-## EAS / build + signing notes
+## EAS / build + signing
 
-Nothing here is wired to a real Apple or Google account yet — all signing is
-**placeholder**. What a real setup looks like:
+EAS Build is configured: `eas.json` has `development` / `preview` / `production`
+profiles, and `app.json` carries the real bundle identifier
+(`com.developbettersolutions.miqaat`, matching the desktop app), versions, icons,
+and splash. All credential setup and cloud builds use **your own** Expo, Apple,
+and Google accounts, so they are left to you.
 
-### iOS (uses Youssef's existing Apple Developer account)
+**See [`BUILD.md`](./BUILD.md)** for the exact, copy-paste commands: `eas login`
+/ `eas init`, iOS (Apple team `96W2TNAB6W`) and Android credentials, the build
+and submit commands per profile, and the TestFlight / internal-distribution
+paths.
 
-The same Apple Developer membership that signs the desktop macOS build also
-signs iOS. Two paths:
-
-- **EAS-managed (recommended)**: `npm i -g eas-cli`, `eas login`, then
-  `eas build -p ios`. On first run EAS offers to create/fetch the iOS
-  Distribution certificate and provisioning profile under the Apple account —
-  log in when prompted and let it manage them. Credentials live on Expo's
-  servers (or in a local `credentials.json`, which is git-ignored here).
-- **Manual**: create the App ID (`com.miqaat.app`), certificate, and profile in
-  the Apple Developer portal, download them, and point `credentials.json` at the
-  `.p12` + `.mobileprovision`. Never commit those files.
-
-Set the bundle identifier (currently `com.miqaat.app` in `app.json`) to the real
-App ID, and fill `extra.eas.projectId` after `eas init`.
-
-### Android
-
-- Generate an upload keystore (`.keystore` / `.jks`) — EAS can create and store
-  one for you (`eas build -p android`), or supply your own via `credentials.json`.
-- The keystore and `google-services.json` are git-ignored; keep them out of the
-  repo.
-
-`eas.json` (build profiles) is intentionally **not** included yet — add it when
-you run `eas build:configure`.
+> The `eas-cli` is deliberately **not** a project dependency — `expo-doctor`
+> fails when it is (it can break `expo install --fix`). Run it with
+> `npx eas-cli@latest`, or install it globally; `eas.json`'s `cli.version` pins
+> the minimum version for everyone.
 
 ## Real vs placeholder
 
@@ -134,9 +120,10 @@ you run `eas build:configure`.
 | Location | **Placeholder** — hardcoded Mecca/London, no geolocation |
 | Content cache | **Placeholder** — in-memory, not persisted across launches |
 | i18n dictionary | **Partial** — small EN/FR/AR subset, not the full desktop dict / Urdu |
-| EAS / signing / `eas.json` | **Placeholder** — notes only, no real credentials |
+| EAS build config (`eas.json`, bundle ids, versions) | **Real** — profiles + ids set; credentials/builds are yours to run (see `BUILD.md`) |
+| App icon / adaptive icon / splash assets | **Real** — generated from the sunrise brand (`npm run generate:mobile-icons`) |
 | Notifications, Qibla, Hijri, Athan audio, full UI | **Not started** |
-| App icon / splash assets | **Not started** (no `assets/` yet) |
+| EAS credentials / signing (Apple, Google) | **Placeholder** — your accounts, not committed |
 
 ## How it relates to the desktop app
 
@@ -161,4 +148,7 @@ you run `eas build:configure`.
 5. **Full UI** — Qibla compass, Hijri date, Athan audio, settings (method/madhab,
    calculation offsets), and the richer theming the desktop has.
 6. **App-wide RTL** — adopt `I18nManager.forceRTL` with the documented reload
-   caveat, plus app icon/splash assets and an `eas.json` for CI builds.
+   caveat.
+7. **Ship it** — run the EAS builds in [`BUILD.md`](./BUILD.md) (preview for
+   internal testing, production for TestFlight / Play), and optionally wire up
+   EAS Update for OTA.
