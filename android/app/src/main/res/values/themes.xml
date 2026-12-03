@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose supplies the real colours (see ui/theme). This platform theme
+         only sets the window/system-bar background so there is no light flash
+         before Compose draws. Dark parent, no external Material dependency. -->
+    <style name="Theme.Miqaat" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/background</item>
+    </style>
+</resources>
