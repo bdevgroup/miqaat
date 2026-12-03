@@ -18,6 +18,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     locationSection
                     calculationSection
+                    athanSection
                 }
                 .padding(20)
             }
@@ -128,6 +129,50 @@ struct SettingsView: View {
                 CustomAnglesCard(vm: vm)
             }
         }
+    }
+
+    // MARK: Athan
+
+    private var athanSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionHeader("Athan")
+
+            card {
+                VStack(spacing: 0) {
+                    menuRow(title: "Reciter", value: vm.reciterName) {
+                        ForEach(ReciterCatalog.reciters) { r in
+                            Button { vm.setReciter(r.id) } label: {
+                                if r.id == vm.reciter { Label(reciterLabel(r), systemImage: "checkmark") }
+                                else { Text(reciterLabel(r)) }
+                            }
+                        }
+                    }
+                    if vm.reciter != ReciterCatalog.noneID {
+                        Divider().overlay(Theme.border)
+                        Button {
+                            vm.previewReciter(vm.reciter)
+                        } label: {
+                            HStack {
+                                Image(systemName: vm.athan.isPlaying ? "stop.fill" : "play.fill")
+                                Text(vm.athan.isPlaying ? "Stop preview" : "Preview athan")
+                                Spacer()
+                            }
+                            .foregroundStyle(Theme.primary)
+                            .padding(.vertical, 10)
+                        }
+                    }
+                }
+            }
+
+            Text(vm.reciter == ReciterCatalog.noneID
+                 ? "No athan will play at prayer times."
+                 : "The athan plays when a prayer time arrives while the app is open.")
+                .font(.caption).foregroundStyle(Theme.muted)
+        }
+    }
+
+    private func reciterLabel(_ r: Reciter) -> String {
+        r.who.isEmpty ? r.name : "\(r.name) · \(r.who)"
     }
 
     // MARK: Pieces
