@@ -43,14 +43,23 @@ final class PrayerTimesViewModel: ObservableObject {
     @Published private(set) var settings: CalculationSettings
     /// A city the user pinned in Settings; when set it overrides the GPS fix.
     @Published private(set) var pinnedLocation: Location?
+    /// The selected athan reciter id (`none` disables athan playback).
+    @Published private(set) var reciter: String
+
+    /// Plays the athan when a prayer time arrives (foreground only).
+    let athan = AthanPlayer()
 
     private let service: PrayerTimeComputing
     private let locationManager: LocationManager?
     private let scheduler = NotificationScheduler()
     private let isLive: Bool
     private static let notificationsKey = "notifications_enabled"
+    private static let reciterKey = "reciter"
     private var timer: AnyCancellable?
     private var cancellables = Set<AnyCancellable>()
+    /// The upcoming instant we are counting toward; when `now` crosses it the
+    /// athan fires once, then this re-arms to the next instant.
+    private var armed: PrayerTime?
 
     init(
         service: PrayerTimeComputing = AdhanPrayerTimeService(),
@@ -68,6 +77,7 @@ final class PrayerTimesViewModel: ObservableObject {
         self.isLive = live
         self.settings = loadedSettings
         self.pinnedLocation = loadedPinned
+        self.reciter = live ? Self.loadReciter() : ReciterCatalog.defaultID
         self.location = initial
         self.schedule = service.schedule(for: Date(), at: initial, settings: loadedSettings)
         self.locationState = loadedPinned != nil ? .resolved : (live ? .resolving : .resolved)
@@ -177,8 +187,24 @@ final class PrayerTimesViewModel: ObservableObject {
     var methodName: String { CalculationCatalog.methodName(settings.method) }
     /// Current madhab display name.
     var madhabName: String { CalculationCatalog.madhabName(settings.madhab) }
+    /// Current reciter display name.
+    var reciterName: String { ReciterCatalog.name(reciter) }
     /// Whether the shown location is a pinned city (vs. the live GPS fix).
     var isPinned: Bool { pinnedLocation != nil }
+
+    /// Choose the athan reciter. `none` turns athan playback off; selecting a
+    /// reciter stops any current playback (the caller can preview separately).
+    func setReciter(_ id: String) {
+        guard reciter != id else { return }
+        reciter = id
+        UserDefaults.standard.set(id, forKey: Self.reciterKey)
+        athan.stop()
+    }
+
+    /// Play a short preview of the given reciter (athan only, no dua).
+    func previewReciter(_ id: String) {
+        if athan.isPlaying { athan.stop() } else { athan.preview(reciterID: id) }
+    }
 
     func setMethod(_ id: Int) {
         guard settings.method != id else { return }
@@ -251,11 +277,15 @@ final class PrayerTimesViewModel: ObservableObject {
         }
     }
 
-    /// Recompute the next marker and the countdown string.
+    /// Recompute the next marker and the countdown string, and fire the athan
+    /// when the instant we were counting toward has just arrived.
     func refresh(now: Date = Date()) {
+        fireAthanIfDue(now: now)
+
         if let upcoming = schedule.next(after: now) {
             next = upcoming
             countdown = Self.format(interval: upcoming.date.timeIntervalSince(now))
+            armed = upcoming
         } else {
             // All of today's markers have passed: roll over to tomorrow's Fajr.
             let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now) ?? now
@@ -263,8 +293,22 @@ final class PrayerTimesViewModel: ObservableObject {
             if let fajr = nextDay.times.first(where: { $0.prayer == .fajr }) {
                 next = fajr
                 countdown = Self.format(interval: fajr.date.timeIntervalSince(now))
+                armed = fajr
             }
         }
+    }
+
+    /// If the armed instant has just elapsed (a real prayer, within the last
+    /// minute so a long background gap doesn't trigger a late athan), play it.
+    /// Foreground-only: the per-second tick that calls this is paused while the
+    /// app is backgrounded.
+    private func fireAthanIfDue(now: Date) {
+        guard let due = armed, now >= due.date else { return }
+        armed = nil
+        guard due.prayer.isPrayer,
+              reciter != ReciterCatalog.noneID,
+              now.timeIntervalSince(due.date) < 60 else { return }
+        athan.play(reciterID: reciter)
     }
 
     private static func format(interval: TimeInterval) -> String {
@@ -313,6 +357,10 @@ final class PrayerTimesViewModel: ObservableObject {
         } else {
             ["pinned_name", "pinned_lat", "pinned_lng", "pinned_tz"].forEach(d.removeObject(forKey:))
         }
+    }
+
+    private static func loadReciter() -> String {
+        UserDefaults.standard.string(forKey: reciterKey) ?? ReciterCatalog.defaultID
     }
 
     private static func loadPinned() -> Location? {

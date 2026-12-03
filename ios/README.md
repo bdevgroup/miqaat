@@ -38,6 +38,19 @@ To run on a device, set your Apple Developer team (**96W2TNAB6W**) in Xcode's
 Signing & Capabilities, or add `DEVELOPMENT_TEAM` in `project.yml` and
 regenerate.
 
+### Athan audio
+
+The bundled athan MP3s are the same openly-licensed recordings the desktop uses,
+so they are **gitignored** rather than committed (licenses are tracked in
+`Miqaat/Resources/Audio/LICENSES.md`). Populate them once after cloning, before
+building, otherwise the app runs with no athan sound:
+
+```bash
+# from the repo root
+npm run fetch:audio          # downloads into client/public/audio/
+ios/scripts/copy-audio.sh    # copies them into the iOS bundle
+```
+
 ## Tests
 
 ```bash
@@ -69,7 +82,7 @@ ios/
     ContentView.swift         root (hosts HomeView)
     Theme.swift               .miqat brand tokens (exact desktop HSL) + HSL/hex Color inits
     Models/                   Prayer (+ SF Symbols), PrayerSchedule, PrayerTime, CalculationSettings,
-                              CalculationMethods (selectable methods + madhabs)
+                              CalculationMethods (selectable methods + madhabs), Reciter (athan catalog)
     Services/
       AdhanMapping.swift       Aladhan method -> Adhan params (port of the canonical)
       PrayerTimeService.swift  protocol + AdhanPrayerTimeService (Adhan Swift)
@@ -79,6 +92,8 @@ ios/
       HijriCalendar.swift      offline Umm al-Qura Hijri date (EN + AR months)
       Qibla.swift              bearing + distance to the Kaaba (port of the server)
       NotificationScheduler.swift  pre-scheduled prayer + Al-Kahf/Jumu'ah reminders
+      AthanPlayer.swift        AVAudioPlayer athan + dua playback (foreground)
+    Resources/Audio/          bundled athan MP3s (gitignored; see below) + LICENSES.md
     Features/
       Home/                   HomeView (composition), SolarPhase, SunArcView
       PrayerTimes/            view model (shared), NextPrayerHero, PrayerGridView
@@ -111,15 +126,14 @@ method mapping, so results match.
 | Location | **Real** — CoreLocation fix, reverse-geocoded for name + time zone; Mecca fallback before the first fix / when denied; a saved-location picker to pin a city |
 | Notifications | **Real** — per-prayer reminders + Thursday Al-Kahf and Friday Jumu'ah reminders, pre-scheduled so they fire with the app closed (UserNotifications) |
 | Settings | **Real** — pick the location (GPS, searched city, or a preset), calculation method, madhab, and custom twilight angles; persisted |
+| Athan audio | **Real** — the adhan (+ the short dua after) plays when a prayer arrives while the app is open; reciter picker, same openly-licensed MP3s as the desktop |
 | Verse of the day / content | **Stub** — card only; call the content APIs with URLSession |
-| Athan audio | Not started |
 
 ## Next steps
 
 1. **Content client** (URLSession) for the Al-Kahf verse with the enforced
    attribution line.
-2. **Athan audio** — play the adhan when a prayer time arrives.
-3. **Qibla map** so the user can see the direction to Makkah on a map.
+2. **Qibla map** so the user can see the direction to Makkah on a map.
 4. **UserNotifications** for prayer and Thursday Al-Kahf reminders.
 5. Athan audio (AVFoundation), a Qibla map tab, widgets.
 6. Mirror this port and parity test on Android (Kotlin) so both native apps and
