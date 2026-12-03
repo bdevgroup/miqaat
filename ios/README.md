@@ -4,9 +4,9 @@ A native iOS app for Miqāt, per the mobile platform decision (native per
 platform): Swift/SwiftUI for the App Store. The home screen mirrors the desktop
 in the canonical `.miqat` brand theme: an ambient, time-of-day tinted hero with
 the sundial, the prayer grid, the Hijri clock and the Qibla compass. Prayer-time
-math, location, the Hijri date and the Qibla direction are all **real** and
-computed on device; only the verse-of-the-day content is still stubbed, with the
-remaining work marked by `TODO`s.
+math, location, the Hijri date, the Qibla direction, notifications, athan audio
+and the daily verse are all **real**: the math, location, Hijri and Qibla are
+computed on device, and the verse of the day is fetched from QuranEnc and cached.
 
 This folder is independent of the desktop npm workspaces and of the `mobile/`
 Expo scaffold.
@@ -82,7 +82,8 @@ ios/
     ContentView.swift         two-tab shell (Home + Qibla map) over one shared view model
     Theme.swift               .miqat brand tokens (exact desktop HSL) + HSL/hex Color inits
     Models/                   Prayer (+ SF Symbols), PrayerSchedule, PrayerTime, CalculationSettings,
-                              CalculationMethods (selectable methods + madhabs), Reciter (athan catalog)
+                              CalculationMethods (selectable methods + madhabs), Reciter (athan catalog),
+                              Content (Ayah + Attribution + QuranEnc catalogue)
     Services/
       AdhanMapping.swift       Aladhan method -> Adhan params (port of the canonical)
       PrayerTimeService.swift  protocol + AdhanPrayerTimeService (Adhan Swift)
@@ -93,6 +94,7 @@ ios/
       Qibla.swift              bearing + distance to the Kaaba (port of the server)
       NotificationScheduler.swift  pre-scheduled prayer + Al-Kahf/Jumu'ah reminders
       AthanPlayer.swift        AVAudioPlayer athan + dua playback (foreground)
+      QuranEncClient.swift     QuranEnc ayah fetch (URLSession) + offline cache + attribution
     Resources/Audio/          bundled athan MP3s (gitignored; see below) + LICENSES.md
     Features/
       Home/                   HomeView (composition), SolarPhase, SunArcView
@@ -100,7 +102,7 @@ ios/
       Hijri/                  HijriCardView (clock + Gregorian + Hijri)
       Qibla/                  QiblaCardView (compass rose + needle), QiblaMapView (MapKit tab)
       Settings/               SettingsView (location + method/madhab + custom angles)
-      VerseOfDay/             placeholder card (TODO: content client)
+      VerseOfDay/             daily Al-Kahf ayah card (QuranEnc + attribution)
     Resources/Assets.xcassets AppIcon (sunrise brand) + AccentColor (gold)
   MiqaatTests/
     PrayerParityTests.swift   parity vs the desktop canonical
@@ -128,13 +130,16 @@ method mapping, so results match.
 | Notifications | **Real** — per-prayer reminders + Thursday Al-Kahf and Friday Jumu'ah reminders, pre-scheduled so they fire with the app closed (UserNotifications) |
 | Settings | **Real** — pick the location (GPS, searched city, or a preset), calculation method, madhab, and custom twilight angles; persisted |
 | Athan audio | **Real** — the adhan (+ the short dua after) plays when a prayer arrives while the app is open; reciter picker, same openly-licensed MP3s as the desktop |
-| Verse of the day / content | **Stub** — card only; call the content APIs with URLSession |
+| Verse of the day | **Real** — a daily Al-Kahf ayah fetched from QuranEnc (URLSession), cached offline, shown with the mandatory attribution line |
 
 ## Next steps
 
-1. **Content client** (URLSession) for the Al-Kahf verse with the enforced
-   attribution line.
-4. **UserNotifications** for prayer and Thursday Al-Kahf reminders.
-5. Athan audio (AVFoundation), a Qibla map tab, widgets.
-6. Mirror this port and parity test on Android (Kotlin) so both native apps and
+1. **Localisation** (EN/FR/AR/UR) to match the desktop i18n dictionary; the
+   content client already resolves the device language to a QuranEnc
+   translation key.
+2. **More content** — the full Al-Kahf reader, hadith of the day and the
+   IslamHouse library, reusing the same attribution contract.
+3. A short (≤30s) athan clip as a custom **notification sound** for the
+   app-closed case, and home-screen **widgets**.
+4. Mirror this port and parity test on Android (Kotlin) so both native apps and
    the desktop agree.
