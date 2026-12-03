@@ -6,6 +6,7 @@ import SwiftUI
 /// needle points the real-world way; otherwise it is shown north-up.
 struct QiblaCardView: View {
     @ObservedObject var vm: PrayerTimesViewModel
+    @EnvironmentObject private var i18n: I18n
 
     var body: some View {
         let qibla = vm.qibla
@@ -13,12 +14,12 @@ struct QiblaCardView: View {
             HStack(spacing: 6) {
                 Image(systemName: "safari")
                     .font(.system(size: 12))
-                Text("QIBLA")
+                Text(i18n.t("qibla.title").uppercased())
                     .font(.caption2.weight(.medium))
                     .tracking(3)
                 Spacer()
                 if vm.heading != nil {
-                    Text("LIVE")
+                    Text(i18n.t("qibla.live").uppercased())
                         .font(.system(size: 9, weight: .semibold))
                         .tracking(2)
                         .foregroundStyle(Theme.primary)
@@ -33,7 +34,7 @@ struct QiblaCardView: View {
                 Text(String(format: "%.1f°", qibla.bearing))
                     .font(.system(size: 26, weight: .medium, design: .monospaced))
                     .foregroundStyle(Theme.ink)
-                Text("\(Int(qibla.distanceKm.rounded())) km to Makkah")
+                Text("\(Int(qibla.distanceKm.rounded())) km \(i18n.t("qibla.to_makkah"))")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             }

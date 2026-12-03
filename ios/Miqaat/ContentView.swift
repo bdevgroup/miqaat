@@ -6,6 +6,7 @@ import SwiftUI
 /// the compass heading together because they hold the same view model.
 struct ContentView: View {
     @StateObject private var vm = PrayerTimesViewModel()
+    @StateObject private var i18n = I18n()
 
     init() {
         let appearance = UITabBarAppearance()
@@ -24,11 +25,15 @@ struct ContentView: View {
     var body: some View {
         TabView {
             HomeView(vm: vm)
-                .tabItem { Label("Home", systemImage: "house.fill") }
+                .tabItem { Label(i18n.t("tab.home"), systemImage: "house.fill") }
             QiblaMapView(vm: vm)
-                .tabItem { Label("Qibla", systemImage: "safari.fill") }
+                .tabItem { Label(i18n.t("tab.qibla"), systemImage: "safari.fill") }
         }
         .tint(Theme.primary)
+        .environmentObject(i18n)
+        .environment(\.layoutDirection, i18n.layoutDirection)
+        .environment(\.locale, i18n.locale)
+        .id(i18n.lang)
     }
 }
 

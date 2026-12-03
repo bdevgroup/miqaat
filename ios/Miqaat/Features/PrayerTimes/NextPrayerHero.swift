@@ -5,6 +5,7 @@ import SwiftUI
 /// `NextPrayerBanner` with `hero_ambient` on.
 struct NextPrayerHero: View {
     @ObservedObject var vm: PrayerTimesViewModel
+    @EnvironmentObject private var i18n: I18n
 
     private var timeFormatter: DateFormatter {
         let f = DateFormatter()
@@ -25,12 +26,12 @@ struct NextPrayerHero: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    Text("NEXT")
+                    Text(i18n.t("ui.next").uppercased())
                         .font(.caption.weight(.semibold))
                         .tracking(3)
                         .foregroundStyle(phase.text.opacity(0.8))
                     if let next = vm.next {
-                        Text(next.prayer.displayName)
+                        Text(i18n.t("prayer.\(next.prayer.rawValue)"))
                             .font(.caption.weight(.medium))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
@@ -38,7 +39,7 @@ struct NextPrayerHero: View {
                             .foregroundStyle(phase.text)
                     }
                     Spacer(minLength: 0)
-                    Text(phase.label.uppercased())
+                    Text(i18n.t("phase.\(phase.id)").uppercased())
                         .font(.system(size: 10, weight: .medium))
                         .tracking(3)
                         .foregroundStyle(phase.text.opacity(0.65))
@@ -47,7 +48,7 @@ struct NextPrayerHero: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("IN")
+                        Text(i18n.t("ui.in").uppercased())
                             .font(.caption2.weight(.semibold))
                             .tracking(3)
                             .foregroundStyle(phase.text.opacity(0.65))
@@ -60,7 +61,7 @@ struct NextPrayerHero: View {
                     }
                     if let next = vm.next {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text("AT")
+                            Text(i18n.t("ui.at").uppercased())
                                 .font(.caption2.weight(.semibold))
                                 .tracking(3)
                                 .foregroundStyle(phase.text.opacity(0.65))

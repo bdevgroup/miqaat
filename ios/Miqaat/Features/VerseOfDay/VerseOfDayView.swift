@@ -5,6 +5,7 @@ import SwiftUI
 /// non-dismissable attribution line — reproducing the desktop's content
 /// contract. Cached after the first fetch, so it renders offline.
 struct VerseOfDayView: View {
+    @EnvironmentObject private var i18n: I18n
     @StateObject private var store = VerseOfDayStore()
 
     var body: some View {
@@ -16,15 +17,15 @@ struct VerseOfDayView: View {
         .padding(18)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.border, lineWidth: 1))
-        .task { await store.load() }
+        .task { await store.load(lang: i18n.lang.rawValue) }
     }
 
     private var header: some View {
         HStack(spacing: 6) {
             Image(systemName: "book.closed").font(.system(size: 12))
-            Text("VERSE OF THE DAY").font(.caption2.weight(.medium)).tracking(2)
+            Text(i18n.t("verse.title").uppercased()).font(.caption2.weight(.medium)).tracking(2)
             Spacer()
-            Text("Surah Al-Kahf").font(.caption2).tracking(1)
+            Text(i18n.t("verse.surah")).font(.caption2).tracking(1)
         }
         .foregroundStyle(Theme.muted)
     }
@@ -33,14 +34,14 @@ struct VerseOfDayView: View {
     private var content: some View {
         switch store.state {
         case .loading:
-            HStack { ProgressView().controlSize(.small); Text("Loading today's verse…")
+            HStack { ProgressView().controlSize(.small); Text(i18n.t("content.loading"))
                 .font(.footnote).foregroundStyle(Theme.muted) }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 6)
         case .failed:
             VStack(alignment: .leading, spacing: 8) {
-                Text("Couldn't load today's verse.").font(.body).foregroundStyle(Theme.ink)
-                Button("Try again") { Task { await store.load() } }
+                Text(i18n.t("content.error")).font(.body).foregroundStyle(Theme.ink)
+                Button(i18n.t("content.retry")) { Task { await store.load(lang: i18n.lang.rawValue) } }
                     .font(.footnote.weight(.semibold)).foregroundStyle(Theme.primary)
             }
         case .loaded(let verse):
@@ -76,7 +77,7 @@ struct VerseOfDayView: View {
     /// name links back to QuranEnc; the translator/publisher and version follow.
     private func sourceLine(_ a: Attribution) -> some View {
         (
-            Text("Source: ").foregroundColor(Theme.muted)
+            Text("\(i18n.t("content.source")): ").foregroundColor(Theme.muted)
             + Text(a.platform).foregroundColor(Theme.primary).underline()
             + Text(a.creditSuffix.isEmpty ? "" : " · \(a.creditSuffix)").foregroundColor(Theme.muted)
         )
@@ -104,9 +105,9 @@ final class VerseOfDayStore: ObservableObject {
     private static let kahfSura = 18
     private static let kahfAyatCount = 110
 
-    func load(now: Date = Date()) async {
+    func load(lang: String = VerseOfDayStore.deviceLanguage, now: Date = Date()) async {
         state = .loading
-        let translation = QuranEncCatalog.translation(for: Self.deviceLanguage)
+        let translation = QuranEncCatalog.translation(for: lang)
         let aya = Self.ayaOfDay(now: now)
         do {
             let verse = try await client.ayah(key: translation.key, sura: Self.kahfSura, aya: aya)
@@ -122,7 +123,7 @@ final class VerseOfDayStore: ObservableObject {
         return (day % kahfAyatCount) + 1
     }
 
-    static var deviceLanguage: String {
+    nonisolated static var deviceLanguage: String {
         guard let pref = Locale.preferredLanguages.first else { return "en" }
         return Locale(identifier: pref).language.languageCode?.identifier ?? "en"
     }
@@ -130,5 +131,6 @@ final class VerseOfDayStore: ObservableObject {
 
 #Preview {
     ZStack { Theme.background.ignoresSafeArea(); VerseOfDayView().padding() }
+        .environmentObject(I18n())
         .preferredColorScheme(.dark)
 }
