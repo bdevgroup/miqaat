@@ -9,6 +9,7 @@ struct HomeView: View {
     @StateObject private var vm: PrayerTimesViewModel
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @State private var showSettings = false
 
     @MainActor
     init() {
@@ -39,6 +40,9 @@ struct HomeView: View {
         .onChange(of: scenePhase) { phase in
             if phase == .active { Task { await vm.refreshNotificationStatus() } }
         }
+        .sheet(isPresented: $showSettings) {
+            SettingsView(vm: vm).preferredColorScheme(.dark)
+        }
     }
 
     private var header: some View {
@@ -52,6 +56,13 @@ struct HomeView: View {
                     .foregroundStyle(Theme.ink)
                 Spacer(minLength: 0)
                 notificationButton
+                Button { showSettings = true } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 17))
+                        .foregroundStyle(Theme.muted)
+                        .frame(width: 32, height: 32)
+                }
+                .accessibilityLabel("Settings")
             }
             if vm.locationState == .denied {
                 Text("Location off — showing Mecca. Enable it in Settings for local times.")
