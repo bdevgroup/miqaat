@@ -1,16 +1,15 @@
 import { Card } from '@/components/ui/card';
 import { HijriCard } from '@/components/date/HijriCard';
+import { UpdateCard } from '@/components/layout/UpdateCard';
 import { NextPrayerBanner } from '@/components/prayer/NextPrayerBanner';
 import { NextPrayerBannerSkeleton } from '@/components/prayer/NextPrayerBannerSkeleton';
 import { PrayerArcStrip } from '@/components/prayer/PrayerArcStrip';
-import { PrayerSourceBadge } from '@/components/prayer/PrayerSourceBadge';
 import { AthanPlayer } from '@/components/athan/AthanPlayer';
 import { RadioPlayer } from '@/components/athan/RadioPlayer';
-import { QiblaCard } from '@/components/qibla/QiblaCard';
+import { QiblaDailyTabs } from '@/components/content/QiblaDailyTabs';
 import { QiblaCardSkeleton } from '@/components/qibla/QiblaCardSkeleton';
 import { JumuahHero } from '@/components/jumuah/JumuahHero';
 import { JumuahAdhkar } from '@/components/jumuah/JumuahAdhkar';
-import { HomeContentRow } from '@/components/content/HomeContentRow';
 import { useTick } from '@/contexts/TickContext';
 import { isJumuahActive } from '@/lib/jumuah';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -38,6 +37,7 @@ export function LayoutSplitArc({
         <div className="flex flex-col gap-3">
           <HijriCard tz={tz} />
           <AthanPlayer settings={settings} />
+          <UpdateCard />
         </div>
       </aside>
 
@@ -78,18 +78,7 @@ export function LayoutSplitArc({
               {friday && (
                 <JumuahAdhkar settings={settings} prayerTimes={prayerTimesQ.data} />
               )}
-              <QiblaCard
-                lat={location?.lat}
-                lng={location?.lng}
-                className="flex-1"
-              />
-              <HomeContentRow />
-              <div className="flex justify-end">
-                <PrayerSourceBadge
-                  source={prayerTimesQ.data.source}
-                  cached={prayerTimesQ.data.cached}
-                />
-              </div>
+              <QiblaDailyTabs lat={location?.lat} lng={location?.lng} />
             </>
           )}
         </div>

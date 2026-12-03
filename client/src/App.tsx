@@ -138,7 +138,7 @@ function Shell() {
   return (
     <div className="flex h-full flex-col bg-background">
       <UpdateBanner />
-      <TopBar settings={settings} />
+      <TopBar settings={settings} prayerTimes={prayerTimesQ.data} />
       <ClockMismatchBanner />
       {showJumuahRibbon && <JumuahRibbon />}
 
