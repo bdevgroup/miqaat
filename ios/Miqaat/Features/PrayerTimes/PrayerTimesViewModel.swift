@@ -1,6 +1,7 @@
 import Foundation
 import CoreLocation
 import Combine
+import UserNotifications
 
 /// How the current location was obtained, for the UI to reflect.
 enum LocationState: Equatable {
@@ -37,10 +38,14 @@ final class PrayerTimesViewModel: ObservableObject {
     @Published private(set) var now: Date = Date()
     @Published private(set) var heading: Double?
     @Published private(set) var locationState: LocationState
+    @Published private(set) var notificationsEnabled: Bool
+    @Published private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
 
     private let service: PrayerTimeComputing
     private let settings: CalculationSettings
     private let locationManager: LocationManager?
+    private let scheduler = NotificationScheduler()
+    private static let notificationsKey = "notifications_enabled"
     private var timer: AnyCancellable?
     private var cancellables = Set<AnyCancellable>()
 
@@ -56,6 +61,7 @@ final class PrayerTimesViewModel: ObservableObject {
         self.location = fallback
         self.schedule = service.schedule(for: Date(), at: fallback, settings: settings)
         self.locationState = locationManager == nil ? .resolved : .resolving
+        self.notificationsEnabled = UserDefaults.standard.object(forKey: Self.notificationsKey) as? Bool ?? true
         refresh()
 
         timer = Timer.publish(every: 1, on: .main, in: .common)
@@ -84,7 +90,47 @@ final class PrayerTimesViewModel: ObservableObject {
                 .store(in: &cancellables)
 
             locationManager.start()
+            Task { await self.bootstrapNotifications() }
         }
+    }
+
+    // MARK: Notifications
+
+    /// On launch: read the live authorization status, prompt once if the user
+    /// has notifications on and hasn't been asked, then schedule.
+    private func bootstrapNotifications() async {
+        notificationStatus = await scheduler.authorizationStatus()
+        guard notificationsEnabled else { return }
+        if notificationStatus == .notDetermined {
+            _ = await scheduler.requestAuthorization()
+            notificationStatus = await scheduler.authorizationStatus()
+        }
+        await rescheduleNotifications()
+    }
+
+    /// Toggle prayer notifications from the UI.
+    func setNotifications(_ on: Bool) async {
+        notificationsEnabled = on
+        UserDefaults.standard.set(on, forKey: Self.notificationsKey)
+        if on {
+            if notificationStatus == .notDetermined {
+                _ = await scheduler.requestAuthorization()
+            }
+            notificationStatus = await scheduler.authorizationStatus()
+            await rescheduleNotifications()
+        } else {
+            scheduler.cancelAll()
+        }
+    }
+
+    /// Re-read the authorization status (e.g. when returning from Settings).
+    func refreshNotificationStatus() async {
+        notificationStatus = await scheduler.authorizationStatus()
+    }
+
+    private func rescheduleNotifications() async {
+        guard notificationsEnabled else { return }
+        await scheduler.reschedule(location: location, service: service, settings: settings)
     }
 
     // MARK: Derived
@@ -122,6 +168,7 @@ final class PrayerTimesViewModel: ObservableObject {
         locationState = .resolved
         schedule = service.schedule(for: now, at: newLocation, settings: settings)
         refresh(now: now)
+        Task { await self.rescheduleNotifications() }
     }
 
     private func apply(_ status: CLAuthorizationStatus) {
