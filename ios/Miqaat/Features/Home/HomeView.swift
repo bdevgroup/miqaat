@@ -1,0 +1,68 @@
+import SwiftUI
+
+/// The single home screen, composed to mirror the desktop's default layout in a
+/// phone-friendly column: a location header, the ambient hero, the Hijri clock,
+/// the prayer grid, the Qibla card and the verse of the day. Owns the shared
+/// view model so every card ticks and re-locates together.
+struct HomeView: View {
+    @StateObject private var vm: PrayerTimesViewModel
+
+    @MainActor
+    init() {
+        _vm = StateObject(wrappedValue: PrayerTimesViewModel())
+    }
+
+    /// Inject a view model (previews/tests).
+    init(vm: PrayerTimesViewModel) {
+        _vm = StateObject(wrappedValue: vm)
+    }
+
+    var body: some View {
+        ZStack {
+            Theme.background.ignoresSafeArea()
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    header
+                    NextPrayerHero(vm: vm)
+                    HijriCardView(vm: vm)
+                    PrayerGridView(vm: vm)
+                    QiblaCardView(vm: vm)
+                    VerseOfDayView()
+                }
+                .padding(20)
+            }
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Image(systemName: locationIcon)
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.primary)
+                Text(vm.location.name)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+            }
+            if vm.locationState == .denied {
+                Text("Location off — showing Mecca. Enable it in Settings for local times.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+            }
+        }
+    }
+
+    private var locationIcon: String {
+        switch vm.locationState {
+        case .resolved: return "location.fill"
+        case .denied: return "location.slash"
+        case .resolving: return "location"
+        }
+    }
+}
+
+#Preview {
+    HomeView(vm: .preview)
+        .preferredColorScheme(.dark)
+}

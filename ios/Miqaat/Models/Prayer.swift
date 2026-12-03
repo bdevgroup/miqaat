@@ -27,4 +27,17 @@ enum Prayer: String, CaseIterable, Identifiable {
 
     /// Whether this marker is an actual prayer (sunrise is not).
     var isPrayer: Bool { self != .sunrise }
+
+    /// SF Symbol for the marker, mirroring the desktop's lucide icons
+    /// (CloudMoon / Sunrise / Sun / CloudSun / Sunset / Moon).
+    var symbolName: String {
+        switch self {
+        case .fajr: return "cloud.moon"
+        case .sunrise: return "sunrise"
+        case .dhuhr: return "sun.max"
+        case .asr: return "cloud.sun"
+        case .maghrib: return "sunset"
+        case .isha: return "moon"
+        }
+    }
 }
