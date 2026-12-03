@@ -1,19 +1,36 @@
 {
   "expo": {
-    "name": "Miqaat",
+    "name": "Miqāt",
     "slug": "miqaat",
     "version": "0.1.0",
     "orientation": "portrait",
     "scheme": "miqaat",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#0e0c0a",
     "assetBundlePatterns": ["**/*"],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0e0c0a"
+    },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.miqaat.app"
+      "bundleIdentifier": "com.developbettersolutions.miqaat",
+      "buildNumber": "1"
     },
     "android": {
-      "package": "com.miqaat.app"
+      "package": "com.developbettersolutions.miqaat",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#0e0c0a"
+      }
     },
     "extra": {
       "eas": {
