@@ -1,80 +1,118 @@
 import SwiftUI
 
-/// Today's prayer schedule with a live next-prayer highlight and countdown.
-struct PrayerTimesView: View {
-    @StateObject private var model: PrayerTimesViewModel
+/// The day's six markers as a grid of cards, mirroring the desktop `PrayerGrid`
+/// / `PrayerCard`: an icon, a label and the time, with next / current / passed
+/// visual states. Friday relabels Dhuhr to Jumu'ah.
+struct PrayerGridView: View {
+    @ObservedObject var vm: PrayerTimesViewModel
 
-    @MainActor
-    init() {
-        _model = StateObject(wrappedValue: PrayerTimesViewModel())
+    private let columns = [GridItem(.flexible(), spacing: 10),
+                           GridItem(.flexible(), spacing: 10),
+                           GridItem(.flexible(), spacing: 10)]
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: 10) {
+            ForEach(vm.schedule.times) { time in
+                PrayerCell(
+                    time: time,
+                    state: vm.state(for: time),
+                    isJumuah: isJumuah(time),
+                    timeZone: vm.schedule.timeZone
+                )
+            }
+        }
     }
 
-    /// Inject a view model (previews/tests).
-    init(model: PrayerTimesViewModel) {
-        _model = StateObject(wrappedValue: model)
+    private func isJumuah(_ time: PrayerTime) -> Bool {
+        guard time.prayer == .dhuhr else { return false }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = vm.schedule.timeZone
+        return cal.component(.weekday, from: time.date) == 6 // Friday
     }
+}
+
+private struct PrayerCell: View {
+    let time: PrayerTime
+    let state: MarkerState
+    let isJumuah: Bool
+    let timeZone: TimeZone
 
     private var timeFormatter: DateFormatter {
         let f = DateFormatter()
         f.dateFormat = "HH:mm"
-        f.timeZone = model.schedule.timeZone
+        f.timeZone = timeZone
         return f
     }
 
+    private var isNext: Bool { state == .next }
+
+    private var label: String {
+        isJumuah ? "Jumu'ah" : time.prayer.displayName
+    }
+
+    private var opacity: Double {
+        switch state {
+        case .passed: return 0.4
+        case .current: return 0.65
+        default: return 1
+        }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            header
-
-            VStack(spacing: 0) {
-                ForEach(model.schedule.times) { time in
-                    row(for: time)
-                    if time.id != model.schedule.times.last?.id {
-                        Divider().overlay(Theme.line)
-                    }
-                }
-            }
-            .background(Theme.panel)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(model.location.name)
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(Theme.ink)
-            if let next = model.next {
-                Text("\(next.prayer.displayName) in \(model.countdown)")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.goldSoft)
-                    .monospacedDigit()
-            }
-            if model.locationState == .denied {
-                Text("Location off — showing Mecca. Enable it in Settings for local times.")
-                    .font(.caption)
-                    .foregroundStyle(Theme.muted)
-            }
-        }
-    }
-
-    private func row(for time: PrayerTime) -> some View {
-        let isNext = time.id == model.next?.id
-        return HStack {
-            Text(time.prayer.displayName)
-                .foregroundStyle(isNext ? Theme.gold : Theme.ink)
-                .fontWeight(isNext ? .semibold : .regular)
-            Spacer()
+        VStack(spacing: 8) {
+            Image(systemName: time.prayer.symbolName)
+                .font(.system(size: 20))
+                .foregroundStyle(isNext ? Theme.primary : Theme.muted)
+            Text(label.uppercased())
+                .font(.caption2.weight(.medium))
+                .tracking(1)
+                .foregroundStyle(isJumuah ? Theme.primary : Theme.muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(timeFormatter.string(from: time.date))
-                .foregroundStyle(isNext ? Theme.gold : Theme.muted)
-                .monospacedDigit()
+                .font(.system(size: 19, weight: .medium, design: .monospaced))
+                .foregroundStyle(isNext ? Theme.primary : Theme.ink)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 14)
-        .background(isNext ? Theme.gold.opacity(0.08) : .clear)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(isNext ? Theme.primary.opacity(0.6) : Theme.border,
+                        lineWidth: isNext ? 1.5 : 1)
+        )
+        .overlay(alignment: .top) { badge }
+        .opacity(opacity)
+    }
+
+    @ViewBuilder private var badge: some View {
+        if isNext {
+            Text("NEXT")
+                .font(.system(size: 9, weight: .bold))
+                .tracking(1)
+                .foregroundStyle(Theme.background)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(Theme.primary, in: Capsule())
+                .offset(y: -8)
+        } else if state == .current {
+            Text("PASSED")
+                .font(.system(size: 8, weight: .medium))
+                .tracking(1)
+                .foregroundStyle(Theme.muted)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Theme.background, in: Capsule())
+                .overlay(Capsule().stroke(Theme.border, lineWidth: 1))
+                .offset(y: -7)
+        }
     }
 }
 
 #Preview {
-    ZStack { Theme.background.ignoresSafeArea(); PrayerTimesView(model: .preview).padding() }
-        .preferredColorScheme(.dark)
+    ZStack {
+        Theme.background.ignoresSafeArea()
+        PrayerGridView(vm: .preview).padding()
+    }
+    .preferredColorScheme(.dark)
 }

@@ -15,6 +15,9 @@ final class LocationManager: NSObject, ObservableObject {
     @Published private(set) var location: Location?
     /// The current CoreLocation authorization status.
     @Published private(set) var status: CLAuthorizationStatus
+    /// Device compass heading in degrees from true north (0–360), or `nil` when
+    /// heading is unavailable (e.g. the simulator). Drives the Qibla needle.
+    @Published private(set) var heading: Double?
 
     private let manager = CLLocationManager()
     private let geocoder = CLGeocoder()
@@ -26,16 +29,24 @@ final class LocationManager: NSObject, ObservableObject {
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
     }
 
-    /// Request authorization if needed, then ask for a one-shot fix.
+    /// Request authorization if needed, then ask for a one-shot fix and start
+    /// compass updates for the Qibla needle.
     func start() {
         switch manager.authorizationStatus {
         case .notDetermined:
             manager.requestWhenInUseAuthorization()
         case .authorizedWhenInUse, .authorizedAlways:
             manager.requestLocation()
+            startHeading()
         default:
             break
         }
+    }
+
+    private func startHeading() {
+        guard CLLocationManager.headingAvailable() else { return }
+        manager.headingFilter = 1
+        manager.startUpdatingHeading()
     }
 
     private func publish(_ clLocation: CLLocation) {
@@ -92,6 +103,7 @@ extension LocationManager: CLLocationManagerDelegate {
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
             manager.requestLocation()
+            startHeading()
         default:
             break
         }
@@ -100,6 +112,17 @@ extension LocationManager: CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let last = locations.last else { return }
         publish(last)
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        guard newHeading.headingAccuracy >= 0 else { return }
+        // Prefer the true-north heading (needs location); fall back to magnetic.
+        let value = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
+        if Thread.isMainThread {
+            heading = value
+        } else {
+            DispatchQueue.main.async { self.heading = value }
+        }
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {

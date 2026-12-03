@@ -12,9 +12,18 @@ enum LocationState: Equatable {
     case denied
 }
 
-/// Drives `PrayerTimesView`: holds today's schedule for the current location and
-/// publishes a ticking "next prayer" + countdown, mirroring the desktop
-/// `useNextPrayer` hook (including the all-passed -> tomorrow's Fajr rollover).
+/// Visual state of a single marker in the prayer grid.
+enum MarkerState: Equatable {
+    case next     // the upcoming marker the countdown points at
+    case current  // most-recently-passed marker
+    case passed   // elapsed earlier today
+    case upcoming // later today, not next
+}
+
+/// Shared home view model: holds the current location and today's schedule, a
+/// ticking "next prayer" + countdown (mirroring the desktop `useNextPrayer`
+/// hook, rollover included), the live compass heading, and the derived solar
+/// phase. Drives the hero, the prayer grid, the Hijri card and the Qibla card.
 ///
 /// Location comes from `LocationManager` (CoreLocation) when provided: it starts
 /// from `fallback` (Mecca) and recomputes the schedule the moment a device fix
@@ -25,6 +34,8 @@ final class PrayerTimesViewModel: ObservableObject {
     @Published private(set) var schedule: PrayerSchedule
     @Published private(set) var next: PrayerTime?
     @Published private(set) var countdown: String = ""
+    @Published private(set) var now: Date = Date()
+    @Published private(set) var heading: Double?
     @Published private(set) var locationState: LocationState
 
     private let service: PrayerTimeComputing
@@ -49,7 +60,11 @@ final class PrayerTimesViewModel: ObservableObject {
 
         timer = Timer.publish(every: 1, on: .main, in: .common)
             .autoconnect()
-            .sink { [weak self] _ in self?.refresh() }
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.now = Date()
+                self.refresh(now: self.now)
+            }
 
         if let locationManager {
             locationManager.$location
@@ -63,19 +78,52 @@ final class PrayerTimesViewModel: ObservableObject {
                 .sink { [weak self] status in self?.apply(status) }
                 .store(in: &cancellables)
 
+            locationManager.$heading
+                .receive(on: RunLoop.main)
+                .sink { [weak self] h in self?.heading = h }
+                .store(in: &cancellables)
+
             locationManager.start()
         }
     }
 
-    /// Adopt a resolved device location and recompute today's schedule.
+    // MARK: Derived
+
+    /// Qibla bearing + distance for the current location.
+    var qibla: Qibla {
+        Qibla.from(latitude: location.latitude, longitude: location.longitude)
+    }
+
+    /// The current solar phase (tints the hero, positions the sun).
+    var phase: SolarPhase {
+        SolarPhase.current(now: now, times: schedule)
+    }
+
+    /// The Hijri date for the current location's civil day.
+    var hijri: HijriDate {
+        HijriCalendar.date(for: now, timeZone: schedule.timeZone)
+    }
+
+    private var currentMarkerID: PrayerTime.ID? {
+        schedule.times.filter { $0.date <= now }.max { $0.date < $1.date }?.id
+    }
+
+    /// Classify a marker for the grid's visual state.
+    func state(for time: PrayerTime) -> MarkerState {
+        if time.id == next?.id { return .next }
+        if time.date <= now { return time.id == currentMarkerID ? .current : .passed }
+        return .upcoming
+    }
+
+    // MARK: Updates
+
     private func apply(_ newLocation: Location) {
         location = newLocation
         locationState = .resolved
-        schedule = service.schedule(for: Date(), at: newLocation, settings: settings)
-        refresh()
+        schedule = service.schedule(for: now, at: newLocation, settings: settings)
+        refresh(now: now)
     }
 
-    /// Reflect an authorization change: denial keeps the fallback schedule.
     private func apply(_ status: CLAuthorizationStatus) {
         switch status {
         case .denied, .restricted:

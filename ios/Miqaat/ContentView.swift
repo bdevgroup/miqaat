@@ -1,21 +1,10 @@
 import SwiftUI
 
-/// Root screen: today's prayer schedule plus the verse-of-the-day card.
-///
-/// Single screen for now (no navigation stack), matching the current scaffolds.
+/// Root screen. The home view composes the prayer schedule, Hijri date, Qibla
+/// and verse into a single scrolling column, mirroring the desktop layout.
 struct ContentView: View {
     var body: some View {
-        ZStack {
-            Theme.background.ignoresSafeArea()
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    PrayerTimesView()
-                    VerseOfDayView()
-                }
-                .padding(20)
-            }
-        }
+        HomeView()
     }
 }
 

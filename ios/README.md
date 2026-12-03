@@ -1,10 +1,12 @@
 # Miqāt iOS (Swift + SwiftUI)
 
 A native iOS app for Miqāt, per the mobile platform decision (native per
-platform): Swift/SwiftUI for the App Store. Prayer-time computation is **real**
-(ported from the desktop canonical and parity-tested) and location is **real**
-(CoreLocation, reverse-geocoded for the city name and time zone); content is
-still stubbed, with the remaining work marked by `TODO`s.
+platform): Swift/SwiftUI for the App Store. The home screen mirrors the desktop
+in the canonical `.miqat` brand theme: an ambient, time-of-day tinted hero with
+the sundial, the prayer grid, the Hijri clock and the Qibla compass. Prayer-time
+math, location, the Hijri date and the Qibla direction are all **real** and
+computed on device; only the verse-of-the-day content is still stubbed, with the
+remaining work marked by `TODO`s.
 
 This folder is independent of the desktop npm workspaces and of the `mobile/`
 Expo scaffold.
@@ -64,16 +66,21 @@ ios/
   project.yml                 XcodeGen spec (bundle id, version, Adhan package, test target)
   Miqaat/
     MiqaatApp.swift           @main App entry
-    ContentView.swift         root screen (prayer times + verse card)
-    Theme.swift               brand colours (gold on near-black)
-    Models/                   Prayer, PrayerSchedule, PrayerTime, CalculationSettings
+    ContentView.swift         root (hosts HomeView)
+    Theme.swift               .miqat brand tokens (exact desktop HSL) + HSL/hex Color inits
+    Models/                   Prayer (+ SF Symbols), PrayerSchedule, PrayerTime, CalculationSettings
     Services/
       AdhanMapping.swift       Aladhan method -> Adhan params (port of the canonical)
       PrayerTimeService.swift  protocol + AdhanPrayerTimeService (Adhan Swift)
       LocationProvider.swift   Location value + fallback provider (Mecca)
-      LocationManager.swift    CoreLocation-backed live position (reverse-geocoded)
+      LocationManager.swift    CoreLocation-backed position + compass heading
+      HijriCalendar.swift      offline Umm al-Qura Hijri date (EN + AR months)
+      Qibla.swift              bearing + distance to the Kaaba (port of the server)
     Features/
-      PrayerTimes/            view + view model (live next-prayer + countdown)
+      Home/                   HomeView (composition), SolarPhase, SunArcView
+      PrayerTimes/            view model (shared), NextPrayerHero, PrayerGridView
+      Hijri/                  HijriCardView (clock + Gregorian + Hijri)
+      Qibla/                  QiblaCardView (compass rose + needle)
       VerseOfDay/             placeholder card (TODO: content client)
     Resources/Assets.xcassets AppIcon (sunrise brand) + AccentColor (gold)
   MiqaatTests/
@@ -90,23 +97,26 @@ method mapping, so results match.
 
 | Area | Status |
 | --- | --- |
-| App structure, navigation, theme | **Real** |
-| Prayer schedule UI + next-prayer highlight + countdown | **Real** |
+| App structure, theme (`.miqat` brand) | **Real** |
+| Ambient hero (time-of-day solar phase + sundial) | **Real** — ported from the desktop `solarPhase` / `NextPrayerBanner` |
+| Prayer grid (next / current / passed states, Jumu'ah relabel) | **Real** |
 | **Prayer-time math** | **Real** — Adhan Swift + the ported method mapping, parity-tested vs the desktop to the minute |
+| Hijri date | **Real** — computed on device (Umm al-Qura), English + Arabic month names |
+| Qibla direction | **Real** — bearing + distance ported from the server, with a live compass (CoreLocation heading) |
 | App icon (sunrise brand, 1024) | **Real** |
 | Location | **Real** — CoreLocation fix, reverse-geocoded for name + time zone; Mecca fallback before the first fix / when denied. TODO: saved-location picker |
 | Verse of the day / content | **Stub** — card only; call the content APIs with URLSession |
-| Notifications, Qibla, Hijri, athan audio | Not started |
+| Notifications, athan audio, settings UI | Not started |
 
 ## Next steps
 
-1. **Saved-location picker** so the user can pin a city instead of using the
-   live CoreLocation fix (the service already takes any `Location`).
-2. **Content client** (URLSession) for the Al-Kahf verse with the enforced
+1. **Content client** (URLSession) for the Al-Kahf verse with the enforced
    attribution line.
-3. **UserNotifications** for prayer and Thursday Al-Kahf reminders.
-4. **Settings UI** to choose method/madhab (the mapping already supports all
+2. **Saved-location picker** so the user can pin a city instead of using the
+   live CoreLocation fix (the service already takes any `Location`).
+3. **Settings UI** to choose method/madhab (the mapping already supports all
    Aladhan methods and both madhabs).
-5. Qibla (CoreMotion), Hijri date, athan audio (AVFoundation), widgets.
+4. **UserNotifications** for prayer and Thursday Al-Kahf reminders.
+5. Athan audio (AVFoundation), a Qibla map tab, widgets.
 6. Mirror this port and parity test on Android (Kotlin) so both native apps and
    the desktop agree.
