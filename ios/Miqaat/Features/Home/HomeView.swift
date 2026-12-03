@@ -7,6 +7,7 @@ import UIKit
 /// view model so every card ticks and re-locates together.
 struct HomeView: View {
     @StateObject private var vm: PrayerTimesViewModel
+    @EnvironmentObject private var i18n: I18n
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSettings = false
@@ -62,15 +63,15 @@ struct HomeView: View {
                         .foregroundStyle(Theme.muted)
                         .frame(width: 32, height: 32)
                 }
-                .accessibilityLabel("Settings")
+                .accessibilityLabel(i18n.t("settings.title"))
             }
             if vm.locationState == .denied {
-                Text("Location off — showing Mecca. Enable it in Settings for local times.")
+                Text(i18n.t("home.loc_off"))
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             }
             if vm.notificationsEnabled && vm.notificationStatus == .denied {
-                Text("Notifications are off in Settings — tap the bell to open them.")
+                Text(i18n.t("home.notif_off"))
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             }
@@ -121,5 +122,6 @@ struct HomeView: View {
 
 #Preview {
     HomeView(vm: .preview)
+        .environmentObject(I18n())
         .preferredColorScheme(.dark)
 }

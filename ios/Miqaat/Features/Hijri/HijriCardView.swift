@@ -4,12 +4,23 @@ import SwiftUI
 /// The Hijri date is computed offline (Umm al-Qura).
 struct HijriCardView: View {
     @ObservedObject var vm: PrayerTimesViewModel
+    @EnvironmentObject private var i18n: I18n
 
-    private func formatter(_ pattern: String) -> DateFormatter {
+    /// Clock digits: fixed POSIX formatting so HH:mm:ss stays stable.
+    private func clock(_ pattern: String) -> DateFormatter {
         let f = DateFormatter()
         f.dateFormat = pattern
         f.timeZone = vm.schedule.timeZone
         f.locale = Locale(identifier: "en_US_POSIX")
+        return f
+    }
+
+    /// Gregorian date: localised weekday + month names for the chosen language.
+    private var dateFormatter: DateFormatter {
+        let f = DateFormatter()
+        f.timeZone = vm.schedule.timeZone
+        f.locale = i18n.locale
+        f.setLocalizedDateFormatFromTemplate("EEEEdMMMMyyyy")
         return f
     }
 
@@ -18,14 +29,14 @@ struct HijriCardView: View {
         return VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(formatter("HH:mm").string(from: vm.now))
+                    Text(clock("HH:mm").string(from: vm.now))
                         .font(.system(size: 36, weight: .medium, design: .monospaced))
                         .foregroundStyle(Theme.ink)
-                    Text(":" + formatter("ss").string(from: vm.now))
+                    Text(":" + clock("ss").string(from: vm.now))
                         .font(.system(size: 18, weight: .medium, design: .monospaced))
                         .foregroundStyle(Theme.muted)
                 }
-                Text(formatter("EEEE, d MMMM yyyy").string(from: vm.now))
+                Text(dateFormatter.string(from: vm.now))
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
             }
@@ -33,13 +44,13 @@ struct HijriCardView: View {
             Divider().overlay(Theme.border)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(hijri.day) \(hijri.monthEn)")
+                Text("\(hijri.day) \(i18n.lang.isRTL ? hijri.monthAr : hijri.monthEn)")
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                 HStack(spacing: 6) {
-                    Text("\(String(hijri.year)) AH")
+                    Text("\(String(hijri.year)) \(i18n.t("hijri.ah"))")
                     Text("·")
-                    Text(hijri.monthAr)
+                    Text(i18n.lang.isRTL ? hijri.monthEn : hijri.monthAr)
                         .fontWeight(.medium)
                 }
                 .font(.subheadline)

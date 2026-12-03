@@ -5,6 +5,7 @@ import SwiftUI
 /// apply immediately and are persisted.
 struct SettingsView: View {
     @ObservedObject var vm: PrayerTimesViewModel
+    @EnvironmentObject private var i18n: I18n
     @Environment(\.dismiss) private var dismiss
 
     @State private var query = ""
@@ -19,16 +20,17 @@ struct SettingsView: View {
                     locationSection
                     calculationSection
                     athanSection
+                    languageSection
                 }
                 .padding(20)
             }
             .background(Theme.background)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("Settings")
+            .navigationTitle(i18n.t("settings.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.foregroundStyle(Theme.primary)
+                    Button(i18n.t("settings.done")) { dismiss() }.foregroundStyle(Theme.primary)
                 }
             }
             .toolbarColorScheme(.dark, for: .navigationBar)
@@ -39,7 +41,7 @@ struct SettingsView: View {
 
     private var locationSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionHeader("Location")
+            sectionHeader(i18n.t("section.location"))
 
             card {
                 HStack(spacing: 10) {
@@ -47,12 +49,12 @@ struct SettingsView: View {
                         .foregroundStyle(Theme.primary)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(vm.location.name).foregroundStyle(Theme.ink).fontWeight(.medium)
-                        Text(vm.isPinned ? "Pinned city" : "Using your location")
+                        Text(vm.isPinned ? i18n.t("loc.pinned") : i18n.t("loc.using_gps"))
                             .font(.caption).foregroundStyle(Theme.muted)
                     }
                     Spacer()
                     if vm.isPinned {
-                        Button("Use my location") { vm.useCurrentLocation() }
+                        Button(i18n.t("loc.use_mine")) { vm.useCurrentLocation() }
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Theme.primary)
                     }
@@ -64,7 +66,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
-                        TextField("Search for a city", text: $query)
+                        TextField(i18n.t("loc.search"), text: $query)
                             .foregroundStyle(Theme.ink)
                             .submitLabel(.search)
                             .onSubmit { Task { await runSearch() } }
@@ -90,7 +92,7 @@ struct SettingsView: View {
             }
 
             // Presets
-            Text("Quick pick").font(.caption).foregroundStyle(Theme.muted)
+            Text(i18n.t("loc.quick_pick")).font(.caption).foregroundStyle(Theme.muted)
             FlowChips(items: Location.presets) { loc in
                 vm.pin(loc); clearSearch()
             }
@@ -101,11 +103,11 @@ struct SettingsView: View {
 
     private var calculationSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionHeader("Calculation")
+            sectionHeader(i18n.t("section.calculation"))
 
             card {
                 VStack(spacing: 0) {
-                    menuRow(title: "Method", value: vm.methodName) {
+                    menuRow(title: i18n.t("settings.method"), value: vm.methodName) {
                         ForEach(CalculationCatalog.methods) { m in
                             Button { vm.setMethod(m.id) } label: {
                                 if m.id == vm.settings.method { Label(m.name, systemImage: "checkmark") }
@@ -114,7 +116,7 @@ struct SettingsView: View {
                         }
                     }
                     Divider().overlay(Theme.border)
-                    menuRow(title: "Madhab", value: vm.madhabName) {
+                    menuRow(title: i18n.t("settings.madhab"), value: vm.madhabName) {
                         ForEach(CalculationCatalog.madhabs) { m in
                             Button { vm.setMadhab(m.id) } label: {
                                 if m.id == vm.settings.madhab { Label("\(m.name) · \(m.note)", systemImage: "checkmark") }
@@ -135,11 +137,11 @@ struct SettingsView: View {
 
     private var athanSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionHeader("Athan")
+            sectionHeader(i18n.t("section.athan"))
 
             card {
                 VStack(spacing: 0) {
-                    menuRow(title: "Reciter", value: vm.reciterName) {
+                    menuRow(title: i18n.t("athan.reciter"), value: vm.reciterName) {
                         ForEach(ReciterCatalog.reciters) { r in
                             Button { vm.setReciter(r.id) } label: {
                                 if r.id == vm.reciter { Label(reciterLabel(r), systemImage: "checkmark") }
@@ -154,7 +156,7 @@ struct SettingsView: View {
                         } label: {
                             HStack {
                                 Image(systemName: vm.athan.isPlaying ? "stop.fill" : "play.fill")
-                                Text(vm.athan.isPlaying ? "Stop preview" : "Preview athan")
+                                Text(vm.athan.isPlaying ? i18n.t("athan.stop_preview") : i18n.t("athan.preview"))
                                 Spacer()
                             }
                             .foregroundStyle(Theme.primary)
@@ -165,14 +167,33 @@ struct SettingsView: View {
             }
 
             Text(vm.reciter == ReciterCatalog.noneID
-                 ? "No athan will play at prayer times."
-                 : "The athan plays when a prayer time arrives while the app is open.")
+                 ? i18n.t("athan.hint.off")
+                 : i18n.t("athan.hint.on"))
                 .font(.caption).foregroundStyle(Theme.muted)
         }
     }
 
     private func reciterLabel(_ r: Reciter) -> String {
-        r.who.isEmpty ? r.name : "\(r.name) · \(r.who)"
+        let name = r.id == ReciterCatalog.noneID ? i18n.t("athan.none") : r.name
+        return r.who.isEmpty ? name : "\(name) · \(r.who)"
+    }
+
+    // MARK: Language
+
+    private var languageSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionHeader(i18n.t("section.language"))
+            card {
+                menuRow(title: i18n.t("section.language"), value: i18n.lang.native) {
+                    ForEach(AppLang.allCases) { l in
+                        Button { i18n.setLang(l) } label: {
+                            if l == i18n.lang { Label(l.native, systemImage: "checkmark") }
+                            else { Text(l.native) }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // MARK: Pieces
@@ -250,14 +271,15 @@ private struct FlowChips: View {
 /// Custom twilight-angle inputs, shown only for the Custom method.
 private struct CustomAnglesCard: View {
     @ObservedObject var vm: PrayerTimesViewModel
+    @EnvironmentObject private var i18n: I18n
     @State private var fajr: String = ""
     @State private var isha: String = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Custom angles").font(.caption).foregroundStyle(Theme.muted)
+            Text(i18n.t("settings.custom_angles")).font(.caption).foregroundStyle(Theme.muted)
             HStack {
-                Text("Fajr angle").foregroundStyle(Theme.ink)
+                Text(i18n.t("settings.custom_fajr_angle")).foregroundStyle(Theme.ink)
                 Spacer()
                 TextField("18", text: $fajr)
                     .keyboardType(.decimalPad)
@@ -269,7 +291,7 @@ private struct CustomAnglesCard: View {
             }
             Divider().overlay(Theme.border)
             HStack {
-                Text("Isha angle").foregroundStyle(Theme.ink)
+                Text(i18n.t("settings.custom_isha_angle")).foregroundStyle(Theme.ink)
                 Spacer()
                 TextField("17", text: $isha)
                     .keyboardType(.decimalPad)
@@ -298,5 +320,6 @@ private struct CustomAnglesCard: View {
 
 #Preview {
     SettingsView(vm: .preview)
+        .environmentObject(I18n())
         .preferredColorScheme(.dark)
 }

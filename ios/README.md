@@ -103,6 +103,7 @@ ios/
       Qibla/                  QiblaCardView (compass rose + needle), QiblaMapView (MapKit tab)
       Settings/               SettingsView (location + method/madhab + custom angles)
       VerseOfDay/             daily Al-Kahf ayah card (QuranEnc + attribution)
+    i18n/                     Localization (I18n store + curated strings, EN/FR/AR/UR)
     Resources/Assets.xcassets AppIcon (sunrise brand) + AccentColor (gold)
   MiqaatTests/
     PrayerParityTests.swift   parity vs the desktop canonical
@@ -131,15 +132,14 @@ method mapping, so results match.
 | Settings | **Real** — pick the location (GPS, searched city, or a preset), calculation method, madhab, and custom twilight angles; persisted |
 | Athan audio | **Real** — the adhan (+ the short dua after) plays when a prayer arrives while the app is open; reciter picker, same openly-licensed MP3s as the desktop |
 | Verse of the day | **Real** — a daily Al-Kahf ayah fetched from QuranEnc (URLSession), cached offline, shown with the mandatory attribution line |
+| Localisation | **Real** — the whole UI in English, French, Arabic and Urdu, from the desktop's canonical dictionary; a language picker in Settings; full right-to-left layout for Arabic and Urdu. The verse translation follows the chosen language. Notification bodies stay English for now (no canonical AR/FR/UR strings exist for them yet) |
 
 ## Next steps
 
-1. **Localisation** (EN/FR/AR/UR) to match the desktop i18n dictionary; the
-   content client already resolves the device language to a QuranEnc
-   translation key.
-2. **More content** — the full Al-Kahf reader, hadith of the day and the
+1. **More content** — the full Al-Kahf reader, hadith of the day and the
    IslamHouse library, reusing the same attribution contract.
-3. A short (≤30s) athan clip as a custom **notification sound** for the
+2. A short (≤30s) athan clip as a custom **notification sound** for the
    app-closed case, and home-screen **widgets**.
+3. Localise the **notification bodies** once canonical AR/FR/UR copy exists.
 4. Mirror this port and parity test on Android (Kotlin) so both native apps and
    the desktop agree.

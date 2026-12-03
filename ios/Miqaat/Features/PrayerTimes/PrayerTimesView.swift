@@ -32,6 +32,7 @@ struct PrayerGridView: View {
 }
 
 private struct PrayerCell: View {
+    @EnvironmentObject private var i18n: I18n
     let time: PrayerTime
     let state: MarkerState
     let isJumuah: Bool
@@ -47,7 +48,7 @@ private struct PrayerCell: View {
     private var isNext: Bool { state == .next }
 
     private var label: String {
-        isJumuah ? "Jumu'ah" : time.prayer.displayName
+        isJumuah ? i18n.t("prayer.jumuah") : i18n.t("prayer.\(time.prayer.rawValue)")
     }
 
     private var opacity: Double {
@@ -87,7 +88,7 @@ private struct PrayerCell: View {
 
     @ViewBuilder private var badge: some View {
         if isNext {
-            Text("NEXT")
+            Text(i18n.t("ui.next").uppercased())
                 .font(.system(size: 9, weight: .bold))
                 .tracking(1)
                 .foregroundStyle(Theme.background)
@@ -96,7 +97,7 @@ private struct PrayerCell: View {
                 .background(Theme.primary, in: Capsule())
                 .offset(y: -8)
         } else if state == .current {
-            Text("PASSED")
+            Text(i18n.t("ui.passed").uppercased())
                 .font(.system(size: 8, weight: .medium))
                 .tracking(1)
                 .foregroundStyle(Theme.muted)
@@ -114,5 +115,6 @@ private struct PrayerCell: View {
         Theme.background.ignoresSafeArea()
         PrayerGridView(vm: .preview).padding()
     }
+    .environmentObject(I18n())
     .preferredColorScheme(.dark)
 }

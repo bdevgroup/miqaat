@@ -7,13 +7,16 @@ import MapKit
 /// The bearing and distance are the same figures as the home Qibla card.
 struct QiblaMapView: View {
     @ObservedObject var vm: PrayerTimesViewModel
+    @EnvironmentObject private var i18n: I18n
 
     var body: some View {
         let qibla = vm.qibla
         ZStack(alignment: .bottom) {
             QiblaMapKitView(
                 user: CLLocationCoordinate2D(latitude: vm.location.latitude,
-                                             longitude: vm.location.longitude)
+                                             longitude: vm.location.longitude),
+                youLabel: i18n.t("qibla.you"),
+                makkahLabel: i18n.t("qibla.makkah")
             )
             .ignoresSafeArea()
 
@@ -26,7 +29,7 @@ struct QiblaMapView: View {
     private var header: some View {
         HStack(spacing: 6) {
             Image(systemName: "safari.fill").font(.system(size: 13))
-            Text("QIBLA").font(.caption.weight(.semibold)).tracking(3)
+            Text(i18n.t("qibla.title").uppercased()).font(.caption.weight(.semibold)).tracking(3)
             Spacer()
             Text(vm.location.name).font(.subheadline.weight(.medium))
         }
@@ -39,13 +42,13 @@ struct QiblaMapView: View {
 
     private func readout(qibla: Qibla) -> some View {
         HStack(spacing: 16) {
-            metric(String(format: "%.1f°", qibla.bearing), "FROM NORTH")
+            metric(String(format: "%.1f°", qibla.bearing), i18n.t("qibla.from_north").uppercased())
             Divider().frame(height: 34).overlay(Theme.border)
-            metric("\(Int(qibla.distanceKm.rounded())) km", "TO MAKKAH")
+            metric("\(Int(qibla.distanceKm.rounded())) km", i18n.t("qibla.to_makkah").uppercased())
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text("Great-circle direction").font(.caption).foregroundStyle(Theme.ink)
-                Text("to the Kaaba").font(.caption).foregroundStyle(Theme.muted)
+                Text(i18n.t("qibla.great_circle")).font(.caption).foregroundStyle(Theme.ink)
+                Text(i18n.t("qibla.to_kaaba")).font(.caption).foregroundStyle(Theme.muted)
             }
         }
         .padding(14)
@@ -69,6 +72,8 @@ struct QiblaMapView: View {
 /// `MKMapView` to render the geodesic Qibla line plus the two markers.
 private struct QiblaMapKitView: UIViewRepresentable {
     let user: CLLocationCoordinate2D
+    let youLabel: String
+    let makkahLabel: String
 
     private static let makkah = CLLocationCoordinate2D(latitude: Qibla.makkahLat,
                                                        longitude: Qibla.makkahLng)
@@ -99,10 +104,10 @@ private struct QiblaMapKitView: UIViewRepresentable {
 
         let you = MKPointAnnotation()
         you.coordinate = user
-        you.title = "You"
+        you.title = youLabel
         let kaaba = MKPointAnnotation()
         kaaba.coordinate = Self.makkah
-        kaaba.title = "Makkah"
+        kaaba.title = makkahLabel
         map.addAnnotations([you, kaaba])
 
         let line = MKGeodesicPolyline(coordinates: [user, Self.makkah], count: 2)
@@ -134,7 +139,9 @@ private struct QiblaMapKitView: UIViewRepresentable {
             let view = (mapView.dequeueReusableAnnotationView(withIdentifier: id) as? MKMarkerAnnotationView)
                 ?? MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: id)
             view.annotation = annotation
-            if annotation.title == "Makkah" {
+            let isMakkah = abs(annotation.coordinate.latitude - Qibla.makkahLat) < 0.001
+                && abs(annotation.coordinate.longitude - Qibla.makkahLng) < 0.001
+            if isMakkah {
                 view.markerTintColor = QiblaMapKitView.line
                 view.glyphImage = UIImage(systemName: "cube.fill")
             } else {
