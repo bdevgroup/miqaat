@@ -81,7 +81,7 @@ export function LayoutSplitArc({
               <QiblaCard
                 lat={location?.lat}
                 lng={location?.lng}
-                className="min-h-0 flex-1"
+                className="flex-1"
               />
               <HomeContentRow />
               <div className="flex justify-end">

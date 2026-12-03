@@ -17,7 +17,7 @@
     "@types/multer": "^1.4.13",
     "adhan": "^4.4.3",
     "axios": "^1.7.7",
-    "better-sqlite3": "^11.7.0",
+    "better-sqlite3": "^13.2.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "luxon": "^3.5.0",
