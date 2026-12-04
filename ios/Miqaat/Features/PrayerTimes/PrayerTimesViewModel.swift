@@ -151,7 +151,7 @@ final class PrayerTimesViewModel: ObservableObject {
 
     private func rescheduleNotifications() async {
         guard notificationsEnabled else { return }
-        await scheduler.reschedule(location: location, service: service, settings: settings)
+        await scheduler.reschedule(location: location, service: service, settings: settings, reciter: reciter)
     }
 
     // MARK: Derived
@@ -200,6 +200,8 @@ final class PrayerTimesViewModel: ObservableObject {
         reciter = id
         UserDefaults.standard.set(id, forKey: Self.reciterKey)
         athan.stop()
+        // The reciter also chooses the closed-app prayer-alert sound, so re-book.
+        Task { await rescheduleNotifications() }
     }
 
     /// Play a short preview of the given reciter (athan only, no dua).
