@@ -44,6 +44,21 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.com.developbettersolutions.miqaat
+    # Stamp the built Info.plist with the short git SHA and a UTC build time, so
+    # the About footer in Settings shows exactly which build is installed (a
+    # quick way to confirm the device actually refreshed). Runs before the
+    # implicit code-signing step, so the signature covers the stamped plist.
+    postBuildScripts:
+      - name: Stamp build info (git + date)
+        basedOnDependencyAnalysis: false
+        script: |
+          plist="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          commit=$(cd "${SRCROOT}" && git rev-parse --short HEAD 2>/dev/null || echo "nogit")
+          built=$(date -u "+%Y-%m-%d %H:%M UTC")
+          /usr/libexec/PlistBuddy -c "Set :GitCommit ${commit}" "${plist}" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Add :GitCommit string ${commit}" "${plist}"
+          /usr/libexec/PlistBuddy -c "Set :BuildDate ${built}" "${plist}" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Add :BuildDate string ${built}" "${plist}"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.developbettersolutions.miqaat
