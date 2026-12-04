@@ -38,6 +38,12 @@ targets:
     dependencies:
       - package: Adhan
         product: Adhan
+      - target: MiqaatWidget
+    entitlements:
+      path: Miqaat/Miqaat.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.developbettersolutions.miqaat
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.developbettersolutions.miqaat
@@ -52,6 +58,36 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+  MiqaatWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: MiqaatWidget
+      - path: Miqaat/Shared/WidgetShared.swift
+      - path: Miqaat/Models/CalculationSettings.swift
+      - path: Miqaat/Models/Prayer.swift
+      - path: Miqaat/Models/PrayerSchedule.swift
+      - path: Miqaat/Services/AdhanMapping.swift
+      - path: Miqaat/Services/PrayerTimeService.swift
+      - path: Miqaat/Services/LocationProvider.swift
+      - path: Miqaat/Theme.swift
+      - path: Miqaat/i18n/Localization.swift
+    dependencies:
+      - package: Adhan
+        product: Adhan
+    entitlements:
+      path: MiqaatWidget/MiqaatWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.developbettersolutions.miqaat
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.developbettersolutions.miqaat.widget
+        INFOPLIST_FILE: MiqaatWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
 
   MiqaatTests:
     type: bundle.unit-test

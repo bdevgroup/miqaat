@@ -83,6 +83,7 @@ final class PrayerTimesViewModel: ObservableObject {
         self.locationState = loadedPinned != nil ? .resolved : (live ? .resolving : .resolved)
         self.notificationsEnabled = UserDefaults.standard.object(forKey: Self.notificationsKey) as? Bool ?? true
         refresh()
+        publishWidgetSnapshot()
 
         timer = Timer.publish(every: 1, on: .main, in: .common)
             .autoconnect()
@@ -251,7 +252,16 @@ final class PrayerTimesViewModel: ObservableObject {
     private func recompute() {
         schedule = service.schedule(for: now, at: location, settings: settings)
         refresh(now: now)
+        publishWidgetSnapshot()
         Task { await self.rescheduleNotifications() }
+    }
+
+    /// Mirror the current location + settings into the shared App Group so the
+    /// home-screen widgets compute the same schedule, and refresh them. Live runs
+    /// only (previews/tests don't touch the App Group).
+    private func publishWidgetSnapshot() {
+        guard isLive else { return }
+        WidgetBridge.publish(location: location, settings: settings)
     }
 
     private func adopt(_ newLocation: Location) {

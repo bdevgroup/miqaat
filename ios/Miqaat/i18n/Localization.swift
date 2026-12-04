@@ -32,15 +32,13 @@ final class I18n: ObservableObject {
     init() { lang = Self.initialLanguage() }
 
     /// Localised string for a key; falls back to English, then the key itself.
-    func t(_ key: String) -> String {
-        let entry = Strings.table[key]
-        return entry?[lang] ?? entry?[.en] ?? key
-    }
+    func t(_ key: String) -> String { Strings.t(key, lang) }
 
     func setLang(_ l: AppLang) {
         guard l != lang else { return }
         lang = l
         UserDefaults.standard.set(l.rawValue, forKey: Self.key)
+        WidgetBridge.updateLanguage(l.rawValue)
     }
 
     var layoutDirection: LayoutDirection { lang.isRTL ? .rightToLeft : .leftToRight }
@@ -59,6 +57,13 @@ final class I18n: ObservableObject {
 /// one-to-one where they exist; a handful of iOS-only strings add English (and
 /// French/Arabic where unambiguous) and fall back to English otherwise.
 enum Strings {
+    /// Stateless lookup used by both `I18n` and the widget extension: the value
+    /// for `lang`, falling back to English, then the key itself.
+    static func t(_ key: String, _ lang: AppLang) -> String {
+        let entry = table[key]
+        return entry?[lang] ?? entry?[.en] ?? key
+    }
+
     static let table: [String: [AppLang: String]] = [
         // Prayers (dict: prayer.*)
         "prayer.fajr":    [.en: "Fajr",    .fr: "Fajr",    .ar: "الفجر",  .ur: "فجر"],
