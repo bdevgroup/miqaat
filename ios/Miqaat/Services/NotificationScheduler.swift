@@ -28,16 +28,22 @@ struct NotificationScheduler {
     }
 
     /// Clear and re-book the rolling window for a location. No-op unless alerts
-    /// are authorized.
+    /// are authorized. `reciter` picks the athan call played for prayer alerts
+    /// when the app is closed; `none` (or a missing clip) uses the default sound.
     func reschedule(
         location: Location,
         service: PrayerTimeComputing,
-        settings: CalculationSettings
+        settings: CalculationSettings,
+        reciter: String = ReciterCatalog.noneID
     ) async {
         let status = await authorizationStatus()
         guard status == .authorized || status == .provisional else { return }
 
         center.removeAllPendingNotificationRequests()
+
+        // The custom athan sound for prayer alerts (the reminders keep .default).
+        let athanSound: UNNotificationSound = ReciterCatalog.notificationSoundFile(reciter)
+            .map { UNNotificationSound(named: UNNotificationSoundName($0)) } ?? .default
 
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = location.timeZone
@@ -57,7 +63,7 @@ struct NotificationScheduler {
                     id: "prayer-\(dayKey)-\(t.prayer.rawValue)",
                     title: "\(t.prayer.displayName) prayer",
                     body: "It's time for \(t.prayer.displayName).",
-                    date: t.date, tz: location.timeZone
+                    date: t.date, tz: location.timeZone, sound: athanSound
                 ))
             }
 
@@ -123,8 +129,10 @@ struct NotificationScheduler {
 
     // MARK: Helpers
 
-    private func request(id: String, title: String, body: String, date: Date, tz: TimeZone)
-        -> (Date, UNNotificationRequest) {
+    private func request(
+        id: String, title: String, body: String, date: Date, tz: TimeZone,
+        sound: UNNotificationSound = .default
+    ) -> (Date, UNNotificationRequest) {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
         var comps = cal.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
@@ -133,7 +141,7 @@ struct NotificationScheduler {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.sound = .default
+        content.sound = sound
 
         let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
         return (date, UNNotificationRequest(identifier: id, content: content, trigger: trigger))

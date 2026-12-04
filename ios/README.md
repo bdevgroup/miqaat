@@ -48,8 +48,12 @@ building, otherwise the app runs with no athan sound:
 ```bash
 # from the repo root
 npm run fetch:audio          # downloads into client/public/audio/
-ios/scripts/copy-audio.sh    # copies them into the iOS bundle
+ios/scripts/copy-audio.sh    # copies them in + derives the .caf notification clips
 ```
+
+`copy-audio.sh` also trims each athan to a short (≤30s) `.caf` clip (needs
+`ffmpeg`) for the closed-app prayer notifications; without `ffmpeg` it skips
+them and those notifications fall back to the default sound.
 
 ## Tests
 
@@ -95,7 +99,7 @@ ios/
       NotificationScheduler.swift  pre-scheduled prayer + Al-Kahf/Jumu'ah reminders
       AthanPlayer.swift        AVAudioPlayer athan + dua playback (foreground)
       QuranEncClient.swift     QuranEnc ayah fetch (URLSession) + offline cache + attribution
-    Resources/Audio/          bundled athan MP3s (gitignored; see below) + LICENSES.md
+    Resources/Audio/          bundled athan MP3s + short .caf alert clips (gitignored; see below) + LICENSES.md
     Features/
       Home/                   HomeView (composition), SolarPhase, SunArcView
       PrayerTimes/            view model (shared), NextPrayerHero, PrayerGridView
@@ -138,9 +142,9 @@ method mapping, so results match.
 | Qibla map | **Real** — a full-screen MapKit tab with "You" + "Makkah" markers and the great-circle (geodesic) line between them |
 | App icon (sunrise brand, 1024) | **Real** |
 | Location | **Real** — CoreLocation fix, reverse-geocoded for name + time zone; Mecca fallback before the first fix / when denied; a saved-location picker to pin a city |
-| Notifications | **Real** — per-prayer reminders + Thursday Al-Kahf and Friday Jumu'ah reminders, pre-scheduled so they fire with the app closed (UserNotifications) |
+| Notifications | **Real** — per-prayer reminders + Thursday Al-Kahf and Friday Jumu'ah reminders, pre-scheduled so they fire with the app closed (UserNotifications). Prayer alerts play a short athan clip (the selected reciter) as their sound; the reminders keep the default sound |
 | Settings | **Real** — pick the location (GPS, searched city, or a preset), calculation method, madhab, and custom twilight angles; persisted |
-| Athan audio | **Real** — the adhan (+ the short dua after) plays when a prayer arrives while the app is open; reciter picker, same openly-licensed MP3s as the desktop |
+| Athan audio | **Real** — the adhan (+ the short dua after) plays when a prayer arrives while the app is open; reciter picker, same openly-licensed MP3s as the desktop. For the closed-app case, each athan is also trimmed to a ≤30s CAF (by `copy-audio.sh`) used as the prayer notification's sound |
 | Verse of the day | **Real** — a daily Al-Kahf ayah fetched from QuranEnc (URLSession), cached offline, shown with the mandatory attribution line |
 | Localisation | **Real** — the whole UI in English, French, Arabic and Urdu, from the desktop's canonical dictionary; a language picker in Settings; full right-to-left layout for Arabic and Urdu. The verse translation follows the chosen language. Notification bodies stay English for now (no canonical AR/FR/UR strings exist for them yet) |
 | Home-screen widgets | **Real** — a WidgetKit extension with a small and a medium widget: the next prayer with a live countdown, and (medium) the day's six times with the next highlighted. Computed on device from the App Group snapshot, localised and laid out for the app's language (RTL included) |
@@ -149,8 +153,6 @@ method mapping, so results match.
 
 1. **More content** — the full Al-Kahf reader, hadith of the day and the
    IslamHouse library, reusing the same attribution contract.
-2. A short (≤30s) athan clip as a custom **notification sound** for the
-   app-closed case.
-3. Localise the **notification bodies** once canonical AR/FR/UR copy exists.
-4. Mirror this port and parity test on Android (Kotlin) so both native apps and
+2. Localise the **notification bodies** once canonical AR/FR/UR copy exists.
+3. Mirror this port and parity test on Android (Kotlin) so both native apps and
    the desktop agree.

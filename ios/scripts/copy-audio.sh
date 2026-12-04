@@ -25,3 +25,21 @@ mkdir -p "$dst"
 cp "$src"/*.mp3 "$dst"/
 cp "$src/LICENSES.md" "$dst/LICENSES.md"
 echo "Copied $(ls "$dst"/*.mp3 | wc -l | tr -d ' ') athan MP3s into $dst"
+
+# Short athan clips for the closed-app prayer notifications. iOS notification
+# sounds must be <=30s and a CAF/AIFF/WAV in the bundle, so trim each athan to
+# 28s and convert to an IMA4 CAF (with a 2s fade-out). Needs ffmpeg; without it
+# the app still schedules notifications, just with the default sound.
+if command -v ffmpeg >/dev/null 2>&1; then
+  made=0
+  for mp3 in "$dst"/athan-*.mp3; do
+    [ -e "$mp3" ] || continue
+    stem="$(basename "$mp3" .mp3)"
+    ffmpeg -y -t 28 -i "$mp3" -ac 1 -ar 22050 \
+      -af "afade=t=out:st=26:d=2" -c:a adpcm_ima_qt \
+      "$dst/$stem-notif.caf" >/dev/null 2>&1 && made=$((made + 1))
+  done
+  echo "Generated $made short athan notification clips (.caf) in $dst"
+else
+  echo "ffmpeg not found — skipping notification clips; prayer alerts will use the default sound." >&2
+fi
