@@ -104,11 +104,21 @@ ios/
       Settings/               SettingsView (location + method/madhab + custom angles)
       VerseOfDay/             daily Al-Kahf ayah card (QuranEnc + attribution)
     i18n/                     Localization (I18n store + curated strings, EN/FR/AR/UR)
+    Shared/                   WidgetShared (App Group snapshot the widget reads)
     Resources/Assets.xcassets AppIcon (sunrise brand) + AccentColor (gold)
+  MiqaatWidget/               home-screen widget extension (WidgetKit)
+    MiqaatWidgetBundle.swift  the widget + its families (small, medium)
+    PrayerWidgetProvider.swift timeline from the App Group snapshot (same Adhan math)
+    PrayerWidgetViews.swift   the small + medium views (brand-styled, RTL-aware)
   MiqaatTests/
     PrayerParityTests.swift   parity vs the desktop canonical
     Fixtures/parity-fixtures.json  golden values generated from the desktop
 ```
+
+The widget extension shares the app's location + calculation settings through
+an App Group (`group.com.developbettersolutions.miqaat`): the app publishes a
+compact snapshot whenever they change, and the widget computes its own schedule
+with the same `AdhanPrayerTimeService`, so the widget always matches the app.
 
 Prayer-time math uses the [Adhan Swift](https://github.com/batoulapps/adhan-swift)
 package (pinned in `project.yml`) — the sibling of the desktop's adhan-js, by the
@@ -133,13 +143,14 @@ method mapping, so results match.
 | Athan audio | **Real** — the adhan (+ the short dua after) plays when a prayer arrives while the app is open; reciter picker, same openly-licensed MP3s as the desktop |
 | Verse of the day | **Real** — a daily Al-Kahf ayah fetched from QuranEnc (URLSession), cached offline, shown with the mandatory attribution line |
 | Localisation | **Real** — the whole UI in English, French, Arabic and Urdu, from the desktop's canonical dictionary; a language picker in Settings; full right-to-left layout for Arabic and Urdu. The verse translation follows the chosen language. Notification bodies stay English for now (no canonical AR/FR/UR strings exist for them yet) |
+| Home-screen widgets | **Real** — a WidgetKit extension with a small and a medium widget: the next prayer with a live countdown, and (medium) the day's six times with the next highlighted. Computed on device from the App Group snapshot, localised and laid out for the app's language (RTL included) |
 
 ## Next steps
 
 1. **More content** — the full Al-Kahf reader, hadith of the day and the
    IslamHouse library, reusing the same attribution contract.
 2. A short (≤30s) athan clip as a custom **notification sound** for the
-   app-closed case, and home-screen **widgets**.
+   app-closed case.
 3. Localise the **notification bodies** once canonical AR/FR/UR copy exists.
 4. Mirror this port and parity test on Android (Kotlin) so both native apps and
    the desktop agree.
