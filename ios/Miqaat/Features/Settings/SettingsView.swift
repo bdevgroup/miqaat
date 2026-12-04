@@ -21,6 +21,7 @@ struct SettingsView: View {
                     calculationSection
                     athanSection
                     languageSection
+                    aboutFooter
                 }
                 .padding(20)
             }
@@ -194,6 +195,25 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    // MARK: About
+
+    private var aboutFooter: some View {
+        VStack(spacing: 4) {
+            Text("Miqāt")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.muted)
+            Text("\(i18n.t("settings.version")) \(BuildInfo.summary)")
+                .font(.caption2)
+                .monospaced()
+                .foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+                .textSelection(.enabled)
+        }
+        .frame(maxWidth: .infinity)
+        .environment(\.layoutDirection, .leftToRight)
+        .padding(.top, 8)
     }
 
     // MARK: Pieces

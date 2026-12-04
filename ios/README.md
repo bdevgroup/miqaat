@@ -84,6 +84,7 @@ ios/
   Miqaat/
     MiqaatApp.swift           @main App entry
     ContentView.swift         two-tab shell (Home + Qibla map) over one shared view model
+    BuildInfo.swift           reads the version/build + stamped git SHA & build date (Settings footer)
     Theme.swift               .miqat brand tokens (exact desktop HSL) + HSL/hex Color inits
     Models/                   Prayer (+ SF Symbols), PrayerSchedule, PrayerTime, CalculationSettings,
                               CalculationMethods (selectable methods + madhabs), Reciter (athan catalog),
@@ -148,6 +149,7 @@ method mapping, so results match.
 | Verse of the day | **Real** — a daily Al-Kahf ayah fetched from QuranEnc (URLSession), cached offline, shown with the mandatory attribution line |
 | Localisation | **Real** — the whole UI in English, French, Arabic and Urdu, from the desktop's canonical dictionary; a language picker in Settings; full right-to-left layout for Arabic and Urdu. The verse translation follows the chosen language. Notification bodies stay English for now (no canonical AR/FR/UR strings exist for them yet) |
 | Home-screen widgets | **Real** — a WidgetKit extension with a small and a medium widget: the next prayer with a live countdown, and (medium) the day's six times with the next highlighted. Computed on device from the App Group snapshot, localised and laid out for the app's language (RTL included) |
+| Version footer | **Real** — the bottom of Settings shows the marketing version, build number, short git SHA and UTC build time, stamped into the built `Info.plist` by a post-build script. The timestamp changes every build, so it's a quick way to confirm a device actually picked up a new build |
 
 ## Next steps
 

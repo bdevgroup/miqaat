@@ -120,6 +120,7 @@ enum Strings {
         "settings.custom_angles":     [.en: "Custom angles",  .fr: "Angles personnalisés", .ar: "زوايا مخصصة"],
         "settings.custom_fajr_angle": [.en: "Fajr angle",     .fr: "Angle du Fajr",  .ar: "زاوية الفجر"],
         "settings.custom_isha_angle": [.en: "Isha angle",     .fr: "Angle du Isha",  .ar: "زاوية العشاء"],
+        "settings.version":           [.en: "Version", .fr: "Version", .ar: "الإصدار", .ur: "ورژن"],
 
         // Athan section
         "athan.reciter":      [.en: "Reciter",       .fr: "Récitateur", .ar: "المُقرئ"],
