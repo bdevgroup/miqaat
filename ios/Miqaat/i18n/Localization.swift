@@ -195,6 +195,65 @@ enum Strings {
         ],
         "content.retry": [.en: "Try again", .fr: "Réessayer", .ar: "إعادة المحاولة", .ur: "دوبارہ کوشش کریں"],
 
+        // Surah of the day (dict: surahday.*)
+        "surahday.title": [.en: "Surah of the day", .fr: "Sourate du jour", .ar: "سورة اليوم", .ur: "آج کی سورت"],
+        "surahday.surah": [.en: "Surah", .fr: "Sourate", .ar: "سورة", .ur: "سورت"],
+
+        // Hadith of the day (dict: hadith.ofday.*, hadith.grade)
+        "hadith.ofday.title": [.en: "Hadith of the day", .fr: "Hadith du jour", .ar: "حديث اليوم", .ur: "آج کی حدیث"],
+        "hadith.grade": [.en: "Grade", .fr: "Authenticité", .ar: "الدرجة", .ur: "درجہ"],
+
+        // Support card (dict: support.*)
+        "support.title": [.en: "Support", .fr: "Soutenir", .ar: "الدعم", .ur: "تعاون"],
+        "support.desc": [
+            .en: "Help fund Miqāt’s development, or get in touch about Zakat & Sadaqa.",
+            .fr: "Aidez à financer le développement de Miqāt, ou contactez-nous au sujet de la Zakat et de la Sadaqa.",
+            .ar: "ساعد في تمويل تطوير مِيقات، أو تواصل بشأن الزكاة والصدقة.",
+            .ur: "مِیقات کی تیاری میں مالی تعاون کریں، یا زکوٰۃ و صدقہ کے بارے میں رابطہ کریں۔",
+        ],
+        "support.donate.title": [
+            .en: "Support the developer",
+            .fr: "Soutenir le développeur",
+            .ar: "ادعم المطوّر",
+            .ur: "ڈویلپر کا تعاون کریں",
+        ],
+        "support.donate.desc": [
+            .en: "Optional one-time tip via PayPal — pick any amount. Helps keep Miqāt updated and ad-free.",
+            .fr: "Pourboire ponctuel via PayPal — choisissez le montant. Aide à garder Miqāt à jour et sans publicité.",
+            .ar: "إكرامية اختيارية لمرة واحدة عبر PayPal — اختر المبلغ. تساعد في تحديث مِيقات وإبقائه بلا إعلانات.",
+            .ur: "PayPal کے ذریعے اختیاری یکبارگی تعاون — کوئی بھی رقم چنیں۔ مِیقات کو تازہ اور بغیر اشتہار رکھنے میں مدد دیتا ہے۔",
+        ],
+        "support.donate.cta": [
+            .en: "Open PayPal",
+            .fr: "Ouvrir PayPal",
+            .ar: "فتح PayPal",
+            .ur: "PayPal کھولیں",
+        ],
+        "support.zakat.title": [
+            .en: "Zakat & Sadaqa inquiries",
+            .fr: "Demandes Zakat & Sadaqa",
+            .ar: "استفسارات الزكاة والصدقة",
+            .ur: "زکوٰۃ و صدقہ کے سوالات",
+        ],
+        "support.zakat.desc": [
+            .en: "For questions about Zakat or Sadaqa — calculation, recipients, local channels — please reach out by email.",
+            .fr: "Pour toute question sur la Zakat ou la Sadaqa — calcul, bénéficiaires, canaux locaux — contactez-nous par e-mail.",
+            .ar: "لأي سؤال حول الزكاة أو الصدقة — الحساب، المستحقّون، القنوات المحلية — راسلنا عبر البريد الإلكتروني.",
+            .ur: "زکوٰۃ یا صدقہ کے بارے میں سوالات — حساب، مستحقین، مقامی ذرائع — کے لیے براہِ کرم ای میل کریں۔",
+        ],
+        "support.zakat.email_cta": [
+            .en: "Send email",
+            .fr: "Envoyer un e-mail",
+            .ar: "إرسال بريد",
+            .ur: "ای میل بھیجیں",
+        ],
+        "support.email_copied": [
+            .en: "Email copied",
+            .fr: "E-mail copié",
+            .ar: "تم نسخ البريد",
+            .ur: "ای میل کاپی ہو گیا",
+        ],
+
         // Hijri card
         "hijri.ah": [.en: "AH", .fr: "AH", .ar: "هـ", .ur: "ھ"],
 

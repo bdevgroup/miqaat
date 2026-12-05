@@ -102,6 +102,7 @@ ios/
       AthanPlayer.swift        AVAudioPlayer athan + dua playback (foreground)
       AthanConverter.swift     decodes a user-uploaded athan to a ≤30s PCM CAF (notification sound)
       QuranEncClient.swift     QuranEnc ayah fetch (URLSession) + offline cache + attribution
+      HadeethEncClient.swift   HadeethEnc one-hadith fetch (URLSession) + offline cache + attribution
     Resources/Audio/          bundled athan MP3s + short .caf alert clips (gitignored; see below) + LICENSES.md
     Features/
       Home/                   HomeView (composition), SolarPhase, SunArcView
@@ -110,6 +111,8 @@ ios/
       Qibla/                  QiblaCardView (compass rose + needle), QiblaMapView (MapKit tab)
       Settings/               SettingsView (location + method/madhab + custom angles)
       VerseOfDay/             daily Al-Kahf ayah card (QuranEnc + attribution)
+      Content/                DailyTabsView (Qibla / verse / surah / hadith of the day) + the surah & hadith of-day stores
+      Support/                SupportCardView (donate + Zakat/Sadaqa contact, mirrors the desktop SupportDialog)
     i18n/                     Localization (I18n store + curated strings, EN/FR/AR/UR)
     Shared/                   WidgetShared (App Group snapshot the widget reads)
     Resources/Assets.xcassets AppIcon (sunrise brand) + AccentColor (gold)
@@ -150,13 +153,18 @@ method mapping, so results match.
 | Athan audio | **Real** — the adhan (+ the short dua after) plays when a prayer arrives while the app is open; reciter picker, same openly-licensed MP3s as the desktop. For the closed-app case, each athan is also trimmed to a ≤30s CAF (by `copy-audio.sh`) used as the prayer notification's sound |
 | Custom athan | **Real** — upload your own recording (any audio file) from Settings → Athan; it joins the reciter picker with a ★, plays in-app, and is auto-converted on device to a ≤30s Linear-PCM CAF (AVFoundation) so it can also sound the closed-app prayer alert. Mirrors the desktop's custom reciters; the original lives in `Documents/custom-athans`, the clip in `Library/Sounds` |
 | Verse of the day | **Real** — a daily Al-Kahf ayah fetched from QuranEnc (URLSession), cached offline, shown with the mandatory attribution line |
+| Daily tabs (home) | **Real** — a single card with a segmented tab bar (Qibla / verse / surah / hadith of the day), mirroring the desktop `QiblaDailyTabs`; keeps the home column short so the compass stays reachable. The Hijri card was densified to one row for the same reason |
+| Surah of the day | **Real** — today's surah (same day-index + pool as the desktop `content.service`) with its first ayah as a teaser, from QuranEnc, cached offline, with attribution |
+| Hadith of the day | **Real** — today's hadith (same day-index + pool as the desktop) fetched from HadeethEnc (URLSession) in the chosen language, cached offline, shown with Arabic + translation + grade and the mandatory attribution line |
+| Support card | **Real** — a card at the foot of the home screen mirroring the desktop `SupportDialog`: an optional one-time PayPal tip and a Zakat / Sadaqa email contact (opens PayPal / mail; no money moves in the app) |
 | Localisation | **Real** — the whole UI in English, French, Arabic and Urdu, from the desktop's canonical dictionary; a language picker in Settings; full right-to-left layout for Arabic and Urdu. The verse translation follows the chosen language, and the closed-app notification titles and bodies are localised too — resolved at scheduling time and re-booked whenever the language changes |
 | Home-screen widgets | **Real** — a WidgetKit extension with a small and a medium widget: the next prayer with a live countdown, and (medium) the day's six times with the next highlighted. Computed on device from the App Group snapshot, localised and laid out for the app's language (RTL included) |
 | Version footer | **Real** — the bottom of Settings shows the marketing version, build number, short git SHA and UTC build time, stamped into the built `Info.plist` by a post-build script. The timestamp changes every build, so it's a quick way to confirm a device actually picked up a new build |
 
 ## Next steps
 
-1. **More content** — the full Al-Kahf reader, hadith of the day and the
-   IslamHouse library, reusing the same attribution contract.
+1. **More content** — the full Al-Kahf / surah reader and the IslamHouse
+   library, reusing the same attribution contract (the surah and hadith of the
+   day currently show a teaser; the readers open the full text).
 2. Mirror this port and parity test on Android (Kotlin) so both native apps and
    the desktop agree.
