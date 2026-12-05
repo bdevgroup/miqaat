@@ -88,6 +88,7 @@ ios/
     Theme.swift               .miqat brand tokens (exact desktop HSL) + HSL/hex Color inits
     Models/                   Prayer (+ SF Symbols), PrayerSchedule, PrayerTime, CalculationSettings,
                               CalculationMethods (selectable methods + madhabs), Reciter (athan catalog),
+                              CustomReciter (user-uploaded athans + their store),
                               Content (Ayah + Attribution + QuranEnc catalogue)
     Services/
       AdhanMapping.swift       Aladhan method -> Adhan params (port of the canonical)
@@ -99,6 +100,7 @@ ios/
       Qibla.swift              bearing + distance to the Kaaba (port of the server)
       NotificationScheduler.swift  pre-scheduled prayer + Al-Kahf/Jumu'ah reminders
       AthanPlayer.swift        AVAudioPlayer athan + dua playback (foreground)
+      AthanConverter.swift     decodes a user-uploaded athan to a ≤30s PCM CAF (notification sound)
       QuranEncClient.swift     QuranEnc ayah fetch (URLSession) + offline cache + attribution
     Resources/Audio/          bundled athan MP3s + short .caf alert clips (gitignored; see below) + LICENSES.md
     Features/
@@ -146,6 +148,7 @@ method mapping, so results match.
 | Notifications | **Real** — per-prayer reminders + Thursday Al-Kahf and Friday Jumu'ah reminders, pre-scheduled so they fire with the app closed (UserNotifications). Prayer alerts play a short athan clip (the selected reciter) as their sound; the reminders keep the default sound. Titles and bodies are localised (EN/FR/AR/UR) |
 | Settings | **Real** — pick the location (GPS, searched city, or a preset), calculation method, madhab, and custom twilight angles; persisted |
 | Athan audio | **Real** — the adhan (+ the short dua after) plays when a prayer arrives while the app is open; reciter picker, same openly-licensed MP3s as the desktop. For the closed-app case, each athan is also trimmed to a ≤30s CAF (by `copy-audio.sh`) used as the prayer notification's sound |
+| Custom athan | **Real** — upload your own recording (any audio file) from Settings → Athan; it joins the reciter picker with a ★, plays in-app, and is auto-converted on device to a ≤30s Linear-PCM CAF (AVFoundation) so it can also sound the closed-app prayer alert. Mirrors the desktop's custom reciters; the original lives in `Documents/custom-athans`, the clip in `Library/Sounds` |
 | Verse of the day | **Real** — a daily Al-Kahf ayah fetched from QuranEnc (URLSession), cached offline, shown with the mandatory attribution line |
 | Localisation | **Real** — the whole UI in English, French, Arabic and Urdu, from the desktop's canonical dictionary; a language picker in Settings; full right-to-left layout for Arabic and Urdu. The verse translation follows the chosen language, and the closed-app notification titles and bodies are localised too — resolved at scheduling time and re-booked whenever the language changes |
 | Home-screen widgets | **Real** — a WidgetKit extension with a small and a medium widget: the next prayer with a live countdown, and (medium) the day's six times with the next highlighted. Computed on device from the App Group snapshot, localised and laid out for the app's language (RTL included) |

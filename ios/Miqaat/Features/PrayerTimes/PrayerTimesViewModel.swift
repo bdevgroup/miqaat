@@ -157,7 +157,13 @@ final class PrayerTimesViewModel: ObservableObject {
 
     private func rescheduleNotifications() async {
         guard notificationsEnabled else { return }
-        await scheduler.reschedule(location: location, service: service, settings: settings, reciter: reciter)
+        // A custom reciter supplies its own Library/Sounds clip (nil if the
+        // conversion failed, which falls back to the default sound).
+        let customSound = CustomReciterStore.shared.notifSoundName(for: reciter)
+        await scheduler.reschedule(
+            location: location, service: service, settings: settings,
+            reciter: reciter, customNotifSound: customSound
+        )
     }
 
     // MARK: Derived
@@ -194,8 +200,14 @@ final class PrayerTimesViewModel: ObservableObject {
     var methodName: String { CalculationCatalog.methodName(settings.method) }
     /// Current madhab display name.
     var madhabName: String { CalculationCatalog.madhabName(settings.madhab) }
-    /// Current reciter display name.
-    var reciterName: String { ReciterCatalog.name(reciter) }
+    /// Current reciter display name. Custom (user-uploaded) reciters show a ★.
+    var reciterName: String {
+        if CustomReciter.isCustom(reciter),
+           let name = CustomReciterStore.shared.displayName(for: reciter) {
+            return "★ \(name)"
+        }
+        return ReciterCatalog.name(reciter)
+    }
     /// Whether the shown location is a pinned city (vs. the live GPS fix).
     var isPinned: Bool { pinnedLocation != nil }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Settings sheet: pick the location (live GPS, a searched city, or a preset)
 /// and the calculation method + madhab. Mirrors the desktop settings; changes
@@ -12,6 +13,11 @@ struct SettingsView: View {
     @State private var results: [Location] = []
     @State private var searching = false
     private let geocoder = GeocodingService()
+
+    @ObservedObject private var customStore = CustomReciterStore.shared
+    @State private var importingAudio = false
+    @State private var converting = false
+    @State private var importError: String?
 
     var body: some View {
         NavigationStack {
@@ -143,10 +149,10 @@ struct SettingsView: View {
             card {
                 VStack(spacing: 0) {
                     menuRow(title: i18n.t("athan.reciter"), value: vm.reciterName) {
-                        ForEach(ReciterCatalog.reciters) { r in
-                            Button { vm.setReciter(r.id) } label: {
-                                if r.id == vm.reciter { Label(reciterLabel(r), systemImage: "checkmark") }
-                                else { Text(reciterLabel(r)) }
+                        ForEach(reciterMenuItems, id: \.id) { item in
+                            Button { vm.setReciter(item.id) } label: {
+                                if item.id == vm.reciter { Label(item.label, systemImage: "checkmark") }
+                                else { Text(item.label) }
                             }
                         }
                     }
@@ -171,6 +177,96 @@ struct SettingsView: View {
                  ? i18n.t("athan.hint.off")
                  : i18n.t("athan.hint.on"))
                 .font(.caption).foregroundStyle(Theme.muted)
+
+            customAthanCard
+        }
+        .fileImporter(
+            isPresented: $importingAudio,
+            allowedContentTypes: [.audio],
+            allowsMultipleSelection: false,
+            onCompletion: handleImport
+        )
+    }
+
+    // MARK: Custom athan
+
+    /// Bundled reciters (minus "none"), then the user's custom athans (★), then
+    /// "none" — the merged reciter picker.
+    private var reciterMenuItems: [(id: String, label: String)] {
+        var items = ReciterCatalog.reciters
+            .filter { $0.id != ReciterCatalog.noneID }
+            .map { (id: $0.id, label: reciterLabel($0)) }
+        items += customStore.reciters.map { (id: $0.id, label: "★ \($0.name)") }
+        items.append((id: ReciterCatalog.noneID, label: i18n.t("athan.none")))
+        return items
+    }
+
+    private var customAthanCard: some View {
+        card {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(customStore.reciters) { r in
+                    HStack {
+                        Text("★ \(r.name)").foregroundStyle(Theme.ink).lineLimit(1)
+                        Spacer()
+                        Button(role: .destructive) {
+                            if vm.reciter == r.id { vm.setReciter(ReciterCatalog.defaultID) }
+                            customStore.remove(r.id)
+                        } label: {
+                            Image(systemName: "trash").foregroundStyle(Theme.muted)
+                        }
+                        .accessibilityLabel(i18n.t("athan.custom.remove"))
+                    }
+                    .padding(.vertical, 8)
+                    Divider().overlay(Theme.border)
+                }
+
+                if converting {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text(i18n.t("athan.custom.adding")).foregroundStyle(Theme.muted)
+                        Spacer()
+                    }
+                    .padding(.vertical, 10)
+                } else {
+                    Button {
+                        importError = nil
+                        importingAudio = true
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "plus.circle.fill")
+                            Text(i18n.t("athan.custom.add"))
+                            Spacer()
+                        }
+                        .foregroundStyle(Theme.primary)
+                        .padding(.vertical, 10)
+                    }
+                }
+
+                if let importError {
+                    Text(importError).font(.caption).foregroundStyle(.red).padding(.top, 2)
+                }
+
+                Text(i18n.t("athan.custom.hint"))
+                    .font(.caption).foregroundStyle(Theme.muted).padding(.top, 4)
+            }
+        }
+    }
+
+    private func handleImport(_ result: Result<[URL], Error>) {
+        guard case .success(let urls) = result, let url = urls.first else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        let name = url.deletingPathExtension().lastPathComponent
+        converting = true
+        importError = nil
+        Task { @MainActor in
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            do {
+                let id = try await customStore.add(name: name, from: url)
+                vm.setReciter(id)
+            } catch {
+                importError = i18n.t("athan.custom.failed")
+            }
+            converting = false
         }
     }
 
