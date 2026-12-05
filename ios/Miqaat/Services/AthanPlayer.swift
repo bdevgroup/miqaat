@@ -23,11 +23,23 @@ final class AthanPlayer: NSObject, ObservableObject {
 
     /// Play the athan for the given reciter, then the dua, unless `withDua`
     /// is false (used for the Settings preview). A `none` reciter is ignored.
+    /// A custom (user-uploaded) reciter plays its own recording with no dua —
+    /// the user's file is their complete athan.
     func play(reciterID: String, withDua: Bool = true) {
-        guard let stem = ReciterCatalog.audioFileStem(reciterID),
-              let athan = Self.bundledURL(stem) else { return }
+        let athanURL: URL?
+        let appendDua: Bool
+        if let custom = CustomReciterStore.shared.audioURL(for: reciterID) {
+            athanURL = custom
+            appendDua = false
+        } else if let stem = ReciterCatalog.audioFileStem(reciterID) {
+            athanURL = Self.bundledURL(stem)
+            appendDua = withDua
+        } else {
+            return
+        }
+        guard let athan = athanURL else { return }
         var sources = [athan]
-        if withDua, let dua = Self.bundledURL("dua-after-athan") { sources.append(dua) }
+        if appendDua, let dua = Self.bundledURL("dua-after-athan") { sources.append(dua) }
         nowPlayingReciter = reciterID
         start(sources)
     }

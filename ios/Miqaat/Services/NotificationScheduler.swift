@@ -34,7 +34,8 @@ struct NotificationScheduler {
         location: Location,
         service: PrayerTimeComputing,
         settings: CalculationSettings,
-        reciter: String = ReciterCatalog.noneID
+        reciter: String = ReciterCatalog.noneID,
+        customNotifSound: String? = nil
     ) async {
         let status = await authorizationStatus()
         guard status == .authorized || status == .provisional else { return }
@@ -47,8 +48,16 @@ struct NotificationScheduler {
         let lang = AppLang.current
 
         // The custom athan sound for prayer alerts (the reminders keep .default).
-        let athanSound: UNNotificationSound = ReciterCatalog.notificationSoundFile(reciter)
-            .map { UNNotificationSound(named: UNNotificationSoundName($0)) } ?? .default
+        // `customNotifSound` is a Library/Sounds filename for a user-uploaded
+        // reciter (resolved by the caller); otherwise fall back to the bundled
+        // clip for the selected reciter, then the default sound.
+        let athanSound: UNNotificationSound
+        if let customNotifSound {
+            athanSound = UNNotificationSound(named: UNNotificationSoundName(customNotifSound))
+        } else {
+            athanSound = ReciterCatalog.notificationSoundFile(reciter)
+                .map { UNNotificationSound(named: UNNotificationSoundName($0)) } ?? .default
+        }
 
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = location.timeZone

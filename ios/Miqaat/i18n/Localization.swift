@@ -136,6 +136,38 @@ enum Strings {
         "athan.hint.on":      [.en: "The athan plays when a prayer time arrives while the app is open."],
         "athan.hint.off":     [.en: "No athan will play at prayer times."],
 
+        // Custom athan (user-uploaded recordings; mirrors the desktop custom.* keys)
+        "athan.custom.add": [
+            .en: "Add custom Athan",
+            .fr: "Ajouter un Athan",
+            .ar: "إضافة أذان مخصّص",
+            .ur: "اپنی اذان شامل کریں",
+        ],
+        "athan.custom.hint": [
+            .en: "Add your own Athan recording — it appears in the reciter list with a ★. For closed-app alerts it's trimmed to 30 seconds.",
+            .fr: "Ajoutez votre propre enregistrement d'Athan — il apparaît dans la liste avec une ★. Pour les alertes hors application, il est réduit à 30 secondes.",
+            .ar: "أضِف تسجيل أذان خاصًّا بك — يظهر في قائمة المقرئين مع ★. ولتنبيهات التطبيق وهو مغلق يُقتطع إلى ٣٠ ثانية.",
+            .ur: "اپنی اذان کی ریکارڈنگ شامل کریں — یہ فہرست میں ★ کے ساتھ ظاہر ہوگی۔ بند ایپ کے الرٹ کے لیے اسے ۳۰ سیکنڈ تک محدود کیا جاتا ہے۔",
+        ],
+        "athan.custom.adding": [
+            .en: "Adding…",
+            .fr: "Ajout…",
+            .ar: "جارٍ الإضافة…",
+            .ur: "شامل کی جا رہی ہے…",
+        ],
+        "athan.custom.failed": [
+            .en: "Couldn't add that audio file. Try a different one.",
+            .fr: "Impossible d'ajouter ce fichier audio. Essayez-en un autre.",
+            .ar: "تعذّر إضافة هذا الملف الصوتي. جرّب ملفًا آخر.",
+            .ur: "یہ آڈیو فائل شامل نہیں ہو سکی۔ کوئی اور آزمائیں۔",
+        ],
+        "athan.custom.remove": [
+            .en: "Remove",
+            .fr: "Supprimer",
+            .ar: "حذف",
+            .ur: "ہٹائیں",
+        ],
+
         // Verse of the day (dict: content.*, jumuah.kahf.title)
         "verse.title":   [.en: "Verse of the day", .fr: "Verset du jour", .ar: "آية اليوم"],
         "verse.surah":   [.en: "Surah Al-Kahf", .fr: "Sourate Al-Kahf", .ar: "سورة الكهف"],
