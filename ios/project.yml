@@ -19,9 +19,12 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
-    # Set your Apple Developer team to sign locally (team 96W2TNAB6W).
-    # Left blank so the project checks out and generates without credentials.
-    DEVELOPMENT_TEAM: ""
+    # Apple Developer team for signing. Set to the paid "Youssef Bitar"
+    # Developer Team so device builds get the App Groups profile the widget
+    # needs; the free personal team can't provision App Groups. Override with
+    # `DEVELOPMENT_TEAM=<id>` on the xcodebuild/xcodegen invocation to sign with
+    # a different team, or clear it in Xcode's Signing & Capabilities.
+    DEVELOPMENT_TEAM: "96W2TNAB6W"
     CODE_SIGN_STYLE: Automatic
 
 packages:
