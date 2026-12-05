@@ -34,8 +34,7 @@ struct NotificationScheduler {
         location: Location,
         service: PrayerTimeComputing,
         settings: CalculationSettings,
-        reciter: String = ReciterCatalog.noneID,
-        customNotifSound: String? = nil
+        prayerSounds: [String: UNNotificationSound] = [:]
     ) async {
         let status = await authorizationStatus()
         guard status == .authorized || status == .provisional else { return }
@@ -47,17 +46,10 @@ struct NotificationScheduler {
         // the language the app was last set to (re-booked on a language change).
         let lang = AppLang.current
 
-        // The custom athan sound for prayer alerts (the reminders keep .default).
-        // `customNotifSound` is a Library/Sounds filename for a user-uploaded
-        // reciter (resolved by the caller); otherwise fall back to the bundled
-        // clip for the selected reciter, then the default sound.
-        let athanSound: UNNotificationSound
-        if let customNotifSound {
-            athanSound = UNNotificationSound(named: UNNotificationSoundName(customNotifSound))
-        } else {
-            athanSound = ReciterCatalog.notificationSoundFile(reciter)
-                .map { UNNotificationSound(named: UNNotificationSoundName($0)) } ?? .default
-        }
+        // `prayerSounds` is the closed-app alert sound per prayer (keyed by
+        // `Prayer.rawValue`), resolved by the caller from the per-prayer reciter
+        // — so Fajr can sound a different athan from the rest. A prayer missing
+        // from the map keeps the default sound.
 
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = location.timeZone
@@ -78,7 +70,8 @@ struct NotificationScheduler {
                     id: "prayer-\(dayKey)-\(t.prayer.rawValue)",
                     title: String(format: Strings.t("notif.prayer.title", lang), name),
                     body: String(format: Strings.t("notif.prayer.body", lang), name),
-                    date: t.date, tz: location.timeZone, sound: athanSound
+                    date: t.date, tz: location.timeZone,
+                    sound: prayerSounds[t.prayer.rawValue] ?? .default
                 ))
             }
 
