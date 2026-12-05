@@ -18,6 +18,7 @@ struct SettingsView: View {
     @State private var importingAudio = false
     @State private var converting = false
     @State private var importError: String?
+    @State private var showPerPrayer = false
 
     var body: some View {
         NavigationStack {
@@ -178,6 +179,7 @@ struct SettingsView: View {
                  : i18n.t("athan.hint.on"))
                 .font(.caption).foregroundStyle(Theme.muted)
 
+            perPrayerCard
             customAthanCard
         }
         .fileImporter(
@@ -201,6 +203,47 @@ struct SettingsView: View {
         return items
     }
 
+    /// Collapsed by default to keep Settings compact: each prayer can follow the
+    /// default reciter or pick its own (bundled, custom, or none).
+    private var perPrayerCard: some View {
+        card {
+            DisclosureGroup(isExpanded: $showPerPrayer) {
+                VStack(spacing: 0) {
+                    ForEach(Prayer.allCases.filter(\.isPrayer)) { p in
+                        Divider().overlay(Theme.border)
+                        menuRow(title: i18n.t("prayer.\(p.rawValue)"), value: perPrayerValue(p)) {
+                            Button { vm.setReciter("", for: p) } label: {
+                                perPrayerItemLabel(i18n.t("athan.per_prayer.default"),
+                                                   selected: vm.reciterOverride(for: p).isEmpty)
+                            }
+                            ForEach(reciterMenuItems, id: \.id) { item in
+                                Button { vm.setReciter(item.id, for: p) } label: {
+                                    perPrayerItemLabel(item.label,
+                                                       selected: vm.reciterOverride(for: p) == item.id)
+                                }
+                            }
+                        }
+                    }
+                }
+            } label: {
+                Text(i18n.t("athan.per_prayer")).foregroundStyle(Theme.ink)
+            }
+            .tint(Theme.primary)
+        }
+    }
+
+    @ViewBuilder
+    private func perPrayerItemLabel(_ text: String, selected: Bool) -> some View {
+        if selected { Label(text, systemImage: "checkmark") } else { Text(text) }
+    }
+
+    /// The label shown on a prayer's reciter row: "Default" or the chosen name.
+    private func perPrayerValue(_ p: Prayer) -> String {
+        let override = vm.reciterOverride(for: p)
+        if override.isEmpty { return i18n.t("athan.per_prayer.default") }
+        return reciterMenuItems.first { $0.id == override }?.label ?? override
+    }
+
     private var customAthanCard: some View {
         card {
             VStack(alignment: .leading, spacing: 0) {
@@ -209,7 +252,7 @@ struct SettingsView: View {
                         Text("★ \(r.name)").foregroundStyle(Theme.ink).lineLimit(1)
                         Spacer()
                         Button(role: .destructive) {
-                            if vm.reciter == r.id { vm.setReciter(ReciterCatalog.defaultID) }
+                            vm.forgetReciter(r.id)
                             customStore.remove(r.id)
                         } label: {
                             Image(systemName: "trash").foregroundStyle(Theme.muted)

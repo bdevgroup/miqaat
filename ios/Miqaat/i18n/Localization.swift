@@ -136,6 +136,20 @@ enum Strings {
         "athan.hint.on":      [.en: "The athan plays when a prayer time arrives while the app is open."],
         "athan.hint.off":     [.en: "No athan will play at prayer times."],
 
+        // Per-prayer reciter overrides (mirrors the desktop reciter_<prayer>)
+        "athan.per_prayer": [
+            .en: "Per-prayer athan",
+            .fr: "Athan par prière",
+            .ar: "أذان لكل صلاة",
+            .ur: "ہر نماز کی اذان",
+        ],
+        "athan.per_prayer.default": [
+            .en: "Default",
+            .fr: "Par défaut",
+            .ar: "الافتراضي",
+            .ur: "طے شدہ",
+        ],
+
         // Custom athan (user-uploaded recordings; mirrors the desktop custom.* keys)
         "athan.custom.add": [
             .en: "Add custom Athan",

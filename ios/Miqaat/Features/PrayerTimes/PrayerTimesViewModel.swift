@@ -43,8 +43,13 @@ final class PrayerTimesViewModel: ObservableObject {
     @Published private(set) var settings: CalculationSettings
     /// A city the user pinned in Settings; when set it overrides the GPS fix.
     @Published private(set) var pinnedLocation: Location?
-    /// The selected athan reciter id (`none` disables athan playback).
+    /// The selected athan reciter id (`none` disables athan playback). This is
+    /// the global default; a prayer may override it (see `perPrayerReciter`).
     @Published private(set) var reciter: String
+    /// Per-prayer reciter overrides, keyed by `Prayer.rawValue`; a missing or
+    /// empty value means "follow the global `reciter`". Mirrors the desktop
+    /// `reciter_<prayer>` settings — e.g. a distinct Fajr athan.
+    @Published private(set) var perPrayerReciter: [String: String]
 
     /// Plays the athan when a prayer time arrives (foreground only).
     let athan = AthanPlayer()
@@ -78,6 +83,7 @@ final class PrayerTimesViewModel: ObservableObject {
         self.settings = loadedSettings
         self.pinnedLocation = loadedPinned
         self.reciter = live ? Self.loadReciter() : ReciterCatalog.defaultID
+        self.perPrayerReciter = live ? Self.loadPerPrayerReciters() : [:]
         self.location = initial
         self.schedule = service.schedule(for: Date(), at: initial, settings: loadedSettings)
         self.locationState = loadedPinned != nil ? .resolved : (live ? .resolving : .resolved)
@@ -157,13 +163,26 @@ final class PrayerTimesViewModel: ObservableObject {
 
     private func rescheduleNotifications() async {
         guard notificationsEnabled else { return }
-        // A custom reciter supplies its own Library/Sounds clip (nil if the
-        // conversion failed, which falls back to the default sound).
-        let customSound = CustomReciterStore.shared.notifSoundName(for: reciter)
         await scheduler.reschedule(
             location: location, service: service, settings: settings,
-            reciter: reciter, customNotifSound: customSound
+            prayerSounds: prayerNotificationSounds()
         )
+    }
+
+    /// The closed-app alert sound for each prayer, honouring the per-prayer
+    /// reciter (its custom clip → bundled clip → default). Built here, on the
+    /// main actor, because it reads the custom-reciter store.
+    private func prayerNotificationSounds() -> [String: UNNotificationSound] {
+        var out: [String: UNNotificationSound] = [:]
+        for p in Prayer.allCases where p.isPrayer {
+            let rid = reciter(for: p)
+            if let custom = CustomReciterStore.shared.notifSoundName(for: rid) {
+                out[p.rawValue] = UNNotificationSound(named: UNNotificationSoundName(custom))
+            } else if let bundled = ReciterCatalog.notificationSoundFile(rid) {
+                out[p.rawValue] = UNNotificationSound(named: UNNotificationSoundName(bundled))
+            }
+        }
+        return out
     }
 
     // MARK: Derived
@@ -225,6 +244,38 @@ final class PrayerTimesViewModel: ObservableObject {
     /// Play a short preview of the given reciter (athan only, no dua).
     func previewReciter(_ id: String) {
         if athan.isPlaying { athan.stop() } else { athan.preview(reciterID: id) }
+    }
+
+    // MARK: Per-prayer reciter
+
+    /// The reciter that actually sounds for a prayer: its override, else global.
+    func reciter(for prayer: Prayer) -> String {
+        let override = perPrayerReciter[prayer.rawValue] ?? ""
+        return override.isEmpty ? reciter : override
+    }
+
+    /// The stored per-prayer override ("" means "follow the global default").
+    func reciterOverride(for prayer: Prayer) -> String {
+        perPrayerReciter[prayer.rawValue] ?? ""
+    }
+
+    /// Set (or clear, with an empty id) a prayer's reciter override.
+    func setReciter(_ id: String, for prayer: Prayer) {
+        perPrayerReciter[prayer.rawValue] = id
+        let key = "reciter_\(prayer.rawValue)"
+        if id.isEmpty { UserDefaults.standard.removeObject(forKey: key) }
+        else { UserDefaults.standard.set(id, forKey: key) }
+        athan.stop()
+        Task { await rescheduleNotifications() }
+    }
+
+    /// Drop a reciter everywhere it's selected (global + any prayer), e.g. when
+    /// a custom upload is deleted, so nothing points at a missing file.
+    func forgetReciter(_ id: String) {
+        if reciter == id { setReciter(ReciterCatalog.defaultID) }
+        for p in Prayer.allCases where p.isPrayer && reciterOverride(for: p) == id {
+            setReciter("", for: p)
+        }
     }
 
     func setMethod(_ id: Int) {
@@ -335,10 +386,10 @@ final class PrayerTimesViewModel: ObservableObject {
     private func fireAthanIfDue(now: Date) {
         guard let due = armed, now >= due.date else { return }
         armed = nil
-        guard due.prayer.isPrayer,
-              reciter != ReciterCatalog.noneID,
-              now.timeIntervalSince(due.date) < 60 else { return }
-        athan.play(reciterID: reciter)
+        guard due.prayer.isPrayer, now.timeIntervalSince(due.date) < 60 else { return }
+        let rid = reciter(for: due.prayer)
+        guard rid != ReciterCatalog.noneID else { return }
+        athan.play(reciterID: rid)
     }
 
     private static func format(interval: TimeInterval) -> String {
@@ -391,6 +442,16 @@ final class PrayerTimesViewModel: ObservableObject {
 
     private static func loadReciter() -> String {
         UserDefaults.standard.string(forKey: reciterKey) ?? ReciterCatalog.defaultID
+    }
+
+    private static func loadPerPrayerReciters() -> [String: String] {
+        var out: [String: String] = [:]
+        for p in Prayer.allCases where p.isPrayer {
+            if let v = UserDefaults.standard.string(forKey: "reciter_\(p.rawValue)"), !v.isEmpty {
+                out[p.rawValue] = v
+            }
+        }
+        return out
     }
 
     private static func loadPinned() -> Location? {
