@@ -149,6 +149,12 @@ final class PrayerTimesViewModel: ObservableObject {
         notificationStatus = await scheduler.authorizationStatus()
     }
 
+    /// Re-book notifications so their titles/bodies switch to the newly chosen
+    /// language (pending requests keep their old wording until re-scheduled).
+    func onLanguageChanged() async {
+        await rescheduleNotifications()
+    }
+
     private func rescheduleNotifications() async {
         guard notificationsEnabled else { return }
         await scheduler.reschedule(location: location, service: service, settings: settings, reciter: reciter)

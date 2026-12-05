@@ -187,7 +187,10 @@ struct SettingsView: View {
             card {
                 menuRow(title: i18n.t("section.language"), value: i18n.lang.native) {
                     ForEach(AppLang.allCases) { l in
-                        Button { i18n.setLang(l) } label: {
+                        Button {
+                            i18n.setLang(l)
+                            Task { await vm.onLanguageChanged() }
+                        } label: {
                             if l == i18n.lang { Label(l.native, systemImage: "checkmark") }
                             else { Text(l.native) }
                         }

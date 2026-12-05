@@ -41,6 +41,11 @@ struct NotificationScheduler {
 
         center.removeAllPendingNotificationRequests()
 
+        // Localise titles/bodies in the user's chosen language. Resolved now, at
+        // scheduling time, so notifications that fire with the app closed match
+        // the language the app was last set to (re-booked on a language change).
+        let lang = AppLang.current
+
         // The custom athan sound for prayer alerts (the reminders keep .default).
         let athanSound: UNNotificationSound = ReciterCatalog.notificationSoundFile(reciter)
             .map { UNNotificationSound(named: UNNotificationSoundName($0)) } ?? .default
@@ -59,16 +64,17 @@ struct NotificationScheduler {
 
             for t in schedule.times where t.prayer.isPrayer {
                 guard t.date > now else { continue }
+                let name = Strings.t("prayer.\(t.prayer.rawValue)", lang)
                 pending.append(request(
                     id: "prayer-\(dayKey)-\(t.prayer.rawValue)",
-                    title: "\(t.prayer.displayName) prayer",
-                    body: "It's time for \(t.prayer.displayName).",
+                    title: String(format: Strings.t("notif.prayer.title", lang), name),
+                    body: String(format: Strings.t("notif.prayer.body", lang), name),
                     date: t.date, tz: location.timeZone, sound: athanSound
                 ))
             }
 
             pending.append(contentsOf: jumuahRequests(
-                day: day, schedule: schedule, dayKey: dayKey, cal: cal, now: now, tz: location.timeZone
+                day: day, schedule: schedule, dayKey: dayKey, cal: cal, now: now, tz: location.timeZone, lang: lang
             ))
         }
 
@@ -81,7 +87,7 @@ struct NotificationScheduler {
 
     private func jumuahRequests(
         day: Date, schedule: PrayerSchedule, dayKey: String,
-        cal: Calendar, now: Date, tz: TimeZone
+        cal: Calendar, now: Date, tz: TimeZone, lang: AppLang
     ) -> [(Date, UNNotificationRequest)] {
         var out: [(Date, UNNotificationRequest)] = []
         let weekday = cal.component(.weekday, from: day) // Sun=1 … Sat=7
@@ -92,8 +98,8 @@ struct NotificationScheduler {
            kahf > now {
             out.append(request(
                 id: "kahf-\(dayKey)",
-                title: "Surah Al-Kahf reminder",
-                body: "Read Surah Al-Kahf tonight or tomorrow before Maghrib — light between the two Fridays.",
+                title: Strings.t("notif.kahf.title", lang),
+                body: Strings.t("notif.kahf.body", lang),
                 date: kahf, tz: tz
             ))
         }
@@ -106,8 +112,8 @@ struct NotificationScheduler {
                 if fire > now {
                     out.append(request(
                         id: "jumuah-pre-\(dayKey)",
-                        title: "Jumu'ah in 1 hour",
-                        body: "The first ajr-hour starts now — leaving for the mosque earns the camel.",
+                        title: Strings.t("notif.jumuah.pre.title", lang),
+                        body: Strings.t("notif.jumuah.pre.body", lang),
                         date: fire, tz: tz
                     ))
                 }
@@ -117,8 +123,8 @@ struct NotificationScheduler {
                 if fire > now {
                     out.append(request(
                         id: "jumuah-acc-\(dayKey)",
-                        title: "Hour of acceptance",
-                        body: "A dua in this last hour before Maghrib on Friday is a moment Allah accepts.",
+                        title: Strings.t("notif.jumuah.acc.title", lang),
+                        body: Strings.t("notif.jumuah.acc.body", lang),
                         date: fire, tz: tz
                     ))
                 }
