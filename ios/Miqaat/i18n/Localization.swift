@@ -16,6 +16,18 @@ enum AppLang: String, CaseIterable, Identifiable {
     }
     var isRTL: Bool { self == .ar || self == .ur }
     var locale: Locale { Locale(identifier: rawValue) }
+
+    /// The persisted language choice (the "language" default), falling back to
+    /// the device language, then English. Shared by the app, the widget bridge
+    /// and the notification scheduler so they all speak the same language —
+    /// including notifications booked while the app is closed.
+    static var current: AppLang {
+        if let saved = UserDefaults.standard.string(forKey: "language"),
+           let l = AppLang(rawValue: saved) { return l }
+        let device = Locale.preferredLanguages.first
+            .flatMap { Locale(identifier: $0).language.languageCode?.identifier } ?? "en"
+        return AppLang(rawValue: device) ?? .en
+    }
 }
 
 /// App-wide localisation, mirroring the desktop `useI18n`. Strings are copied
@@ -44,13 +56,7 @@ final class I18n: ObservableObject {
     var layoutDirection: LayoutDirection { lang.isRTL ? .rightToLeft : .leftToRight }
     var locale: Locale { lang.locale }
 
-    private static func initialLanguage() -> AppLang {
-        if let saved = UserDefaults.standard.string(forKey: key),
-           let l = AppLang(rawValue: saved) { return l }
-        let device = Locale.preferredLanguages.first
-            .flatMap { Locale(identifier: $0).language.languageCode?.identifier } ?? "en"
-        return AppLang(rawValue: device) ?? .en
-    }
+    private static func initialLanguage() -> AppLang { AppLang.current }
 }
 
 /// The curated string table. Keys and values match the desktop `dict.ts`
@@ -149,5 +155,56 @@ enum Strings {
         // Header hints
         "home.loc_off":   [.en: "Location off — showing Mecca. Enable it in Settings for local times."],
         "home.notif_off": [.en: "Notifications are off in Settings — tap the bell to open them."],
+
+        // Notifications — fired with the app closed, in the chosen language.
+        // %@ in the prayer strings is the localised prayer name.
+        "notif.prayer.title": [
+            .en: "%@ prayer",
+            .fr: "Prière : %@",
+            .ar: "صلاة %@",
+            .ur: "%@ کی نماز",
+        ],
+        "notif.prayer.body": [
+            .en: "It's time for %@.",
+            .fr: "C'est l'heure de la prière %@.",
+            .ar: "حان وقت %@.",
+            .ur: "%@ کا وقت ہو گیا۔",
+        ],
+        "notif.kahf.title": [
+            .en: "Surah Al-Kahf reminder",
+            .fr: "Rappel : Sourate Al-Kahf",
+            .ar: "تذكير بسورة الكهف",
+            .ur: "سورہ الکہف کی یاد دہانی",
+        ],
+        "notif.kahf.body": [
+            .en: "Read Surah Al-Kahf tonight or tomorrow before Maghrib — light between the two Fridays.",
+            .fr: "Lisez la sourate Al-Kahf ce soir ou demain avant le Maghrib : une lumière entre les deux vendredis.",
+            .ar: "اقرأ سورة الكهف الليلة أو غدًا قبل المغرب — نورٌ بين الجمعتين.",
+            .ur: "آج رات یا کل مغرب سے پہلے سورہ الکہف پڑھیں — دو جمعوں کے درمیان نور۔",
+        ],
+        "notif.jumuah.pre.title": [
+            .en: "Jumu'ah in 1 hour",
+            .fr: "Joumou'a dans 1 heure",
+            .ar: "الجمعة بعد ساعة",
+            .ur: "جمعہ ایک گھنٹے میں",
+        ],
+        "notif.jumuah.pre.body": [
+            .en: "The first ajr-hour starts now — leaving for the mosque earns the camel.",
+            .fr: "La première heure de récompense commence : partir à la mosquée maintenant, c'est comme offrir un chameau.",
+            .ar: "تبدأ أولى ساعات الأجر الآن — من راح إلى المسجد الآن فكأنما قرّب بدنة.",
+            .ur: "اجر کی پہلی گھڑی شروع — ابھی مسجد جانے پر اونٹ کی قربانی کا ثواب۔",
+        ],
+        "notif.jumuah.acc.title": [
+            .en: "Hour of acceptance",
+            .fr: "L'heure de l'exaucement",
+            .ar: "ساعة الإجابة",
+            .ur: "قبولیت کی گھڑی",
+        ],
+        "notif.jumuah.acc.body": [
+            .en: "A dua in this last hour before Maghrib on Friday is a moment Allah accepts.",
+            .fr: "Une invocation en cette dernière heure avant le Maghrib, le vendredi, est un instant que Dieu exauce.",
+            .ar: "الدعاء في هذه الساعة الأخيرة قبل مغرب الجمعة ساعةٌ يُستجاب فيها.",
+            .ur: "جمعہ کے دن مغرب سے پہلے اس آخری گھڑی میں دعا وہ لمحہ ہے جسے اللہ قبول فرماتا ہے۔",
+        ],
     ]
 }
