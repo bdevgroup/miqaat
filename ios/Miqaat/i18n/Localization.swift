@@ -274,6 +274,63 @@ enum Strings {
             .ur: "ای میل کاپی ہو گیا",
         ],
 
+        // Onboarding (first launch: language / madhab / location)
+        "onboarding.welcome.title": [
+            .en: "Welcome to Miqāt", .fr: "Bienvenue sur Miqāt", .ar: "مرحبًا بك في مِيقات", .ur: "مِیقات میں خوش آمدید",
+        ],
+        "onboarding.welcome.subtitle": [
+            .en: "Accurate prayer times, Qibla and daily content — let's set it up.",
+            .fr: "Horaires de prière précis, Qibla et contenu quotidien — configurons tout cela.",
+            .ar: "أوقات صلاة دقيقة، القبلة، ومحتوى يومي — لنقم بالإعداد.",
+            .ur: "درست اوقاتِ نماز، قبلہ اور روزانہ مواد — آئیے ترتیب دیں۔",
+        ],
+        "onboarding.language.title": [
+            .en: "Choose your language", .fr: "Choisissez votre langue", .ar: "اختر لغتك", .ur: "اپنی زبان منتخب کریں",
+        ],
+        "onboarding.madhab.title": [
+            .en: "Select your madhab", .fr: "Choisissez votre madhab", .ar: "اختر مذهبك", .ur: "اپنا مسلک منتخب کریں",
+        ],
+        "onboarding.madhab.subtitle": [
+            .en: "This sets how the Asr time is calculated. You can change it later.",
+            .fr: "Cela définit le calcul de l'heure du Asr. Modifiable plus tard.",
+            .ar: "يحدّد هذا طريقة حساب وقت العصر. يمكنك تغييره لاحقًا.",
+            .ur: "یہ عصر کے وقت کا حساب طے کرتا ہے۔ بعد میں تبدیل کر سکتے ہیں۔",
+        ],
+        "onboarding.location.title": [
+            .en: "Set your location", .fr: "Définir votre position", .ar: "حدّد موقعك", .ur: "اپنا مقام مقرر کریں",
+        ],
+        "onboarding.location.subtitle": [
+            .en: "Used to compute accurate local prayer times. It stays on your device.",
+            .fr: "Sert à calculer des horaires locaux précis. Reste sur votre appareil.",
+            .ar: "يُستخدم لحساب أوقات صلاة محلية دقيقة. يبقى على جهازك.",
+            .ur: "درست مقامی اوقاتِ نماز کے لیے۔ یہ آپ کے آلے پر رہتا ہے۔",
+        ],
+        "onboarding.location.hint": [
+            .en: "No location? Miqāt shows Mecca until you set one in Settings.",
+            .fr: "Pas de position ? Miqāt affiche La Mecque jusqu'à ce que vous en définissiez une dans les Paramètres.",
+            .ar: "بدون موقع؟ يعرض مِيقات مكة حتى تحدّد موقعًا في الإعدادات.",
+            .ur: "مقام نہیں؟ جب تک آپ ترتیبات میں مقرر نہ کریں مِیقات مکہ دکھاتا ہے۔",
+        ],
+        "onboarding.continue": [.en: "Continue", .fr: "Continuer", .ar: "متابعة", .ur: "جاری رکھیں"],
+        "onboarding.back":     [.en: "Back",     .fr: "Retour",    .ar: "رجوع",   .ur: "واپس"],
+        "onboarding.start":    [.en: "Get started", .fr: "Commencer", .ar: "ابدأ", .ur: "شروع کریں"],
+
+        // Madhab labels (for onboarding + settings)
+        "madhab.standard":      [.en: "Shāfiʿī · Mālikī · Ḥanbalī", .fr: "Shāfiʿī · Mālikī · Ḥanbalī", .ar: "الشافعي · المالكي · الحنبلي", .ur: "شافعی · مالکی · حنبلی"],
+        "madhab.hanafi":        [.en: "Ḥanafī", .fr: "Ḥanafī", .ar: "الحنفي", .ur: "حنفی"],
+        "madhab.standard.note": [
+            .en: "Asr when an object's shadow equals its length",
+            .fr: "Asr quand l'ombre égale la longueur de l'objet",
+            .ar: "العصر عندما يساوي ظل الشيء طوله",
+            .ur: "عصر جب سایہ شے کے برابر ہو",
+        ],
+        "madhab.hanafi.note": [
+            .en: "Asr when a shadow is twice the object's length",
+            .fr: "Asr quand l'ombre vaut deux fois la longueur",
+            .ar: "العصر عندما يبلغ الظل ضعف طول الشيء",
+            .ur: "عصر جب سایہ شے سے دوگنا ہو",
+        ],
+
         // Hijri card
         "hijri.ah": [.en: "AH", .fr: "AH", .ar: "هـ", .ur: "ھ"],
 

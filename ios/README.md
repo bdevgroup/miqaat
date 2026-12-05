@@ -116,6 +116,7 @@ ios/
       Content/                DailyTabsView (Qibla / verse / surah / hadith of the day) + the surah & hadith of-day stores
       Support/                SupportCardView (donate + Zakat/Sadaqa contact, mirrors the desktop SupportDialog)
       Radio/                  RadioView (live-radio tab: Qur'an streams + external Assadissa)
+      Onboarding/             OnboardingView (first-launch: language / madhab / location) + its model
     i18n/                     Localization (I18n store + curated strings, EN/FR/AR/UR)
     Shared/                   WidgetShared (App Group snapshot the widget reads)
     Resources/Assets.xcassets AppIcon (sunrise brand) + AccentColor (gold)
@@ -161,6 +162,7 @@ method mapping, so results match.
 | Hadith of the day | **Real** — today's hadith (same day-index + pool as the desktop) fetched from HadeethEnc (URLSession) in the chosen language, cached offline, shown with Arabic + translation + grade and the mandatory attribution line |
 | Support card | **Real** — a card at the foot of the home screen mirroring the desktop `SupportDialog`: an optional one-time PayPal tip and a Zakat / Sadaqa email contact (opens PayPal / mail; no money moves in the app) |
 | Live radio | **Real** — a bottom-nav tab (after Qibla) mirroring the desktop `RadioPlayer`: the same curated qurango.net Qur'an streams played in-app with AVPlayer (plays with the silent switch on and keeps going when backgrounded, via the `audio` background mode), plus the external-only Assadissa (Radio Mohammed VI), which opens in the system browser. Passive listening; never fired at prayer time |
+| Onboarding | **Real** — a first-launch flow (language, madhab, location) shown once, gated by an `onboarding_complete` default, so the app opens already set to the user's preference. Every choice writes straight to the live settings (language re-localises the flow in place, RTL included) and stays changeable later in Settings; the location step falls back to Mecca until granted |
 | Localisation | **Real** — the whole UI in English, French, Arabic and Urdu, from the desktop's canonical dictionary; a language picker in Settings; full right-to-left layout for Arabic and Urdu. The verse translation follows the chosen language, and the closed-app notification titles and bodies are localised too — resolved at scheduling time and re-booked whenever the language changes |
 | Home-screen widgets | **Real** — a WidgetKit extension with a small and a medium widget: the next prayer with a live countdown, and (medium) the day's six times with the next highlighted. Computed on device from the App Group snapshot, localised and laid out for the app's language (RTL included) |
 | Version footer | **Real** — the bottom of Settings shows the marketing version, build number, short git SHA and UTC build time, stamped into the built `Info.plist` by a post-build script. The timestamp changes every build, so it's a quick way to confirm a device actually picked up a new build |
