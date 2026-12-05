@@ -98,6 +98,26 @@ enum Strings {
         // Tabs
         "tab.home":  [.en: "Home",  .fr: "Accueil", .ar: "الرئيسية", .ur: "ہوم"],
         "tab.qibla": [.en: "Qibla", .fr: "Qibla",   .ar: "القبلة",   .ur: "قبلہ"],
+        "tab.radio": [.en: "Radio", .fr: "Radio",   .ar: "الراديو",  .ur: "ریڈیو"],
+
+        // Live radio (dict: radio.*, ui.play/ui.stop)
+        "radio.title":         [.en: "Live radio",      .fr: "Radio en direct",          .ar: "الراديو المباشر", .ur: "لائیو ریڈیو"],
+        "radio.live":          [.en: "Live",            .fr: "Direct",                   .ar: "مباشر",           .ur: "لائیو"],
+        "radio.open_external": [.en: "Open in browser", .fr: "Ouvrir dans le navigateur", .ar: "افتح في المتصفّح", .ur: "براؤزر میں کھولیں"],
+        "ui.play":             [.en: "Play",            .fr: "Lire",                     .ar: "تشغيل",           .ur: "چلائیں"],
+        "ui.stop":             [.en: "Stop",            .fr: "Arrêter",                  .ar: "إيقاف",           .ur: "روکیں"],
+        "radio.note": [
+            .en: "Live radio is for passive listening. At prayer time, the local Athan reciter is played instead — streams have no defined end and can't be chained with Dua.",
+            .fr: "La radio en direct est pour l’écoute passive. À l’heure de la prière, le récitateur local est joué à la place — les flux n’ont pas de fin définie.",
+            .ar: "راديو مباشر للاستماع في الخلفية؛ يتم الانتقال إلى المقرئ المحلي تلقائياً عند حلول وقت الصلاة. علماً بأن البث المباشر مستمر دون نهاية محددة.",
+            .ur: "لائیو ریڈیو غیر فعال سماعت کے لیے ہے۔ نماز کے وقت اس کی جگہ مقامی اذان چلتی ہے — اسٹریم کا کوئی مقررہ اختتام نہیں اور اسے دعا کے ساتھ نہیں جوڑا جا سکتا۔",
+        ],
+        "radio.note.external": [
+            .en: "This station plays in your system browser because its stream is protected (HLS + WAF). Miqāt keeps running in the background.",
+            .fr: "Cette station s’ouvre dans votre navigateur car son flux est protégé (HLS + WAF). Miqāt continue de fonctionner en arrière-plan.",
+            .ar: "هذه المحطة تفتح في متصفّحك لأن بثّها محميّ (HLS + جدار حماية). يستمر ميقات في العمل في الخلفية.",
+            .ur: "یہ اسٹیشن آپ کے براؤزر میں چلتا ہے کیونکہ اس کی اسٹریم محفوظ ہے (HLS + WAF)۔ مِیقات پس منظر میں چلتا رہتا ہے۔",
+        ],
 
         // Qibla (dict: qibla.*)
         "qibla.title":        [.en: "Qibla",     .fr: "Qibla",       .ar: "القبلة"],

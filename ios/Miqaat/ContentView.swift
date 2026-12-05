@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Root screen. A two-tab shell over one shared view model: Home (the scrolling
-/// composition that mirrors the desktop) and Qibla (a full-screen map with the
-/// great-circle direction to the Kaaba). Both tabs tick, re-locate and share
-/// the compass heading together because they hold the same view model.
+/// Root screen. A tab shell over one shared view model: Home (the scrolling
+/// composition that mirrors the desktop), Qibla (a full-screen map with the
+/// great-circle direction to the Kaaba) and Radio (live Qur'an streams). The
+/// Home and Qibla tabs tick, re-locate and share the compass heading together
+/// because they hold the same view model.
 struct ContentView: View {
     @StateObject private var vm = PrayerTimesViewModel()
     @StateObject private var i18n = I18n()
@@ -28,6 +29,8 @@ struct ContentView: View {
                 .tabItem { Label(i18n.t("tab.home"), systemImage: "house.fill") }
             QiblaMapView(vm: vm)
                 .tabItem { Label(i18n.t("tab.qibla"), systemImage: "safari.fill") }
+            RadioView()
+                .tabItem { Label(i18n.t("tab.radio"), systemImage: "dot.radiowaves.left.and.right") }
         }
         .tint(Theme.primary)
         .environmentObject(i18n)
