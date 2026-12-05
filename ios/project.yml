@@ -81,6 +81,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "Miqāt"
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Miqāt uses your location to calculate accurate local prayer times."
+        # Keep the live-radio stream playing when the app is backgrounded.
+        INFOPLIST_KEY_UIBackgroundModes: audio
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"

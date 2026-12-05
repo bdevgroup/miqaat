@@ -83,13 +83,14 @@ ios/
   project.yml                 XcodeGen spec (bundle id, version, Adhan package, test target)
   Miqaat/
     MiqaatApp.swift           @main App entry
-    ContentView.swift         two-tab shell (Home + Qibla map) over one shared view model
+    ContentView.swift         tab shell (Home + Qibla map + Live radio) over one shared view model
     BuildInfo.swift           reads the version/build + stamped git SHA & build date (Settings footer)
     Theme.swift               .miqat brand tokens (exact desktop HSL) + HSL/hex Color inits
     Models/                   Prayer (+ SF Symbols), PrayerSchedule, PrayerTime, CalculationSettings,
                               CalculationMethods (selectable methods + madhabs), Reciter (athan catalog),
                               CustomReciter (user-uploaded athans + their store),
-                              Content (Ayah + Attribution + QuranEnc catalogue)
+                              Content (Ayah + Attribution + QuranEnc catalogue),
+                              RadioStation (live-stream catalogue)
     Services/
       AdhanMapping.swift       Aladhan method -> Adhan params (port of the canonical)
       PrayerTimeService.swift  protocol + AdhanPrayerTimeService (Adhan Swift)
@@ -103,6 +104,7 @@ ios/
       AthanConverter.swift     decodes a user-uploaded athan to a ≤30s PCM CAF (notification sound)
       QuranEncClient.swift     QuranEnc ayah fetch (URLSession) + offline cache + attribution
       HadeethEncClient.swift   HadeethEnc one-hadith fetch (URLSession) + offline cache + attribution
+      RadioPlayer.swift        AVPlayer live-stream player (playback session, background audio)
     Resources/Audio/          bundled athan MP3s + short .caf alert clips (gitignored; see below) + LICENSES.md
     Features/
       Home/                   HomeView (composition), SolarPhase, SunArcView
@@ -113,6 +115,7 @@ ios/
       VerseOfDay/             daily Al-Kahf ayah card (QuranEnc + attribution)
       Content/                DailyTabsView (Qibla / verse / surah / hadith of the day) + the surah & hadith of-day stores
       Support/                SupportCardView (donate + Zakat/Sadaqa contact, mirrors the desktop SupportDialog)
+      Radio/                  RadioView (live-radio tab: Qur'an streams + external Assadissa)
     i18n/                     Localization (I18n store + curated strings, EN/FR/AR/UR)
     Shared/                   WidgetShared (App Group snapshot the widget reads)
     Resources/Assets.xcassets AppIcon (sunrise brand) + AccentColor (gold)
@@ -157,6 +160,7 @@ method mapping, so results match.
 | Surah of the day | **Real** — today's surah (same day-index + pool as the desktop `content.service`) with its first ayah as a teaser, from QuranEnc, cached offline, with attribution |
 | Hadith of the day | **Real** — today's hadith (same day-index + pool as the desktop) fetched from HadeethEnc (URLSession) in the chosen language, cached offline, shown with Arabic + translation + grade and the mandatory attribution line |
 | Support card | **Real** — a card at the foot of the home screen mirroring the desktop `SupportDialog`: an optional one-time PayPal tip and a Zakat / Sadaqa email contact (opens PayPal / mail; no money moves in the app) |
+| Live radio | **Real** — a bottom-nav tab (after Qibla) mirroring the desktop `RadioPlayer`: the same curated qurango.net Qur'an streams played in-app with AVPlayer (plays with the silent switch on and keeps going when backgrounded, via the `audio` background mode), plus the external-only Assadissa (Radio Mohammed VI), which opens in the system browser. Passive listening; never fired at prayer time |
 | Localisation | **Real** — the whole UI in English, French, Arabic and Urdu, from the desktop's canonical dictionary; a language picker in Settings; full right-to-left layout for Arabic and Urdu. The verse translation follows the chosen language, and the closed-app notification titles and bodies are localised too — resolved at scheduling time and re-booked whenever the language changes |
 | Home-screen widgets | **Real** — a WidgetKit extension with a small and a medium widget: the next prayer with a live countdown, and (medium) the day's six times with the next highlighted. Computed on device from the App Group snapshot, localised and laid out for the app's language (RTL included) |
 | Version footer | **Real** — the bottom of Settings shows the marketing version, build number, short git SHA and UTC build time, stamped into the built `Info.plist` by a post-build script. The timestamp changes every build, so it's a quick way to confirm a device actually picked up a new build |
