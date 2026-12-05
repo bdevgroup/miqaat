@@ -8,6 +8,8 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var vm = PrayerTimesViewModel()
     @StateObject private var i18n = I18n()
+    @StateObject private var onboarding = OnboardingModel()
+    @State private var showOnboarding = !UserDefaults.standard.bool(forKey: "onboarding_complete")
 
     init() {
         let appearance = UITabBarAppearance()
@@ -24,19 +26,34 @@ struct ContentView: View {
     }
 
     var body: some View {
-        TabView {
-            HomeView(vm: vm)
-                .tabItem { Label(i18n.t("tab.home"), systemImage: "house.fill") }
-            QiblaMapView(vm: vm)
-                .tabItem { Label(i18n.t("tab.qibla"), systemImage: "safari.fill") }
-            RadioView()
-                .tabItem { Label(i18n.t("tab.radio"), systemImage: "dot.radiowaves.left.and.right") }
+        ZStack {
+            TabView {
+                HomeView(vm: vm)
+                    .tabItem { Label(i18n.t("tab.home"), systemImage: "house.fill") }
+                QiblaMapView(vm: vm)
+                    .tabItem { Label(i18n.t("tab.qibla"), systemImage: "safari.fill") }
+                RadioView()
+                    .tabItem { Label(i18n.t("tab.radio"), systemImage: "dot.radiowaves.left.and.right") }
+            }
+            .tint(Theme.primary)
+            .environmentObject(i18n)
+            .environment(\.layoutDirection, i18n.layoutDirection)
+            .environment(\.locale, i18n.locale)
+            .id(i18n.lang)
         }
-        .tint(Theme.primary)
-        .environmentObject(i18n)
-        .environment(\.layoutDirection, i18n.layoutDirection)
-        .environment(\.locale, i18n.locale)
-        .id(i18n.lang)
+        // First-launch onboarding (language / madhab / location). Gated by the
+        // `onboarding_complete` default and kept outside the language-driven
+        // `.id` so switching language mid-flow doesn't dismiss it.
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnboardingView(vm: vm, model: onboarding) {
+                UserDefaults.standard.set(true, forKey: "onboarding_complete")
+                showOnboarding = false
+            }
+            .environmentObject(i18n)
+            .environment(\.layoutDirection, i18n.layoutDirection)
+            .environment(\.locale, i18n.locale)
+            .preferredColorScheme(.dark)
+        }
     }
 }
 
