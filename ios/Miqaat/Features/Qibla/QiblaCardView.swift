@@ -51,8 +51,9 @@ struct QiblaCardView: View {
 
 /// A compass rose with cardinal ticks and an amber needle pointing at the
 /// Qibla. The whole dial rotates by `-heading` so north tracks the device;
-/// the needle sits at `bearing` within the dial.
-private struct CompassRose: View {
+/// the needle sits at `bearing` within the dial. Reused by the home daily-tabs
+/// Qibla tab.
+struct CompassRose: View {
     let bearing: Double
     let heading: Double?
 

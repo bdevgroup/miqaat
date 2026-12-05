@@ -26,39 +26,42 @@ struct HijriCardView: View {
 
     var body: some View {
         let hijri = vm.hijri
-        return VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
+        // One compact row: clock + Gregorian date on the lead, the Hijri date
+        // trailing — half the height of the old stacked card so the Qibla tab
+        // below stays in view without a long scroll.
+        return HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     Text(clock("HH:mm").string(from: vm.now))
-                        .font(.system(size: 36, weight: .medium, design: .monospaced))
+                        .font(.system(size: 28, weight: .medium, design: .monospaced))
                         .foregroundStyle(Theme.ink)
                     Text(":" + clock("ss").string(from: vm.now))
-                        .font(.system(size: 18, weight: .medium, design: .monospaced))
+                        .font(.system(size: 14, weight: .medium, design: .monospaced))
                         .foregroundStyle(Theme.muted)
                 }
                 Text(dateFormatter.string(from: vm.now))
-                    .font(.subheadline)
+                    .font(.caption)
                     .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
-            Divider().overlay(Theme.border)
+            Spacer(minLength: 8)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .trailing, spacing: 1) {
                 Text("\(hijri.day) \(i18n.lang.isRTL ? hijri.monthAr : hijri.monthEn)")
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Theme.ink)
-                HStack(spacing: 6) {
-                    Text("\(String(hijri.year)) \(i18n.t("hijri.ah"))")
-                    Text("·")
-                    Text(i18n.lang.isRTL ? hijri.monthEn : hijri.monthAr)
-                        .fontWeight(.medium)
-                }
-                .font(.subheadline)
-                .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text("\(String(hijri.year)) \(i18n.t("hijri.ah"))")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)

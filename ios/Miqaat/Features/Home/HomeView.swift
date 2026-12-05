@@ -32,8 +32,8 @@ struct HomeView: View {
                     NextPrayerHero(vm: vm)
                     HijriCardView(vm: vm)
                     PrayerGridView(vm: vm)
-                    QiblaCardView(vm: vm)
-                    VerseOfDayView()
+                    DailyTabsView(vm: vm)
+                    SupportCardView()
                 }
                 .padding(20)
             }
