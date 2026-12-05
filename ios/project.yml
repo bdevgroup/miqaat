@@ -51,9 +51,21 @@ targets:
     # the About footer in Settings shows exactly which build is installed (a
     # quick way to confirm the device actually refreshed). Runs before the
     # implicit code-signing step, so the signature covers the stamped plist.
+    #
+    # `inputFiles` names the generated Info.plist so Xcode schedules this phase
+    # AFTER its ProcessInfoPlistFile step — otherwise the plist is regenerated
+    # after the stamp runs and the keys are wiped (the embedded widget reorders
+    # the build graph on device builds). The app target also sets
+    # ENABLE_USER_SCRIPT_SANDBOXING: NO (below) because the sandbox grants a
+    # phase write access only to its declared outputs / the derived dirs, not to
+    # TARGET_BUILD_DIR where the plist lives — and declaring the plist as an
+    # output would collide with ProcessInfoPlistFile ("multiple commands
+    # produce"). So the write is only possible with the sandbox off.
     postBuildScripts:
       - name: Stamp build info (git + date)
         basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
         script: |
           plist="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
           commit=$(cd "${SRCROOT}" && git rev-parse --short HEAD 2>/dev/null || echo "nogit")
@@ -75,7 +87,10 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        # Off for this target only so the "Stamp build info" phase can write the
+        # git SHA / build date into the built Info.plist (see the note above the
+        # postBuildScripts). The widget and test targets keep the default.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
 
   MiqaatWidget:
     type: app-extension
