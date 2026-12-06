@@ -112,9 +112,20 @@ private struct QiblaMapKitView: UIViewRepresentable {
 
         let line = MKGeodesicPolyline(coordinates: [user, Self.makkah], count: 2)
         map.addOverlay(line)
-        map.setVisibleMapRect(
-            line.boundingMapRect,
-            edgePadding: UIEdgeInsets(top: 90, left: 48, bottom: 150, right: 48),
+
+        // Centre on the user. We deliberately do NOT try to frame both endpoints:
+        // for a long, near-polar route (San Francisco → Makkah arcs up over
+        // Greenland) the great circle bends across the pole, so neither the
+        // polyline's `boundingMapRect` nor a flat two-point box frames anything
+        // useful — both land in the empty mid-Atlantic with neither end on
+        // screen. Centring on the user keeps the "You" pin in view and lets the
+        // amber geodesic leave it along the true bearing (the figure shown in the
+        // readout), which is all the map needs to convey. ~1,500 km across gives
+        // regional context while keeping the line's direction unmistakable.
+        map.setRegion(
+            MKCoordinateRegion(center: user,
+                               latitudinalMeters: 1_500_000,
+                               longitudinalMeters: 1_500_000),
             animated: false
         )
     }
