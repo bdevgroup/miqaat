@@ -13,6 +13,11 @@ A serene, local-first desktop app for prayer times, Qibla, Hijri calendar, and A
 
 ![Miqāt — desktop prayer-time app, Miqāt theme, with Qibla compass and live radio sidebars](docs/img/hero.png)
 
+<p align="center">
+  <a href="https://github.com/bdevgroup/miqaat/raw/main/docs/img/hero.mp4"><b>▶&nbsp; Watch the 60-second product tour</b></a>
+  &nbsp;·&nbsp; also on <a href="https://miqaaat.com">miqaaat.com</a>
+</p>
+
 ## Features
 
 | Feature | Details |
