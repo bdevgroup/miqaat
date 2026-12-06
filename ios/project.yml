@@ -1,0 +1,149 @@
+# XcodeGen spec for the Miqāt iOS app.
+#
+# The .xcodeproj is generated from this file, not committed. After cloning (or
+# after editing this spec), run:
+#
+#   cd ios && xcodegen generate
+#
+# then open Miqaat.xcodeproj in Xcode. See README.md.
+name: Miqaat
+options:
+  bundleIdPrefix: com.developbettersolutions
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "2"
+    SWIFT_VERSION: "5.0"
+    # Apple Developer team for signing. Set to the paid "Youssef Bitar"
+    # Developer Team so device builds get the App Groups profile the widget
+    # needs; the free personal team can't provision App Groups. Override with
+    # `DEVELOPMENT_TEAM=<id>` on the xcodebuild/xcodegen invocation to sign with
+    # a different team, or clear it in Xcode's Signing & Capabilities.
+    DEVELOPMENT_TEAM: "96W2TNAB6W"
+    CODE_SIGN_STYLE: Automatic
+
+packages:
+  Adhan:
+    url: https://github.com/batoulapps/adhan-swift
+    from: "1.5.0"
+
+targets:
+  Miqaat:
+    type: application
+    platform: iOS
+    sources:
+      - path: Miqaat
+    dependencies:
+      - package: Adhan
+        product: Adhan
+      - target: MiqaatWidget
+    entitlements:
+      path: Miqaat/Miqaat.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.developbettersolutions.miqaat
+    # Stamp the built Info.plist with the short git SHA and a UTC build time, so
+    # the About footer in Settings shows exactly which build is installed (a
+    # quick way to confirm the device actually refreshed). Runs before the
+    # implicit code-signing step, so the signature covers the stamped plist.
+    #
+    # `inputFiles` names the generated Info.plist so Xcode schedules this phase
+    # AFTER its ProcessInfoPlistFile step — otherwise the plist is regenerated
+    # after the stamp runs and the keys are wiped (the embedded widget reorders
+    # the build graph on device builds). The app target also sets
+    # ENABLE_USER_SCRIPT_SANDBOXING: NO (below) because the sandbox grants a
+    # phase write access only to its declared outputs / the derived dirs, not to
+    # TARGET_BUILD_DIR where the plist lives — and declaring the plist as an
+    # output would collide with ProcessInfoPlistFile ("multiple commands
+    # produce"). So the write is only possible with the sandbox off.
+    postBuildScripts:
+      - name: Stamp build info (git + date)
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+        script: |
+          plist="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          commit=$(cd "${SRCROOT}" && git rev-parse --short HEAD 2>/dev/null || echo "nogit")
+          built=$(date -u "+%Y-%m-%d %H:%M UTC")
+          /usr/libexec/PlistBuddy -c "Set :GitCommit ${commit}" "${plist}" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Add :GitCommit string ${commit}" "${plist}"
+          /usr/libexec/PlistBuddy -c "Set :BuildDate ${built}" "${plist}" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Add :BuildDate string ${built}" "${plist}"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.developbettersolutions.miqaat
+        # iPhone only for the 1.0 App Store release (avoids shipping iPad
+        # screenshots / an iPad layout pass). Revisit for an iPad version later.
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Miqāt"
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Miqāt uses your location to calculate accurate local prayer times."
+        # The AR Qibla overlays the direction of the Kaaba on the live camera.
+        # Used on-device only; no photo or video is recorded or transmitted.
+        INFOPLIST_KEY_NSCameraUsageDescription: "Miqāt uses the camera to show the direction of the Kaaba in augmented reality."
+        # Export compliance: the app uses only standard HTTPS/TLS (exempt
+        # encryption), so declare it up front. This skips the encryption
+        # questionnaire on every App Store Connect / TestFlight upload.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        # Keep the live-radio stream playing when the app is backgrounded.
+        INFOPLIST_KEY_UIBackgroundModes: audio
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # Off for this target only so the "Stamp build info" phase can write the
+        # git SHA / build date into the built Info.plist (see the note above the
+        # postBuildScripts). The widget and test targets keep the default.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+  MiqaatWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: MiqaatWidget
+      - path: Miqaat/Shared/WidgetShared.swift
+      - path: Miqaat/Models/CalculationSettings.swift
+      - path: Miqaat/Models/Prayer.swift
+      - path: Miqaat/Models/PrayerSchedule.swift
+      - path: Miqaat/Services/AdhanMapping.swift
+      - path: Miqaat/Services/PrayerTimeService.swift
+      - path: Miqaat/Services/LocationProvider.swift
+      - path: Miqaat/Theme.swift
+      - path: Miqaat/i18n/Localization.swift
+    dependencies:
+      - package: Adhan
+        product: Adhan
+    entitlements:
+      path: MiqaatWidget/MiqaatWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.developbettersolutions.miqaat
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.developbettersolutions.miqaat.widget
+        INFOPLIST_FILE: MiqaatWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        # iPhone only — match the app target (see note there).
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+
+  MiqaatTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MiqaatTests
+    dependencies:
+      - target: Miqaat
+      - package: Adhan
+        product: Adhan
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.developbettersolutions.miqaat.tests
+        GENERATE_INFOPLIST_FILE: YES

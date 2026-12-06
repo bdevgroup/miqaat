@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sunrise brand: gold on warm near-black. -->
+    <color name="ic_launcher_background">#0E0C0A</color>
+    <color name="background">#0E0C0A</color>
+    <color name="gold">#DFAE56</color>
+</resources>
