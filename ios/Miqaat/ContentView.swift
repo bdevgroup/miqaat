@@ -30,7 +30,7 @@ struct ContentView: View {
             TabView {
                 HomeView(vm: vm)
                     .tabItem { Label(i18n.t("tab.home"), systemImage: "house.fill") }
-                QiblaMapView(vm: vm)
+                QiblaView(vm: vm)
                     .tabItem { Label(i18n.t("tab.qibla"), systemImage: "safari.fill") }
                 RadioView()
                     .tabItem { Label(i18n.t("tab.radio"), systemImage: "dot.radiowaves.left.and.right") }

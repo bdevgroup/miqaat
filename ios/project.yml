@@ -17,7 +17,7 @@ options:
 settings:
   base:
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "2"
     SWIFT_VERSION: "5.0"
     # Apple Developer team for signing. Set to the paid "Youssef Bitar"
     # Developer Team so device builds get the App Groups profile the widget
@@ -83,6 +83,9 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "Miqāt"
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Miqāt uses your location to calculate accurate local prayer times."
+        # The AR Qibla overlays the direction of the Kaaba on the live camera.
+        # Used on-device only; no photo or video is recorded or transmitted.
+        INFOPLIST_KEY_NSCameraUsageDescription: "Miqāt uses the camera to show the direction of the Kaaba in augmented reality."
         # Export compliance: the app uses only standard HTTPS/TLS (exempt
         # encryption), so declare it up front. This skips the encryption
         # questionnaire on every App Store Connect / TestFlight upload.
