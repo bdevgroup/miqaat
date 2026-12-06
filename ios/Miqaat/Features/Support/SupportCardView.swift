@@ -13,7 +13,7 @@ struct SupportCardView: View {
     private let supportEmail = "contact@miqaaat.com"
 
     private var mailtoURL: URL {
-        let subject = "Miqāt — Zakat / Sadaqa inquiry"
+        let subject = "Miqāt: Zakat / Sadaqa inquiry"
             .addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         return URL(string: "mailto:\(supportEmail)?subject=\(subject)")!
     }

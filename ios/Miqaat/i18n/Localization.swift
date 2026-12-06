@@ -107,10 +107,10 @@ enum Strings {
         "ui.play":             [.en: "Play",            .fr: "Lire",                     .ar: "تشغيل",           .ur: "چلائیں"],
         "ui.stop":             [.en: "Stop",            .fr: "Arrêter",                  .ar: "إيقاف",           .ur: "روکیں"],
         "radio.note": [
-            .en: "Live radio is for passive listening. At prayer time, the local Athan reciter is played instead — streams have no defined end and can't be chained with Dua.",
-            .fr: "La radio en direct est pour l’écoute passive. À l’heure de la prière, le récitateur local est joué à la place — les flux n’ont pas de fin définie.",
+            .en: "Live radio is for passive listening. At prayer time, the local Athan reciter is played instead. Streams have no defined end and can't be chained with Dua.",
+            .fr: "La radio en direct est pour l’écoute passive. À l’heure de la prière, le récitateur local est joué à la place. Les flux n’ont pas de fin définie.",
             .ar: "راديو مباشر للاستماع في الخلفية؛ يتم الانتقال إلى المقرئ المحلي تلقائياً عند حلول وقت الصلاة. علماً بأن البث المباشر مستمر دون نهاية محددة.",
-            .ur: "لائیو ریڈیو غیر فعال سماعت کے لیے ہے۔ نماز کے وقت اس کی جگہ مقامی اذان چلتی ہے — اسٹریم کا کوئی مقررہ اختتام نہیں اور اسے دعا کے ساتھ نہیں جوڑا جا سکتا۔",
+            .ur: "لائیو ریڈیو غیر فعال سماعت کے لیے ہے۔ نماز کے وقت اس کی جگہ مقامی اذان چلتی ہے، اسٹریم کا کوئی مقررہ اختتام نہیں اور اسے دعا کے ساتھ نہیں جوڑا جا سکتا۔",
         ],
         "radio.note.external": [
             .en: "This station plays in your system browser because its stream is protected (HLS + WAF). Miqāt keeps running in the background.",
@@ -178,10 +178,10 @@ enum Strings {
             .ur: "اپنی اذان شامل کریں",
         ],
         "athan.custom.hint": [
-            .en: "Add your own Athan recording — it appears in the reciter list with a ★. For closed-app alerts it's trimmed to 30 seconds.",
-            .fr: "Ajoutez votre propre enregistrement d'Athan — il apparaît dans la liste avec une ★. Pour les alertes hors application, il est réduit à 30 secondes.",
-            .ar: "أضِف تسجيل أذان خاصًّا بك — يظهر في قائمة المقرئين مع ★. ولتنبيهات التطبيق وهو مغلق يُقتطع إلى ٣٠ ثانية.",
-            .ur: "اپنی اذان کی ریکارڈنگ شامل کریں — یہ فہرست میں ★ کے ساتھ ظاہر ہوگی۔ بند ایپ کے الرٹ کے لیے اسے ۳۰ سیکنڈ تک محدود کیا جاتا ہے۔",
+            .en: "Add your own Athan recording. It appears in the reciter list with a ★. For closed-app alerts it's trimmed to 30 seconds.",
+            .fr: "Ajoutez votre propre enregistrement d'Athan. Il apparaît dans la liste avec une ★. Pour les alertes hors application, il est réduit à 30 secondes.",
+            .ar: "أضِف تسجيل أذان خاصًّا بك، يظهر في قائمة المقرئين مع ★. ولتنبيهات التطبيق وهو مغلق يُقتطع إلى ٣٠ ثانية.",
+            .ur: "اپنی اذان کی ریکارڈنگ شامل کریں، یہ فہرست میں ★ کے ساتھ ظاہر ہوگی۔ بند ایپ کے الرٹ کے لیے اسے ۳۰ سیکنڈ تک محدود کیا جاتا ہے۔",
         ],
         "athan.custom.adding": [
             .en: "Adding…",
@@ -238,10 +238,10 @@ enum Strings {
             .ur: "ڈویلپر کا تعاون کریں",
         ],
         "support.donate.desc": [
-            .en: "Optional one-time tip via PayPal — pick any amount. Helps keep Miqāt updated and ad-free.",
-            .fr: "Pourboire ponctuel via PayPal — choisissez le montant. Aide à garder Miqāt à jour et sans publicité.",
-            .ar: "إكرامية اختيارية لمرة واحدة عبر PayPal — اختر المبلغ. تساعد في تحديث مِيقات وإبقائه بلا إعلانات.",
-            .ur: "PayPal کے ذریعے اختیاری یکبارگی تعاون — کوئی بھی رقم چنیں۔ مِیقات کو تازہ اور بغیر اشتہار رکھنے میں مدد دیتا ہے۔",
+            .en: "Optional one-time tip via PayPal. Pick any amount. Helps keep Miqāt updated and ad-free.",
+            .fr: "Pourboire ponctuel via PayPal. Choisissez le montant. Aide à garder Miqāt à jour et sans publicité.",
+            .ar: "إكرامية اختيارية لمرة واحدة عبر PayPal، اختر المبلغ. تساعد في تحديث مِيقات وإبقائه بلا إعلانات.",
+            .ur: "PayPal کے ذریعے اختیاری یکبارگی تعاون، کوئی بھی رقم چنیں۔ مِیقات کو تازہ اور بغیر اشتہار رکھنے میں مدد دیتا ہے۔",
         ],
         "support.donate.cta": [
             .en: "Open PayPal",
@@ -256,10 +256,10 @@ enum Strings {
             .ur: "زکوٰۃ و صدقہ کے سوالات",
         ],
         "support.zakat.desc": [
-            .en: "For questions about Zakat or Sadaqa — calculation, recipients, local channels — please reach out by email.",
-            .fr: "Pour toute question sur la Zakat ou la Sadaqa — calcul, bénéficiaires, canaux locaux — contactez-nous par e-mail.",
-            .ar: "لأي سؤال حول الزكاة أو الصدقة — الحساب، المستحقّون، القنوات المحلية — راسلنا عبر البريد الإلكتروني.",
-            .ur: "زکوٰۃ یا صدقہ کے بارے میں سوالات — حساب، مستحقین، مقامی ذرائع — کے لیے براہِ کرم ای میل کریں۔",
+            .en: "For questions about Zakat or Sadaqa (calculation, recipients, local channels), please reach out by email.",
+            .fr: "Pour toute question sur la Zakat ou la Sadaqa (calcul, bénéficiaires, canaux locaux), contactez-nous par e-mail.",
+            .ar: "لأي سؤال حول الزكاة أو الصدقة (الحساب، المستحقّون، القنوات المحلية) راسلنا عبر البريد الإلكتروني.",
+            .ur: "زکوٰۃ یا صدقہ کے بارے میں سوالات (حساب، مستحقین، مقامی ذرائع) کے لیے براہِ کرم ای میل کریں۔",
         ],
         "support.zakat.email_cta": [
             .en: "Send email",
@@ -279,10 +279,10 @@ enum Strings {
             .en: "Welcome to Miqāt", .fr: "Bienvenue sur Miqāt", .ar: "مرحبًا بك في مِيقات", .ur: "مِیقات میں خوش آمدید",
         ],
         "onboarding.welcome.subtitle": [
-            .en: "Accurate prayer times, Qibla and daily content — let's set it up.",
-            .fr: "Horaires de prière précis, Qibla et contenu quotidien — configurons tout cela.",
-            .ar: "أوقات صلاة دقيقة، القبلة، ومحتوى يومي — لنقم بالإعداد.",
-            .ur: "درست اوقاتِ نماز، قبلہ اور روزانہ مواد — آئیے ترتیب دیں۔",
+            .en: "Accurate prayer times, Qibla and daily content: let's set it up.",
+            .fr: "Horaires de prière précis, Qibla et contenu quotidien, configurons tout cela.",
+            .ar: "أوقات صلاة دقيقة، القبلة، ومحتوى يومي، لنقم بالإعداد.",
+            .ur: "درست اوقاتِ نماز، قبلہ اور روزانہ مواد، آئیے ترتیب دیں۔",
         ],
         "onboarding.language.title": [
             .en: "Choose your language", .fr: "Choisissez votre langue", .ar: "اختر لغتك", .ur: "اپنی زبان منتخب کریں",
@@ -369,10 +369,10 @@ enum Strings {
             .ur: "سورہ الکہف کی یاد دہانی",
         ],
         "notif.kahf.body": [
-            .en: "Read Surah Al-Kahf tonight or tomorrow before Maghrib — light between the two Fridays.",
+            .en: "Read Surah Al-Kahf tonight or tomorrow before Maghrib. Light between the two Fridays.",
             .fr: "Lisez la sourate Al-Kahf ce soir ou demain avant le Maghrib : une lumière entre les deux vendredis.",
-            .ar: "اقرأ سورة الكهف الليلة أو غدًا قبل المغرب — نورٌ بين الجمعتين.",
-            .ur: "آج رات یا کل مغرب سے پہلے سورہ الکہف پڑھیں — دو جمعوں کے درمیان نور۔",
+            .ar: "اقرأ سورة الكهف الليلة أو غدًا قبل المغرب، نورٌ بين الجمعتين.",
+            .ur: "آج رات یا کل مغرب سے پہلے سورہ الکہف پڑھیں، دو جمعوں کے درمیان نور۔",
         ],
         "notif.jumuah.pre.title": [
             .en: "Jumu'ah in 1 hour",
@@ -381,10 +381,10 @@ enum Strings {
             .ur: "جمعہ ایک گھنٹے میں",
         ],
         "notif.jumuah.pre.body": [
-            .en: "The first ajr-hour starts now — leaving for the mosque earns the camel.",
+            .en: "The first ajr-hour starts now. Leaving for the mosque earns the camel.",
             .fr: "La première heure de récompense commence : partir à la mosquée maintenant, c'est comme offrir un chameau.",
-            .ar: "تبدأ أولى ساعات الأجر الآن — من راح إلى المسجد الآن فكأنما قرّب بدنة.",
-            .ur: "اجر کی پہلی گھڑی شروع — ابھی مسجد جانے پر اونٹ کی قربانی کا ثواب۔",
+            .ar: "تبدأ أولى ساعات الأجر الآن، من راح إلى المسجد الآن فكأنما قرّب بدنة.",
+            .ur: "اجر کی پہلی گھڑی شروع، ابھی مسجد جانے پر اونٹ کی قربانی کا ثواب۔",
         ],
         "notif.jumuah.acc.title": [
             .en: "Hour of acceptance",

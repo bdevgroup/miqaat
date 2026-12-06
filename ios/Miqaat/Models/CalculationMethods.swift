@@ -25,7 +25,7 @@ enum CalculationCatalog {
         .init(id: 12, name: "Union Organization Islamic de France"),
         .init(id: 13, name: "Diyanet İşleri Başkanlığı (Turkey)"),
         .init(id: 15, name: "Moonsighting Committee"),
-        .init(id: customMethodID, name: "Custom — user-defined angles"),
+        .init(id: customMethodID, name: "Custom (user-defined angles)"),
     ]
 
     /// Display name for a method id.
