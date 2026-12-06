@@ -65,17 +65,41 @@ struct HomeView: View {
                 }
                 .accessibilityLabel(i18n.t("settings.title"))
             }
-            if vm.locationState == .denied {
-                Text(i18n.t("home.loc_off"))
-                    .font(.caption)
-                    .foregroundStyle(Theme.muted)
-            }
-            if vm.notificationsEnabled && vm.notificationStatus == .denied {
-                Text(i18n.t("home.notif_off"))
-                    .font(.caption)
-                    .foregroundStyle(Theme.muted)
+            if vm.locationState == .denied || (vm.notificationsEnabled && vm.notificationStatus == .denied) {
+                HStack(spacing: 8) {
+                    if vm.locationState == .denied {
+                        statusChip(icon: "location.slash", text: i18n.t("home.loc_chip")) {
+                            showSettings = true
+                        }
+                    }
+                    if vm.notificationsEnabled && vm.notificationStatus == .denied {
+                        statusChip(icon: "bell.slash", text: i18n.t("home.notif_chip")) {
+                            openAppSettings()
+                        }
+                    }
+                }
+                .padding(.top, 2)
             }
         }
+    }
+
+    /// A compact, tappable status pill — replaces the old full-width hint
+    /// sentences so a non-ideal state (location/notifications off) reads as one
+    /// small affordance instead of a block of text.
+    private func statusChip(icon: String, text: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: icon).font(.system(size: 11, weight: .semibold))
+                Text(text).font(.caption2.weight(.semibold)).lineLimit(1)
+                Image(systemName: "chevron.forward").font(.system(size: 9, weight: .semibold)).opacity(0.55)
+            }
+            .foregroundStyle(Theme.muted)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(Theme.secondary))
+            .overlay(Capsule().stroke(Theme.border, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 
     private var notificationButton: some View {
