@@ -27,18 +27,24 @@ automated from here.
       HadeethEnc, the qurango.net radio streams), so **no ATS exceptions** are
       needed.
 - [x] **First-release version** — `1.0.0 (1)`.
-- [x] **Archives cleanly for distribution** — verified with `xcodebuild archive`.
+- [x] **iPhone-only** — `TARGETED_DEVICE_FAMILY = 1` (app + widget), so no iPad
+      screenshots or iPad layout pass are needed for 1.0.
+- [x] **Archives** with `xcodebuild archive`. Note: the local archive is signed
+      with a **development** identity (no distribution account on this machine),
+      so `-exportArchive` can't package it as-is — distribution signing /
+      re-signing happens at export with a proper App Store profile on the team.
 
 ## You must do (App Store Connect / Xcode)
 
 ### 1. One-time account setup
-- [ ] Sign in to [App Store Connect](https://appstoreconnect.apple.com) with the
-      team account, accept any pending **Agreements, Tax, and Banking** terms
-      (a free app still needs the Paid/Free agreement accepted).
+- [x] Sign in to [App Store Connect](https://appstoreconnect.apple.com) with the
+      team account, accept any pending **Agreements, Tax, and Banking** terms —
+      *done; the account's agreements are cleared.*
+- [x] Bundle IDs are **already registered** on the account:
+      `com.developbettersolutions.miqaat` (`8MBV6VJ28K`) and
+      `com.developbettersolutions.miqaat.widget` (`Q4N53TMXU8`), with App Groups.
 - [ ] **My Apps → +  → New App**: pick the bundle ID
-      `com.developbettersolutions.miqaat` (register it under
-      Certificates, Identifiers & Profiles first if it isn't there — with the
-      **App Groups** capability enabled so the widget's shared defaults work).
+      `com.developbettersolutions.miqaat`.
 - [ ] Set the primary language, the app name (**Miqāt**), and the SKU.
 
 ### 2. Signing for distribution

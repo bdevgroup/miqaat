@@ -77,7 +77,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.developbettersolutions.miqaat
-        TARGETED_DEVICE_FAMILY: "1,2"
+        # iPhone only for the 1.0 App Store release (avoids shipping iPad
+        # screenshots / an iPad layout pass). Revisit for an iPad version later.
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "Miqāt"
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Miqāt uses your location to calculate accurate local prayer times."
@@ -125,7 +127,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.developbettersolutions.miqaat.widget
         INFOPLIST_FILE: MiqaatWidget/Info.plist
         GENERATE_INFOPLIST_FILE: NO
-        TARGETED_DEVICE_FAMILY: "1,2"
+        # iPhone only — match the app target (see note there).
+        TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
 
   MiqaatTests:
