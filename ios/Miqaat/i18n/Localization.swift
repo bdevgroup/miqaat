@@ -334,9 +334,19 @@ enum Strings {
         // Hijri card
         "hijri.ah": [.en: "AH", .fr: "AH", .ar: "هـ", .ur: "ھ"],
 
-        // Header hints
-        "home.loc_off":   [.en: "Location off — showing Mecca. Enable it in Settings for local times."],
-        "home.notif_off": [.en: "Notifications are off in Settings — tap the bell to open them."],
+        // Header status chips (compact, tappable)
+        "home.loc_chip": [
+            .en: "Set location",
+            .fr: "Définir le lieu",
+            .ar: "تحديد الموقع",
+            .ur: "مقام مقرر کریں",
+        ],
+        "home.notif_chip": [
+            .en: "Enable alerts",
+            .fr: "Activer les alertes",
+            .ar: "تفعيل التنبيهات",
+            .ur: "الرٹس فعال کریں",
+        ],
 
         // Notifications — fired with the app closed, in the chosen language.
         // %@ in the prayer strings is the localised prayer name.

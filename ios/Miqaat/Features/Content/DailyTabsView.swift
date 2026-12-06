@@ -120,7 +120,7 @@ struct DailyTabsView: View {
     @ViewBuilder
     private var verseContent: some View {
         switch verse.state {
-        case .loading: loadingRow
+        case .loading: DailyContentSkeleton()
         case .failed:  failedRow { reload(.verse) }
         case .loaded(let v):
             ayahBody(v, ref: "\(i18n.t("verse.surah")) · 18:\(v.ayah.aya)")
@@ -130,7 +130,7 @@ struct DailyTabsView: View {
     @ViewBuilder
     private var surahContent: some View {
         switch surah.state {
-        case .loading: loadingRow
+        case .loading: DailyContentSkeleton()
         case .failed:  failedRow { reload(.surah) }
         case .loaded(let v, let sura):
             VStack(alignment: .leading, spacing: 10) {
@@ -144,7 +144,7 @@ struct DailyTabsView: View {
     @ViewBuilder
     private var hadithContent: some View {
         switch hadith.state {
-        case .loading: loadingRow
+        case .loading: DailyContentSkeleton()
         case .failed:  failedRow { reload(.hadith) }
         case .loaded(let h): hadithBody(h)
         }
@@ -216,15 +216,6 @@ struct DailyTabsView: View {
         .fixedSize(horizontal: false, vertical: true)
         .onTapGesture { UIApplication.shared.open(url) }
         .accessibilityLabel("Source: \(platform) \(suffix)")
-    }
-
-    private var loadingRow: some View {
-        HStack {
-            ProgressView().controlSize(.small)
-            Text(i18n.t("content.loading")).font(.footnote).foregroundStyle(Theme.muted)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 6)
     }
 
     private func failedRow(_ retry: @escaping () -> Void) -> some View {

@@ -67,10 +67,8 @@ struct OnboardingView: View {
     // MARK: Step 1 — language
 
     private var languageStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            stepHeader(title: i18n.t("onboarding.welcome.title"),
-                       subtitle: i18n.t("onboarding.welcome.subtitle"),
-                       icon: "moon.stars.fill")
+        VStack(alignment: .leading, spacing: 24) {
+            brandMark
             Text(i18n.t("onboarding.language.title"))
                 .font(.headline).foregroundStyle(Theme.ink)
             VStack(spacing: 10) {
@@ -82,6 +80,40 @@ struct OnboardingView: View {
                 }
             }
         }
+    }
+
+    /// The branded welcome lockup — a glowing gold app mark, the Miqāt wordmark
+    /// (Latin + Arabic) and the tagline, centred so the brand leads the flow.
+    private var brandMark: some View {
+        VStack(spacing: 16) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(LinearGradient(colors: [Theme.goldSoft, Theme.primary],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 96, height: 96)
+                    .shadow(color: Theme.primary.opacity(0.45), radius: 24, x: 0, y: 12)
+                Image(systemName: "moon.stars.fill")
+                    .font(.system(size: 46, weight: .medium))
+                    .foregroundStyle(Theme.background)
+            }
+            VStack(spacing: 6) {
+                Text("Miqāt")
+                    .font(.system(size: 46, weight: .bold))
+                    .foregroundStyle(Theme.ink)
+                    .tracking(0.5)
+                Text("ميقات")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(Theme.primary)
+                Text(i18n.t("onboarding.welcome.subtitle"))
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 8)
     }
 
     // MARK: Step 2 — madhab
