@@ -26,6 +26,13 @@ playwright-report/
 # Licenses live in client/public/audio/LICENSES.md (tracked).
 client/public/audio/*.mp3
 
+# Same athan MP3s bundled into the native iOS app, plus the short .caf clips
+# copy-audio.sh derives from them for the closed-app prayer notifications.
+# Fetched via `npm run fetch:audio` then copied in by `ios/scripts/copy-audio.sh`.
+# Licenses live in ios/Miqaat/Resources/Audio/LICENSES.md (tracked).
+ios/Miqaat/Resources/Audio/*.mp3
+ios/Miqaat/Resources/Audio/*.caf
+
 # Server dev artifacts — uploaded custom-reciter MP3s land here when
 # running the server outside Electron (the app uses %APPDATA%/Miqāt/
 # in production). Always per-user, never tracked.
