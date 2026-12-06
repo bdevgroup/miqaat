@@ -1,5 +1,11 @@
 # Miqāt mobile (Expo + React Native)
 
+> **Superseded.** Miqāt's mobile direction is now **native per platform** — a
+> Swift/SwiftUI app in [`../ios`](../ios) (feature-complete, preparing for the
+> App Store, with an AR Qibla) and a Kotlin/Compose app in
+> [`../android`](../android). This Expo scaffold is kept as a reference for the
+> shared `@miqaat/content` wire-up (below) and is no longer the path forward.
+
 A first scaffold of the Miqāt mobile app: a clean, self-contained Expo app that
 reuses the desktop project's shared, platform-agnostic logic. It lives in this
 `mobile/` folder and is **independent of the desktop npm workspaces** on purpose

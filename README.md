@@ -48,6 +48,20 @@ See [docs/brand.md](docs/brand.md) for the full system, palette, and typography.
 
 See [docs/architecture.md](docs/architecture.md) for the data flow, in-process NestJS rationale, and theme system.
 
+## Native apps
+
+Beyond the desktop, Miqāt has native mobile apps — native per platform, not a
+cross-platform wrapper:
+
+| Platform | Where | Status |
+| --- | --- | --- |
+| iOS (Swift · SwiftUI) | [`ios/`](ios/README.md) | Feature-complete, preparing for the App Store. Prayer times (parity-tested to the desktop, to the minute), Qibla, Hijri, athan audio, notifications, live radio and home-screen widgets — plus an **AR Qibla** that points you to the Kaaba through the camera. |
+| Android (Kotlin · Compose) | [`android/`](android/README.md) | Native skeleton: the prayer-times UI, theme and launcher icon are in place against stub services; the `adhan` port, location and content clients are the next steps. |
+
+An earlier Expo / React-Native scaffold lives in [`mobile/`](mobile/README.md); it
+proved out the shared `@miqaat/content` package but has been **superseded** by the
+native apps above.
+
 ## Install
 
 Grab the latest from [Releases](https://github.com/bdevgroup/miqaat/releases/latest).
@@ -81,7 +95,7 @@ npm run package       # ZIP build via electron-builder
 
 See [docs/getting-started.md](docs/getting-started.md) for setup, [docs/desktop-builds.md](docs/desktop-builds.md) for packaging, [docs/releasing.md](docs/releasing.md) for the release flow (one-shot bump → tag → matrix build → landing refresh), and [docs/auto-updater.md](docs/auto-updater.md) for in-app update behaviour.
 
-What's coming next is in [ROADMAP.md](ROADMAP.md) — Quran integration, more languages, cloud sync, mobile companion.
+What's coming next is in [ROADMAP.md](ROADMAP.md) — Quran integration, more languages, and cloud sync. The native mobile apps now live in [`ios/`](ios/README.md) and [`android/`](android/README.md) (see [Native apps](#native-apps)).
 
 ## Stack
 
