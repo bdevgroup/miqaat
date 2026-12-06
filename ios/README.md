@@ -83,7 +83,7 @@ ios/
   project.yml                 XcodeGen spec (bundle id, version, Adhan package, test target)
   Miqaat/
     MiqaatApp.swift           @main App entry
-    ContentView.swift         tab shell (Home + Qibla map + Live radio) over one shared view model
+    ContentView.swift         tab shell (Home + Qibla + Live radio) over one shared view model
     BuildInfo.swift           reads the version/build + stamped git SHA & build date (Settings footer)
     Theme.swift               .miqat brand tokens (exact desktop HSL) + HSL/hex Color inits
     Models/                   Prayer (+ SF Symbols), PrayerSchedule, PrayerTime, CalculationSettings,
@@ -110,7 +110,8 @@ ios/
       Home/                   HomeView (composition), SolarPhase, SunArcView
       PrayerTimes/            view model (shared), NextPrayerHero, PrayerGridView
       Hijri/                  HijriCardView (clock + Gregorian + Hijri)
-      Qibla/                  QiblaCardView (compass rose + needle), QiblaMapView (MapKit tab)
+      Qibla/                  QiblaView (AR-first tab + map fallback), QiblaARView (ARKit scene + heading/lock-in controller),
+                              QiblaCardView (compass rose + needle), QiblaMapView (MapKit fallback tab)
       Settings/               SettingsView (location + method/madhab + custom angles)
       VerseOfDay/             daily Al-Kahf ayah card (QuranEnc + attribution)
       Content/                DailyTabsView (Qibla / verse / surah / hadith of the day) + the surah & hadith of-day stores
@@ -149,7 +150,8 @@ method mapping, so results match.
 | **Prayer-time math** | **Real** — Adhan Swift + the ported method mapping, parity-tested vs the desktop to the minute |
 | Hijri date | **Real** — computed on device (Umm al-Qura), English + Arabic month names |
 | Qibla direction | **Real** — bearing + distance ported from the server, with a live compass (CoreLocation heading) |
-| Qibla map | **Real** — a full-screen MapKit tab with "You" + "Makkah" markers and the great-circle (geodesic) line between them |
+| AR Qibla | **Real** — the Qibla tab is AR-first: ARKit world tracking aligned to true north (gravity + heading) places a 3D Kaaba marker and a gold light beam in the real-world direction; a HUD arrow + "turn left/right N°" guides you, and facing the Qibla triggers a gold lock-in with a success haptic. Camera used on device only — nothing recorded or transmitted, so App Privacy stays Data Not Collected |
+| Qibla map (fallback) | **Real** — a full-screen MapKit view centred on you with the great-circle (geodesic) line to Makkah. Always reachable from the AR view, and the automatic mode when the camera is denied, permission is undetermined, or ARKit/compass heading are unavailable (e.g. the Simulator), so the tab is never dead |
 | App icon (sunrise brand, 1024) | **Real** |
 | Location | **Real** — CoreLocation fix, reverse-geocoded for name + time zone; Mecca fallback before the first fix / when denied; a saved-location picker to pin a city |
 | Notifications | **Real** — per-prayer reminders + Thursday Al-Kahf and Friday Jumu'ah reminders, pre-scheduled so they fire with the app closed (UserNotifications). Prayer alerts play a short athan clip (the selected reciter) as their sound; the reminders keep the default sound. Titles and bodies are localised (EN/FR/AR/UR) |
