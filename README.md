@@ -15,7 +15,8 @@ A serene, local-first desktop app for prayer times, Qibla, Hijri calendar, and A
 
 <p align="center">
   <a href="https://github.com/bdevgroup/miqaat/raw/main/docs/img/hero.mp4"><b>▶&nbsp; Watch the 60-second product tour</b></a>
-  &nbsp;·&nbsp; also on <a href="https://miqaaat.com">miqaaat.com</a>
+  &nbsp;·&nbsp; also on <a href="https://miqaaat.com">miqaaat.com</a><br>
+  <sub>Prayer dashboard · live location · Fajr focus · Qibla map · Quran reader</sub>
 </p>
 
 ## Features
