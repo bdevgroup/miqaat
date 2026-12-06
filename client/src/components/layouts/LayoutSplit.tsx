@@ -7,12 +7,10 @@ import { PrayerGrid } from '@/components/prayer/PrayerGrid';
 import { PrayerGridSkeleton } from '@/components/prayer/PrayerGridSkeleton';
 import { AthanPlayer } from '@/components/athan/AthanPlayer';
 import { RadioPlayer } from '@/components/athan/RadioPlayer';
-import { QiblaCard } from '@/components/qibla/QiblaCard';
 import { QiblaDailyTabs } from '@/components/content/QiblaDailyTabs';
 import { QiblaCardSkeleton } from '@/components/qibla/QiblaCardSkeleton';
 import { JumuahHero } from '@/components/jumuah/JumuahHero';
 import { JumuahAdhkar } from '@/components/jumuah/JumuahAdhkar';
-import { HomeContentRow } from '@/components/content/HomeContentRow';
 import { useTick } from '@/contexts/TickContext';
 import { isJumuahActive } from '@/lib/jumuah';
 import { MapPin } from 'lucide-react';
@@ -82,24 +80,18 @@ export function LayoutSplit({
               </div>
 
               {friday ? (
-                /* Friday two-column: Adhkar + Qibla share the remaining
-                   vertical space. lg breakpoint mirrors the right-rail
-                   breakpoint, so when the radio rail is visible the centre
-                   has enough width to split. Below lg, falls back to the
-                   stacked single-column path so nothing gets squashed. */
-                <>
-                  <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
+                /* Friday: one tab strip for the whole centre — Adhkar / Qibla
+                   / Surah / Hadith, Adhkar first and default. A single card
+                   shows at a time, so nothing stacks, overflows, scrolls, or
+                   overlaps the compass. */
+                <QiblaDailyTabs
+                  lat={location?.lat}
+                  lng={location?.lng}
+                  separateReads
+                  adhkar={
                     <JumuahAdhkar settings={settings} prayerTimes={prayerTimesQ.data} />
-                    <div data-tour="qibla" className="flex min-h-105 flex-col lg:min-h-0">
-                      <QiblaCard
-                        lat={location?.lat}
-                        lng={location?.lng}
-                        className="flex-1"
-                      />
-                    </div>
-                  </div>
-                  <HomeContentRow />
-                </>
+                  }
+                />
               ) : (
                 /* Default: Qibla and the daily reads as sibling tabs, so the
                    compass and the Surah/Hadith cards never stack and overlap. */

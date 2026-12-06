@@ -685,6 +685,7 @@ export const DICT: Dict = {
   'jumuah.ajr.egg':   { en: 'Egg',   fr: 'Œuf',     ar: 'بيضة' },
 
   'jumuah.adhkar.title': { en: 'Friday adhkar', fr: 'Adhkar du vendredi', ar: 'أذكار يوم الجمعة' },
+  'jumuah.adhkar.tab': { en: 'Adhkar', fr: 'Adhkar', ar: 'أذكار', ur: 'اذکار' },
 
   'jumuah.acceptance.title': { en: 'Hour of acceptance', fr: 'Heure de l’exaucement', ar: 'ساعة الإجابة' },
   'jumuah.acceptance.body':  {
@@ -859,6 +860,8 @@ export const DICT: Dict = {
 
   'adhkar.nav':   { en: 'Adhkar', fr: 'Adhkar', ar: 'الأذكار', ur: 'اذکار' },
   'reads.tab':    { en: 'Daily Reads', fr: 'Lectures du jour', ar: 'قراءات اليوم', ur: 'روزانہ مطالعہ' },
+  'reads.surah':  { en: 'Surah', fr: 'Sourate', ar: 'سورة', ur: 'سورت' },
+  'reads.hadith': { en: 'Hadith', fr: 'Hadith', ar: 'حديث', ur: 'حدیث' },
   'adhkar.title': { en: 'Morning & evening adhkar', fr: 'Adhkar du matin et du soir', ar: 'أذكار الصباح والمساء', ur: 'صبح و شام کے اذکار' },
   'adhkar.subtitle': {
     en: 'Fortress of the Muslim, from IslamHouse.com',
