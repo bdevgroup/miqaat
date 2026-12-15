@@ -10,11 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,12 +17,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.developbettersolutions.miqaat.model.Prayer
+import com.developbettersolutions.miqaat.model.PrayerSchedule
 import com.developbettersolutions.miqaat.model.PrayerTime
-import com.developbettersolutions.miqaat.service.Location
-import com.developbettersolutions.miqaat.service.LocationProvider
-import com.developbettersolutions.miqaat.service.PrayerTimeService
-import com.developbettersolutions.miqaat.service.StubLocationProvider
-import com.developbettersolutions.miqaat.service.StubPrayerTimeService
 import com.developbettersolutions.miqaat.ui.theme.Gold
 import com.developbettersolutions.miqaat.ui.theme.GoldSoft
 import com.developbettersolutions.miqaat.ui.theme.Ink
@@ -36,37 +28,27 @@ import com.developbettersolutions.miqaat.ui.theme.MiqaatTheme
 import com.developbettersolutions.miqaat.ui.theme.Muted
 import com.developbettersolutions.miqaat.ui.theme.Panel
 import java.time.Duration
-import java.time.LocalTime
+import java.time.Instant
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /**
  * Today's prayer schedule with a live next-prayer highlight and countdown.
- * Uses the stub services for now (see `service/`).
+ * Presentational: the schedule and the current instant are supplied by the
+ * caller (see MainActivity), which owns location and the per-second tick.
  */
 @Composable
 fun PrayerTimesScreen(
-    locationProvider: LocationProvider = StubLocationProvider(),
-    service: PrayerTimeService = StubPrayerTimeService(),
+    locationName: String,
+    schedule: PrayerSchedule?,
+    now: Instant,
 ) {
-    val location = remember { locationProvider.current() }
-    val schedule = remember(location) { service.schedule(location) }
-
-    // Tick once a second to drive the countdown.
-    var now by remember { mutableStateOf(LocalTime.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = LocalTime.now()
-            kotlinx.coroutines.delay(1000)
-        }
-    }
-
-    val next = schedule.next(now)
-
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column {
-            Text(location.name, color = Ink, fontWeight = FontWeight.SemiBold)
+            Text(locationName, color = Ink, fontWeight = FontWeight.SemiBold)
+            val next = schedule?.next(now)
             if (next != null) {
                 val d = Duration.between(now, next.time)
                 Text(
@@ -76,6 +58,16 @@ fun PrayerTimesScreen(
             }
         }
 
+        if (schedule == null) {
+            Text(
+                "Prayer times are not available for this location today.",
+                color = Muted,
+            )
+            return@Column
+        }
+
+        val zone = ZoneId.of(schedule.zoneId)
+        val next = schedule.next(now)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -83,7 +75,7 @@ fun PrayerTimesScreen(
                 .background(Panel),
         ) {
             schedule.times.forEachIndexed { index, time ->
-                PrayerRow(time, isNext = time == next)
+                PrayerRow(time, zone, isNext = time == next)
                 if (index != schedule.times.lastIndex) {
                     HorizontalDivider(color = Line)
                 }
@@ -93,7 +85,7 @@ fun PrayerTimesScreen(
 }
 
 @Composable
-private fun PrayerRow(time: PrayerTime, isNext: Boolean) {
+private fun PrayerRow(time: PrayerTime, zone: ZoneId, isNext: Boolean) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -108,7 +100,7 @@ private fun PrayerRow(time: PrayerTime, isNext: Boolean) {
             modifier = Modifier.weight(1f),
         )
         Text(
-            time.time.format(TIME_FORMAT),
+            TIME_FORMAT.format(time.time.atZone(zone)),
             color = if (isNext) Gold else Muted,
             textAlign = TextAlign.End,
         )
@@ -123,5 +115,19 @@ private fun formatCountdown(d: Duration): String {
 @Preview(showBackground = true, backgroundColor = 0xFF0E0C0A)
 @Composable
 private fun PrayerTimesPreview() {
-    MiqaatTheme { PrayerTimesScreen() }
+    val base = Instant.parse("2026-03-20T05:00:00Z")
+    val sample = PrayerSchedule(
+        times = listOf(
+            PrayerTime(Prayer.FAJR, base),
+            PrayerTime(Prayer.SUNRISE, base.plusSeconds(4500)),
+            PrayerTime(Prayer.DHUHR, base.plusSeconds(26000)),
+            PrayerTime(Prayer.ASR, base.plusSeconds(38000)),
+            PrayerTime(Prayer.MAGHRIB, base.plusSeconds(47000)),
+            PrayerTime(Prayer.ISHA, base.plusSeconds(51000)),
+        ),
+        zoneId = "Asia/Riyadh",
+    )
+    MiqaatTheme {
+        PrayerTimesScreen("Makkah", sample, base.plusSeconds(1000))
+    }
 }
