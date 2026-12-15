@@ -36,39 +36,62 @@ below map to the Home beat, Qibla, Verse, Radio and the end card.
 
 ### The lines, in order
 
+Recorded take (Youssef's v2 wording), as voiced in `audio/launch-vo.mp4`:
+
 **Line 1 — open**
-- Arabic: ميقاتُك إلى الصلاة، في تطبيقٍ واحد.
-- Transliteration: *mīqātuka ilā aṣ-ṣalāh, fī taṭbīqin wāḥid.*
-- English: Your appointed time for prayer, in one app.
+- Arabic: ميقاتك للصلاة في تطبيق واحد.
+- Transliteration: *mīqātuka lil-ṣalāh fī taṭbīqin wāḥid.*
+- English: Your mīqāt for prayer, in one app.
 
 **Line 2 — home / times (over "Pray on time.")**
-- Arabic: مواقيتُ دقيقةٌ أينما كنت، والأذانُ يُرفَع في وقته.
-- Transliteration: *mawāqītu daqīqatun aynamā kunt, wal-adhānu yurfaʿu fī waqtih.*
+- Arabic: مواقيت دقيقة أينما كنت، والأذان يرفع في وقته.
+- Transliteration: *mawāqītu daqīqa aynamā kunt, wal-adhānu yurfaʿu fī waqtih.*
 - English: Accurate times wherever you are, and the Athan called at its time.
 
 **Line 3 — Qibla (over "Face the Kaaba.")**
-- Arabic: ووجِّهْ قِبلتَك نحوَ الكعبة، عبر كاميرتك.
-- Transliteration: *wa wajjih qiblataka nahwa al-Kaʿbah, ʿabra kāmīratik.*
-- English: And face the Qibla toward the Kaaba, through your camera.
+- Arabic: وجه قبلتك نحو الكعبة بالكاميرا.
+- Transliteration: *wajjih qiblataka nahwa al-Kaʿbah bil-kāmīra.*
+- English: Face your Qibla toward the Kaaba, with the camera.
 
 **Line 4 — Jumu'ah (over the Friday card)**
-- Arabic: ويومَ الجمعة، سورةُ الكهف وأذكارُها في متناوَلِ يدك.
-- Transliteration: *wa yawma al-jumuʿah, sūratu al-Kahf wa adhkāruhā fī mutanāwali yadik.*
-- English: And on Friday, Surah Al-Kahf and its adhkar within reach.
+- Arabic: ومع يوم الجمعة، سورة الكهف وأذكارها قريبة منك.
+- Transliteration: *wa maʿa yawmi al-jumuʿah, sūratu al-Kahf wa adhkāruhā qarībatun mink.*
+- English: And come Friday, Surah Al-Kahf and its adhkar are near you.
 
 **Line 5 — Radio (over "Recitation, all day.")**
-- Arabic: تلاوةٌ تصحبُك طوالَ اليوم، بأصواتٍ تعرفها.
-- Transliteration: *tilāwatun taṣḥabuka ṭiwāla al-yawm, bi-aṣwātin taʿrifuhā.*
-- English: Recitation with you all day, in voices you know.
+- Arabic: تلاوة ترافقك طول اليوم بأصوات تعرفها.
+- Transliteration: *tilāwatun turāfiquka ṭūla al-yawm bi-aṣwātin taʿrifuhā.*
+- English: Recitation that accompanies you all day, in voices you know.
 
 **Line 6 — close (over the end card)**
-- Arabic: ميقات. صَلِّ كلَّ صلاةٍ في وقتها.
-- Transliteration: *Mīqāt. Ṣalli kulla ṣalātin fī waqtihā.*
+- Arabic: ميقات — صَلِّ كل صلاة في وقتها.
+- Transliteration: *Mīqāt — ṣalli kulla ṣalātin fī waqtihā.*
 - English: Miqāt. Pray every prayer on time.
 
 Total spoken time is about 23 seconds inside a 30-second video, so the read can
 stay slow and even. If a line feels long on the day, lines 2 and 5 are the two
 you can shorten first.
+
+---
+
+## English voice-over (for an English cut)
+
+Same six beats, written for the ear in English. A calm, warm read, about two words a
+second. To match the Arabic cut, a male voice keeps the two versions consistent, but
+a female read works too. No em dashes, nothing salesy.
+
+1. **Open** — Your appointed time for prayer, in one app.
+2. **Home** — Accurate times anywhere, and the Athan right on time.
+3. **Qibla** — Face the Qibla toward the Kaaba, right from your phone.
+4. **Friday / verse** — Come Friday, Surah Al-Kahf and its adhkar are close.
+5. **Radio** — Recitation with you all day, in voices you know.
+6. **Close** — Miqāt. Pray every prayer on time.
+
+Each line is eight to ten words, so it sits inside its scene at a slow read. Lines 2
+and 3 are the longest; shorten line 2 to "Accurate times anywhere, Athan on time." if
+the read runs past the scene. Record as one take, a short pause between lines, export
+to `audio/launch-vo-en.mp4`. The same mix command works with that file in place of
+the Arabic one.
 
 ---
 

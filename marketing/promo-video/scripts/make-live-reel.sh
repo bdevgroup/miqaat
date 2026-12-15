@@ -17,13 +17,12 @@ if [ "$VARIANT" = "appstore" ]; then ENDCARD="$CARD/card-end.png"; else ENDCARD=
 #   live:  arg1=bg png, arg2=session in-point, arg3=caption png
 SCENES=(
   "01open|card|$CARD/card-open.png|0|-|3.5"
-  "02anim|anim|$BG/horizon.png|$PROJ/footage/home-anim|$CARD/cap-home.png|3.0"
-  "03home|live|$BG/horizon.png|12|$CARD/cap-home.png|4.2"
-  "04qibla|live|$BG/masjid.png|106|$CARD/cap-qibla.png|4.5"
-  "05verse|live|$BG/morning.png|61|$CARD/cap-verse.png|4.8"
-  "06radio|live|$BG/deepnight.png|96|$CARD/cap-radio.png|4.3"
-  "07daily|live|$BG/dusk.png|72|$CARD/cap-daily.png|4.3"
-  "08end|card|$ENDCARD|0|-|4.2"
+  "02home|anim|$BG/horizon.png|$PROJ/footage/anim-home|$CARD/cap-home.png|5.6"
+  "03qibla|anim|$BG/masjid.png|$PROJ/footage/anim-qibla|$CARD/cap-qibla.png|5.0"
+  "04verse|anim|$BG/morning.png|$PROJ/footage/anim-verse|$CARD/cap-verse.png|5.2"
+  "05radio|anim|$BG/deepnight.png|$PROJ/footage/anim-radio|$CARD/cap-radio.png|4.6"
+  "06surah|anim|$BG/dusk.png|$PROJ/footage/anim-surah|$CARD/cap-daily.png|4.1"
+  "07end|card|$ENDCARD|0|-|4.3"
 )
 
 echo "Building scenes ($VARIANT)..."
