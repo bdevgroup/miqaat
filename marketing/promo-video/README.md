@@ -10,12 +10,13 @@ Pulled from the live site with the `motion-video` skill (`mv brand`), see
 
 > This folder (in the app repo) holds the **versioned text and the pipeline**:
 > the voice-over script, the audio direction, the captions, the dispatch brief and
-> the build scripts (including `scripts/make-live-reel.sh` and the frame/caption
-> overlays). The **rendered media** (the MP4s, the carousel PNGs and the PDF) and
-> the **live screen recording** (`footage/live/session.mp4`, ~110 MB) live in the
-> working folder `~/Documents/projects/miqaat-campaign/` and are not committed to
-> the app repo. The build commands below are written for that folder; the scripts
-> here are the same ones. Re-run them there to regenerate.
+> the build scripts (including `scripts/make-live-reel.sh`, the motion-graphic Home
+> replica `scripts/home-anim.html`, and the frame/caption overlays). The **rendered
+> media** (the MP4s, the carousel PNGs and the PDF) and the **live screen recording**
+> (`footage/live/session.mp4`, ~110 MB) live in the working folder
+> `~/Documents/projects/miqaat-campaign/` and are not committed to the app repo. The
+> build commands below are written for that folder; the scripts here are the same
+> ones. Re-run them there to regenerate.
 
 ## The audio decision (important)
 
@@ -51,19 +52,32 @@ Two reel variants on purpose:
 - **appstore** drops the App Store badge and link, because Apple rejects previews
   that show the App Store badge, the word "Download", or a price.
 
-## The live reel, scene by scene (29.5s)
+## The live reel, scene by scene (29.3s)
 
 1. Open card: مِيقات wordmark on a dawn ground
-2. Home, live countdown to Maghrib ("Pray on time.") over the horizon dawn sky
-3. Qibla, the live map with the great-circle line to Makkah ("Face the Kaaba.") over the masjid photo
-4. Verse, Surah Al-Kahf of the day ("Surah Al-Kahf, ready.") over a morning sky
-5. Radio, a reciter playing live ("Recitation, all day.") over a night sky
-6. Surah, Surah Ar-Rahman of the day ("A surah of the day.") over a dusk sky
-7. End card: name, tagline, link
+2. Home, **motion-graphic intro**: a pixel-faithful replica of the Home screen
+   assembles itself (the countdown ticks in, the prayer cards stagger up, the compass
+   needle swings to the Qibla), settles at 00:58:56, and match-cuts into the live app
+3. Home, the real app running the same screen ("Pray on time.") over the horizon dawn sky
+4. Qibla, the live map with the great-circle line to Makkah ("Face the Kaaba.") over the masjid photo
+5. Verse, Surah Al-Kahf of the day ("Surah Al-Kahf, ready.") over a morning sky
+6. Radio, a reciter playing live ("Recitation, all day.") over a night sky
+7. Surah, Surah Ar-Rahman of the day ("A surah of the day.") over a dusk sky
+8. End card: name, tagline, link
 
 What moves inside the phone is the real app running: the countdown ticks, the Qibla
 map holds its line to Makkah, the radio shows "LIVE". The iPhone frame, the dawn
 backgrounds and the serif captions are composited around it.
+
+### The motion-graphic intro (scene 2)
+
+`scripts/home-anim.html` is a faithful HTML/CSS rebuild of the Home screen. Its final
+settled frame is matched to the live footage (same layout, same 00:58:56), so the
+crossfade reads as the interface coming alive. `scripts/render-home-anim.mjs` renders
+its entrance animation to a deterministic 90-frame PNG sequence (puppeteer, a
+`render(t)` driver), and `make-live-reel.sh` composites that into the iPhone frame
+exactly like the live scenes. To re-tune the animation, edit `home-anim.html` and
+re-run the renderer.
 
 ## How the live footage was made (reproducible)
 
@@ -97,6 +111,9 @@ puppeteer).
 # cards, iphone frame + captions -> footage/
 node scripts/render-cards.mjs
 node scripts/render-overlays.mjs
+
+# the motion-graphic Home intro -> footage/home-anim/ (90-frame sequence)
+node scripts/render-home-anim.mjs
 
 # the live reel, both variants -> out/launch-v2-<variant>-silent.mp4
 bash scripts/make-live-reel.sh social

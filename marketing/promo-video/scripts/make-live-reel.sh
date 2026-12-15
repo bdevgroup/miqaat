@@ -16,13 +16,14 @@ if [ "$VARIANT" = "appstore" ]; then ENDCARD="$CARD/card-end.png"; else ENDCARD=
 #   card:  arg1=card png
 #   live:  arg1=bg png, arg2=session in-point, arg3=caption png
 SCENES=(
-  "01open|card|$CARD/card-open.png|0|-|4.0"
-  "02home|live|$BG/horizon.png|12|$CARD/cap-home.png|5.0"
-  "03qibla|live|$BG/masjid.png|106|$CARD/cap-qibla.png|5.0"
-  "04verse|live|$BG/morning.png|61|$CARD/cap-verse.png|5.0"
-  "05radio|live|$BG/deepnight.png|96|$CARD/cap-radio.png|4.5"
-  "06daily|live|$BG/dusk.png|72|$CARD/cap-daily.png|4.5"
-  "07end|card|$ENDCARD|0|-|4.5"
+  "01open|card|$CARD/card-open.png|0|-|3.5"
+  "02anim|anim|$BG/horizon.png|$PROJ/footage/home-anim|$CARD/cap-home.png|3.0"
+  "03home|live|$BG/horizon.png|12|$CARD/cap-home.png|4.2"
+  "04qibla|live|$BG/masjid.png|106|$CARD/cap-qibla.png|4.5"
+  "05verse|live|$BG/morning.png|61|$CARD/cap-verse.png|4.8"
+  "06radio|live|$BG/deepnight.png|96|$CARD/cap-radio.png|4.3"
+  "07daily|live|$BG/dusk.png|72|$CARD/cap-daily.png|4.3"
+  "08end|card|$ENDCARD|0|-|4.2"
 )
 
 echo "Building scenes ($VARIANT)..."
@@ -35,6 +36,20 @@ for s in "${SCENES[@]}"; do
     ffmpeg -y -loglevel error -loop 1 -i "$a1" \
       -vf "scale=1080:1920,zoompan=z='if(eq(on,0),1.05,max(1.0,zoom-0.0008))':d=1:x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':s=1080x1920:fps=$FPS,format=yuv420p" \
       -frames:v "$frames" -r "$FPS" -c:v libx264 -preset medium -crf 18 "$outf"
+  elif [ "$type" = "anim" ]; then
+    # motion-graphic replica (PNG sequence in $ss) composited into the frame, same as live
+    ffmpeg -y -loglevel error \
+      -loop 1 -t "$dur" -i "$a1" \
+      -framerate "$FPS" -i "$ss/f-%03d.png" \
+      -loop 1 -t "$dur" -i "$FR" \
+      -loop 1 -t "$dur" -i "$cap" \
+      -filter_complex "\
+[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,eq=brightness=-0.17:saturation=1.05,vignette=PI/4.5,format=yuv420p[bg];\
+[1:v]scale=500:1083[pv];\
+[bg][pv]overlay=290:210[o1];\
+[o1][2:v]overlay=0:0[o2];\
+[o2][3:v]overlay=0:0,fps=$FPS[o3]" \
+      -map "[o3]" -t "$dur" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p "$outf"
   else
     # bg cover-scale (center crop) + darken + vignette; live video in frame; caption on top
     ffmpeg -y -loglevel error \
