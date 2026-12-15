@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Miqaat"
 include(":app")
+include(":core")
