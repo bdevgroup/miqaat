@@ -105,8 +105,9 @@ Each live scene has a short serif caption below the phone, in the house gold-on-
 - **Verse:** Friday / "Surah Al-Kahf, ready."
 - **Radio:** Live radio / "Recitation, all day."
 - **Surah:** Each day / "A surah of the day."
-- **End card (social):** "مِيقات · Miqāt" / "Prayer times, Athan and Qibla" / "Now on
-  the App Store" / apps.apple.com/app/id6843912169 / miqaaat.com
+- **End card (social):** "مِيقات · Miqāt" / "Prayer times, Athan and Qibla" / the
+  official "Download on the App Store" badge / a QR code to the listing with "Scan to
+  download" / miqaaat.com
 - **End card (App Store cut):** same, with the App Store line and the apps.apple.com
   link removed (Apple rejects previews that show the App Store badge, the word
   "Download", or a price). Website only.

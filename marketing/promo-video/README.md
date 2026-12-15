@@ -12,11 +12,12 @@ Pulled from the live site with the `motion-video` skill (`mv brand`), see
 > voice-over script (Arabic + English), the audio direction, the captions, the
 > dispatch brief, and the build scripts — the animated screen replicas
 > (`scripts/{home,qibla,verse,radio,surah}-anim.html`), the renderer
-> (`scripts/render-anim.mjs`), the reel compositor (`scripts/make-live-reel.sh`) and
-> the VO mix (`scripts/mix-reel.sh`). The **rendered media** (the MP4s, the carousel
-> PNGs and the PDF) lives in the working folder `~/Documents/projects/miqaat-campaign/`
-> and is not committed. The build commands below are written for that folder; the
-> scripts here are the same ones. Re-run them there to regenerate.
+> (`scripts/render-anim.mjs`), the reel compositor (`scripts/make-live-reel.sh`), the
+> VO mix (`scripts/mix-reel.sh`), the cards (`scripts/card.html`) and the App Store QR
+> (`scripts/make-qr.py`). The **rendered media** (the MP4s, the carousel PNGs and the
+> PDF) lives in the working folder `~/Documents/projects/miqaat-campaign/` and is not
+> committed. The build commands below are written for that folder; the scripts here
+> are the same ones. Re-run them there to regenerate.
 
 ## The audio decision (important)
 
@@ -97,7 +98,10 @@ Node uses the `motion-video` skill's own `node_modules` (symlinked here for
 puppeteer).
 
 ```bash
-# cards, iphone frame + captions -> footage/
+# App Store QR for the social end card -> footage/qr-appstore.png
+python3 scripts/make-qr.py
+
+# cards (the social end card inlines the QR + the App Store badge) -> footage/
 node scripts/render-cards.mjs
 node scripts/render-overlays.mjs
 
