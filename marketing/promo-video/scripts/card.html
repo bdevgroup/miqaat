@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{
+    --ink:#0e0c0a;      /* near-black ground */
+    --ink2:#17120b;     /* warm shadow */
+    --gold:#dfae56;     /* brand gold (dark-mode accent) */
+    --gold2:#c9922f;    /* deeper gold */
+    --cream:#f4efe4;    /* headline cream */
+    --muted:#b8ab93;    /* muted warm grey */
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1920px;background:var(--ink);overflow:hidden}
+  .stage{position:relative;width:1080px;height:1920px;background:var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  /* dawn bloom */
+  .bloom{position:absolute;left:50%;top:62%;width:1400px;height:1400px;margin-left:-700px;margin-top:-700px;
+    background:radial-gradient(circle at 50% 50%, rgba(223,174,86,.22) 0%, rgba(201,146,47,.10) 26%, rgba(14,12,10,0) 60%);
+    filter:blur(6px);pointer-events:none}
+  .bloom.top{top:30%}
+  .vign{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(130% 90% at 50% 46%, rgba(14,12,10,0) 52%, rgba(6,5,4,.85) 100%)}
+  /* horizon hairline */
+  .rule{width:132px;height:1px;background:linear-gradient(90deg,rgba(223,174,86,0),var(--gold),rgba(223,174,86,0));margin:34px auto}
+  .content{position:relative;z-index:2;padding:0 110px;width:100%}
+  .ar{font-family:"Geeza Pro","Baghdad","Damascus",serif;color:var(--cream);line-height:1}
+  .serif{font-family:"Hoefler Text","Didot","Iowan Old Style",Georgia,serif}
+  .kicker{font-family:"Hoefler Text",Georgia,serif;letter-spacing:.42em;text-transform:uppercase;
+    font-size:30px;color:var(--gold);font-weight:600;padding-left:.42em}
+  .gi{font-style:italic;color:var(--gold)}
+  .tagline{font-family:"Hoefler Text",Georgia,serif;color:var(--muted);font-size:40px;line-height:1.5;margin-top:4px}
+  /* film grain */
+  .grain{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.05;mix-blend-mode:soft-light;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+
+  /* ---- OPEN ---- */
+  #open .wordmark{font-size:250px;font-weight:400;letter-spacing:.02em;text-shadow:0 2px 60px rgba(223,174,86,.18)}
+  #open .name{font-family:"Hoefler Text",Georgia,serif;font-size:58px;letter-spacing:.5em;color:var(--gold);
+    text-transform:uppercase;margin-top:30px;padding-left:.5em}
+  #open .tag{margin-top:26px;font-size:42px;color:var(--muted);letter-spacing:.01em}
+
+  /* ---- JUMUAH ---- */
+  #jumuah .head{font-size:120px;line-height:1.05;color:var(--cream);font-weight:400}
+  #jumuah .sub{margin-top:40px;font-size:46px;line-height:1.5;color:var(--muted);
+    font-family:"Hoefler Text",Georgia,serif;max-width:820px;margin-left:auto;margin-right:auto}
+  #jumuah .small{margin-top:40px;font-size:30px;letter-spacing:.38em;color:var(--gold);text-transform:uppercase;padding-left:.38em}
+
+  /* ---- END ---- */
+  #end .wordmark{font-family:"Geeza Pro","Baghdad",serif;font-size:150px;color:var(--cream);line-height:1}
+  #end .name{font-family:"Hoefler Text",Georgia,serif;font-size:96px;color:var(--cream);font-weight:400;margin-top:10px}
+  #end .tag{margin-top:26px;font-size:44px;color:var(--muted);font-family:"Hoefler Text",Georgia,serif}
+  .foot{position:absolute;left:0;right:0;bottom:230px;z-index:6;text-align:center;padding:0 90px}
+  .store{font-family:"Hoefler Text",Georgia,serif;font-size:34px;letter-spacing:.3em;color:var(--gold);
+    text-transform:uppercase;padding-left:.3em}
+  .url{margin-top:18px;font-size:40px;color:var(--cream);font-family:"Hoefler Text",Georgia,serif}
+  .site{margin-top:10px;font-size:34px;color:var(--muted);font-family:"Hoefler Text",Georgia,serif}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bloom" id="bloom"></div>
+  <div class="content" id="content"></div>
+  <div class="vign"></div>
+  <div class="grain"></div>
+</div>
+<script>
+  const card = new URLSearchParams(location.search).get('card') || 'open';
+  const stage = document.getElementById('stage');
+  const content = document.getElementById('content');
+  const bloom = document.getElementById('bloom');
+  stage.id = (card === 'end-store') ? 'end' : card;
+  if (card === 'open') {
+    content.innerHTML =
+      '<div class="ar wordmark">مِيقات</div>' +
+      '<div class="name">Miqāt</div>' +
+      '<div class="rule"></div>' +
+      '<div class="tag">Prayer times <span class="gi">·</span> Athan <span class="gi">·</span> Qibla</div>';
+  } else if (card === 'jumuah') {
+    bloom.classList.add('top');
+    content.innerHTML =
+      '<div class="small">Friday</div>' +
+      '<div class="serif head" style="margin-top:28px">Friday, <span class="gi">set apart.</span></div>' +
+      '<div class="sub">Surah Al-Kahf and the Jumu’ah adhkar, gathered for you.</div>';
+  } else if (card === 'end' || card === 'end-store') {
+    const store = card === 'end-store'
+      ? '<div class="store">Now on the App Store</div>' +
+        '<div class="url">apps.apple.com/app/id6843912169</div>' +
+        '<div class="site">miqaaat.com</div>'
+      : '<div class="url" style="color:var(--gold)">Pray every prayer on time.</div>' +
+        '<div class="site">miqaaat.com</div>';
+    content.innerHTML =
+      '<div class="ar wordmark">مِيقات</div>' +
+      '<div class="name">Miqāt</div>' +
+      '<div class="rule"></div>' +
+      '<div class="tag">Prayer times, Athan and Qibla</div>';
+    const foot = document.createElement('div');
+    foot.className = 'foot';
+    foot.innerHTML = store;
+    stage.appendChild(foot);
+  }
+  document.title = 'ready';
+</script>
+</body>
+</html>
