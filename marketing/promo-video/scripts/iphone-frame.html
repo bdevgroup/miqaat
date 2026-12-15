@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1920px;background:transparent}
+  .stage{position:relative;width:1080px;height:1920px}
+  /* Screen hole 500x1083 at (290,210). Bezel is a spread box-shadow ring,
+     so the inner rect stays a transparent hole for the live video behind it. */
+  .phone{position:absolute;left:290px;top:210px;width:500px;height:1083px;border-radius:56px;
+    background:transparent;
+    box-shadow:
+      0 0 0 2px #0c0c0e,
+      0 0 0 13px #2b2b2f,
+      0 0 0 15px #51515a,
+      0 0 0 17px #141418,
+      0 44px 120px rgba(0,0,0,.7),
+      0 12px 40px rgba(0,0,0,.55);
+  }
+  .glare{position:absolute;left:290px;top:210px;width:500px;height:1083px;border-radius:50px;overflow:hidden;pointer-events:none}
+  .glare::before{content:'';position:absolute;left:-20%;top:-10%;width:95%;height:55%;
+    background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,0) 60%);transform:rotate(-8deg)}
+  .btn{position:absolute;background:linear-gradient(90deg,#3a3a3e,#5a5a60 60%,#2e2e32);border-radius:3px}
+  .btn.r{left:806px;width:5px}
+  .btn.l{left:267px;width:5px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="btn l" style="top:430px;height:126px"></div>
+  <div class="btn l" style="top:580px;height:74px"></div>
+  <div class="btn r" style="top:500px;height:142px"></div>
+  <div class="phone"></div>
+  <div class="glare"></div>
+</div>
+</body>
+</html>

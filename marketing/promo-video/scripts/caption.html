@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  :root{--gold:#dfae56;--cream:#f4efe4;--muted:#cdbfa6}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1920px;background:transparent;font-family:"Hoefler Text","Didot",Georgia,serif}
+  .band{position:absolute;left:0;right:0;top:1360px;text-align:center;padding:0 90px}
+  .kicker{font-size:28px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);font-weight:600;padding-left:.42em;
+    text-shadow:0 2px 20px rgba(0,0,0,.6)}
+  .rule{width:90px;height:1px;margin:22px auto;background:linear-gradient(90deg,rgba(223,174,86,0),var(--gold),rgba(223,174,86,0))}
+  .head{font-size:92px;line-height:1.05;color:var(--cream);text-shadow:0 3px 30px rgba(0,0,0,.7)}
+  .gi{font-style:italic;color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="band" id="band"></div>
+<script>
+  const caps = {
+    home:  { k:'Prayer times', h:'Pray <span class="gi">on time.</span>' },
+    qibla: { k:'Qibla',        h:'Face the <span class="gi">Kaaba.</span>' },
+    verse: { k:'Friday',       h:'Surah Al-Kahf, <span class="gi">ready.</span>' },
+    radio: { k:'Live radio',   h:'Recitation, <span class="gi">all day.</span>' },
+    daily: { k:'Each day',     h:'A surah of <span class="gi">the day.</span>' },
+  };
+  const c = caps[new URLSearchParams(location.search).get('c') || 'home'];
+  document.getElementById('band').innerHTML =
+    `<div class="kicker">${c.k}</div><div class="rule"></div><div class="head">${c.h}</div>`;
+  document.title='ready';
+</script>
+</body>
+</html>
