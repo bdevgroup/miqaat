@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-font-smoothing:antialiased; }
+  html,body { width:500px; height:1083px; overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif; }
+  #screen { position:relative; width:500px; height:1083px; background:radial-gradient(120% 70% at 50% 14%,#14100b 0%,#0c0a08 60%,#090807 100%); color:#e8ddc9; }
+  #status { position:absolute; top:0; left:0; right:0; height:56px; }
+  #status .time { position:absolute; left:70px; top:18px; font-size:17px; font-weight:600; color:#fff; letter-spacing:.3px; }
+  #island { position:absolute; left:175px; top:14px; width:118px; height:30px; background:#000; border-radius:16px; }
+  #status .right { position:absolute; right:20px; top:20px; display:flex; gap:7px; align-items:center; }
+  .bar { width:3px; background:#fff; border-radius:1px; display:inline-block; }
+  #hdr { position:absolute; top:92px; left:24px; right:24px; height:34px; }
+  #hdr .t { position:absolute; left:28px; top:2px; font-size:22px; font-weight:600; color:#f4efe4; }
+  #hdr .ic { position:absolute; left:0; top:4px; color:#dfae56; font-size:18px; }
+  #hdr .live { position:absolute; right:2px; top:7px; font-size:12px; letter-spacing:2px; color:#8a8176; }
+  #list { position:absolute; top:150px; left:22px; right:22px; }
+  .row { position:relative; height:64px; border-radius:16px; background:#140f09; border:1px solid #201a11; margin-bottom:10px; }
+  .row .play { position:absolute; left:14px; top:18px; width:28px; height:28px; border-radius:50%; border:1.5px solid #6f6354; color:#b8ab93; font-size:12px; display:flex; align-items:center; justify-content:center; }
+  .row .nm { position:absolute; left:58px; top:13px; font-size:16px; color:#e2d8c4; font-weight:500; }
+  .row .sub { position:absolute; left:58px; top:35px; font-size:12px; color:#8a8176; }
+  .row.live { background:#1a1206; border:1px solid #6a4e1a; }
+  .row.live .play { border-color:#dfae56; color:#dfae56; background:rgba(223,174,86,.12); }
+  .row.live .nm { color:#f4efe4; }
+  .row .livetag { position:absolute; right:16px; top:24px; font-size:11px; letter-spacing:1px; color:#dfae56; font-weight:700; opacity:0; }
+  .row .livetag .d { display:inline-block; width:6px; height:6px; border-radius:50%; background:#dfae56; margin-right:5px; vertical-align:middle; }
+  #eq { position:absolute; right:14px; top:22px; width:34px; height:22px; display:flex; align-items:flex-end; gap:3px; opacity:0; }
+  #eq i { width:4px; background:#dfae56; border-radius:1px; height:6px; }
+  #nav { position:absolute; top:978px; left:95px; width:310px; height:70px; border-radius:26px; background:#15110cEE; border:1px solid #241d14; }
+  .nv { position:absolute; top:14px; width:90px; text-align:center; font-size:11px; color:#8a8176; }
+  .nv .ni { font-size:19px; display:block; margin-bottom:3px; }
+  .nv.act { color:#dfae56; } .nv.act .ni { color:#dfae56; }
+  .nv.act::before { content:""; position:absolute; left:14px; top:-4px; right:14px; bottom:-6px; background:rgba(223,174,86,.10); border-radius:16px; }
+</style></head>
+<body><div id="screen">
+  <div id="status" class="el"><div class="time">09:41</div><div id="island"></div>
+    <div class="right"><span class="bar" style="height:6px"></span><span class="bar" style="height:9px"></span><span class="bar" style="height:12px"></span><span class="bar" style="height:15px"></span>
+    <span style="color:#fff;font-size:15px;margin-left:3px">&#9830;</span>
+    <span style="display:inline-block;width:24px;height:12px;border:1px solid #fff;border-radius:3px;position:relative"><span style="position:absolute;left:1px;top:1px;bottom:1px;width:16px;background:#38d06a;border-radius:1px"></span></span></div></div>
+  <div id="hdr" class="el"><span class="ic">&#9775;</span><span class="t">Live radio</span></div>
+  <div id="list"></div>
+  <div id="nav" class="el">
+    <div class="nv" style="left:0"><span class="ni">&#8962;</span>Home</div>
+    <div class="nv" style="left:108px"><span class="ni">&#9678;</span>Qibla</div>
+    <div class="nv act" style="left:216px"><span class="ni">&#9775;</span>Radio</div>
+  </div>
+</div>
+<script>
+  var items=[
+    ['Tarateel','Recitation &middot; multi-reciter'],
+    ['Qurango Mix','Mp3Quran &middot; multi-reciter'],
+    ['Tafseer','Qur’an commentary'],
+    ['Maher al-Mu’aiqly','Madina &middot; imam',1],
+    ['Saud ash-Shuraim','Makkah &middot; imam'],
+    ['Sa’d al-Ghamidi','Saudi Arabia &middot; reciter'],
+    ['Ahmad al-’Ajmi','Saudi Arabia &middot; reciter'],
+    ['Assadissa','Morocco &middot; Radio Mohammed VI']
+  ];
+  var list=document.getElementById('list');
+  items.forEach(function(it){
+    var r=document.createElement('div'); r.className='row'+(it[2]?' live':'');
+    var extra=it[2]?'<div class="livetag"><span class="d"></span>LIVE</div><div id="eq"><i></i><i></i><i></i><i></i><i></i></div>':'';
+    r.innerHTML='<div class="play">&#9654;</div><div class="nm">'+it[0]+'</div><div class="sub">'+it[1]+'</div>'+extra;
+    list.appendChild(r);
+  });
+  var rows=[].slice.call(list.querySelectorAll('.row'));
+  var eqbars=[].slice.call(document.querySelectorAll('#eq i'));
+  function ease(p){ p=Math.max(0,Math.min(1,p)); return 1-Math.pow(1-p,3); }
+  function seg(t,a,b){ return ease((t-a)/(b-a)); }
+  function setIn(el,p,dy){ el.style.opacity=p; el.style.transform='translateY('+((1-p)*(dy||16))+'px)'; }
+  window.render=function(t){
+    document.getElementById('screen').style.opacity=seg(t,0,0.22);
+    setIn(document.getElementById('status'),seg(t,0.06,0.45),10);
+    setIn(document.getElementById('hdr'),seg(t,0.1,0.5),12);
+    rows.forEach(function(r,i){ var p=seg(t,0.3+i*0.07,0.3+i*0.07+0.4); r.style.opacity=p; r.style.transform='translateY('+((1-p)*18)+'px)'; });
+    // the live row activates
+    var lv=seg(t,1.6,2.0);
+    var tag=document.querySelector('.livetag'); if(tag) tag.style.opacity=lv;
+    var eq=document.getElementById('eq'); if(eq) eq.style.opacity=lv;
+    // equalizer bars bounce (represents the recitation audio)
+    eqbars.forEach(function(b,i){ var h=6+14*(0.5+0.5*Math.sin(t*9+i*1.3))*(t>1.7?1:0); b.style.height=h.toFixed(1)+'px'; });
+    setIn(document.getElementById('nav'),seg(t,0.4,0.85),14);
+  };
+  window.render(0); window.READY=true;
+</script></body></html>
