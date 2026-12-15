@@ -1,8 +1,24 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Release signing material is supplied by Youssef and never committed. Either a
+// git-ignored `android/keystore.properties` (storeFile/storePassword/keyAlias/
+// keyPassword) or the MIQAAT_KEYSTORE / MIQAAT_KEYSTORE_PASSWORD / MIQAAT_KEY_ALIAS
+// / MIQAAT_KEY_PASSWORD environment variables (CI). When neither is present the
+// release build is produced unsigned, so a plain `assembleRelease` still works.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+val hasReleaseSigning =
+    keystorePropertiesFile.exists() || System.getenv("MIQAAT_KEYSTORE") != null
 
 android {
     namespace = "com.developbettersolutions.miqaat"
@@ -16,6 +32,24 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                if (keystorePropertiesFile.exists()) {
+                    storeFile = file(keystoreProperties.getProperty("storeFile"))
+                    storePassword = keystoreProperties.getProperty("storePassword")
+                    keyAlias = keystoreProperties.getProperty("keyAlias")
+                    keyPassword = keystoreProperties.getProperty("keyPassword")
+                } else {
+                    storeFile = file(System.getenv("MIQAAT_KEYSTORE"))
+                    storePassword = System.getenv("MIQAAT_KEYSTORE_PASSWORD")
+                    keyAlias = System.getenv("MIQAAT_KEY_ALIAS")
+                    keyPassword = System.getenv("MIQAAT_KEY_PASSWORD")
+                }
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -23,6 +57,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
@@ -41,6 +78,9 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
+    implementation(libs.play.services.location)
+    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

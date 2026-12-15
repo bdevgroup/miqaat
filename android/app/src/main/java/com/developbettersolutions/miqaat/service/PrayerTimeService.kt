@@ -3,34 +3,49 @@ package com.developbettersolutions.miqaat.service
 import com.developbettersolutions.miqaat.model.Prayer
 import com.developbettersolutions.miqaat.model.PrayerSchedule
 import com.developbettersolutions.miqaat.model.PrayerTime
-import java.time.LocalTime
+import com.developbettersolutions.miqaat.prayer.ComputeOptions
+import com.developbettersolutions.miqaat.prayer.DateComponents
+import com.developbettersolutions.miqaat.prayer.computePrayerTimes
+import java.time.LocalDate
 
 /**
- * Computes a day's [PrayerSchedule] for a location.
- *
- * TODO (parity): port the desktop server's Aladhan-method -> parameter mapping
- * (`server/src/prayer-times/adhan-compute.ts`) and the `adhan` algorithm to
- * Kotlin, covered by a parity test against the canonical fixtures so Android,
- * iOS, desktop, and the Expo scaffold agree to the minute.
+ * Computes a day's [PrayerSchedule] for a location, backed by the Kotlin adhan
+ * port in `:core`. Results match the desktop server, the iOS app and the Expo
+ * scaffold to the minute (see the `:core` parity test).
  */
 interface PrayerTimeService {
-    fun schedule(location: Location): PrayerSchedule
+    /**
+     * Times for [civilDate] (the calendar day in the location's own time zone)
+     * at [location], or null for polar day/night where they do not exist.
+     */
+    fun schedule(
+        civilDate: LocalDate,
+        location: Location,
+        settings: CalculationSettings = CalculationSettings.DEFAULT,
+    ): PrayerSchedule?
 }
 
-/**
- * Placeholder returning fixed, plausible times so the UI renders during
- * scaffolding. NOT astronomically correct: replace with the real port.
- */
-class StubPrayerTimeService : PrayerTimeService {
-    override fun schedule(location: Location): PrayerSchedule = PrayerSchedule(
-        times = listOf(
-            PrayerTime(Prayer.FAJR, LocalTime.of(5, 12)),
-            PrayerTime(Prayer.SUNRISE, LocalTime.of(6, 34)),
-            PrayerTime(Prayer.DHUHR, LocalTime.of(12, 18)),
-            PrayerTime(Prayer.ASR, LocalTime.of(15, 41)),
-            PrayerTime(Prayer.MAGHRIB, LocalTime.of(18, 2)),
-            PrayerTime(Prayer.ISHA, LocalTime.of(19, 24)),
-        ),
-        zoneId = location.zoneId,
-    )
+/** Real service backed by the adhan port. */
+class AdhanPrayerTimeService : PrayerTimeService {
+    override fun schedule(
+        civilDate: LocalDate,
+        location: Location,
+        settings: CalculationSettings,
+    ): PrayerSchedule? {
+        val result = computePrayerTimes(
+            ComputeOptions(
+                lat = location.latitude,
+                lng = location.longitude,
+                date = DateComponents(civilDate.year, civilDate.monthValue, civilDate.dayOfMonth),
+                method = settings.method,
+                madhab = settings.madhab,
+                customFajrAngle = settings.customFajrAngle,
+                customIshaAngle = settings.customIshaAngle,
+                customIshaInterval = settings.customIshaInterval,
+            ),
+        ) ?: return null
+
+        val times = result.ordered.map { (name, instant) -> PrayerTime(Prayer.from(name), instant) }
+        return PrayerSchedule(times, location.zoneId)
+    }
 }
