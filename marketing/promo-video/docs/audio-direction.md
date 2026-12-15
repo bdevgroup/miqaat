@@ -56,15 +56,19 @@ The skill's `mix` command ducks the bed under the voice, fades it, and normalise
 fades and loudness are exactly what we want; nothing about the command assumes the
 bed is musical.
 
-From `~/Documents/projects/miqaat-campaign`, once `audio/launch-vo.mp4` exists:
+From `~/Documents/projects/miqaat-campaign`, once `audio/launch-vo.mp4` exists.
+The live reel is bespoke, so first give the skill the picture it expects to mux onto:
 
 ```bash
+cp out/launch-v2-social-silent.mp4 out/launch.mp4
 node ~/.claude/skills/motion-video/scripts/mv.mjs mix \
   --v launch \
   --vo audio/launch-vo.mp4 \
   --music audio/ambiance-dawn.wav \
   --music-start 0
 ```
+
+For the App Store version, repeat with `out/launch-v2-appstore-silent.mp4`.
 
 It will transcribe the take locally (nothing leaves the Mac), find the pause after
 each of the six lines, place each line on its scene, duck the ambiance under the

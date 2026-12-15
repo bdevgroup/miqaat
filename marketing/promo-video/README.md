@@ -10,10 +10,12 @@ Pulled from the live site with the `motion-video` skill (`mv brand`), see
 
 > This folder (in the app repo) holds the **versioned text and the pipeline**:
 > the voice-over script, the audio direction, the captions, the dispatch brief and
-> the build scripts. The **rendered media** (the MP4s, the carousel PNGs and the
-> PDF) lives in the working folder `~/Documents/projects/miqaat-campaign/` and is
-> not committed to the app repo. The build commands below are written for that
-> folder; the scripts here are the same ones. Re-run them there to regenerate.
+> the build scripts (including `scripts/make-live-reel.sh` and the frame/caption
+> overlays). The **rendered media** (the MP4s, the carousel PNGs and the PDF) and
+> the **live screen recording** (`footage/live/session.mp4`, ~110 MB) live in the
+> working folder `~/Documents/projects/miqaat-campaign/` and are not committed to
+> the app repo. The build commands below are written for that folder; the scripts
+> here are the same ones. Re-run them there to regenerate.
 
 ## The audio decision (important)
 
@@ -25,75 +27,89 @@ Full direction and the exact mix command are in `docs/audio-direction.md`. The
 script is in `docs/voice-over.md` (Arabic plus an English gloss).
 
 The rendered videos in `out/` are **silent masters**. They are finished picture.
-The audio is added once Youssef records the Arabic take, by running one mix command
-that lays the voice over the dawn ambiance and ducks it. Nothing here synthesises an
+The audio is added once Youssef records the Arabic take; nothing here synthesises an
 Arabic voice.
 
 ## Deliverables (in `out/`)
 
+**Primary: the live reel** (real app footage, framed in an iPhone over the dawn
+skies and the masjid photo):
+
 | File | What | Use |
 |---|---|---|
-| `out/launch-social-silent.mp4` | 1080x1920, 30.5s, silent | the social reel (picture) |
-| `out/launch-appstore-silent.mp4` | 1080x1920, 29.5s, silent | App Store app preview (clean end card, no store badge or link) |
+| `out/launch-v2-social-silent.mp4` | 1080x1920, 29.5s, silent | the social reel |
+| `out/launch-v2-appstore-silent.mp4` | 1080x1920, 29.5s, silent | App Store preview (clean end card, no store badge or link) |
 | `out/carousel/slide-01..08.png` | 8x 1080x1350 | the poster carousel |
 | `out/carousel/carousel.pdf` | 8-page PDF | LinkedIn document carousel |
-| `footage/card-*.png` | the open / Jumu'ah / end cards | reused by the reel |
+
+**Alternate: a static cut** (the App Store marketing screenshots floated whole, no
+simulator needed) is in `out/launch-social-silent.mp4` and
+`out/launch-appstore-silent.mp4`. A fallback; the live cut above is the one to post.
 
 Two reel variants on purpose:
 - **social** ends on a card that says "Now on the App Store" with the link.
 - **appstore** drops the App Store badge and link, because Apple rejects previews
-  that show the App Store badge, the word "Download" or a price.
+  that show the App Store badge, the word "Download", or a price.
 
-## The reel, scene by scene (both ~30s)
+## The live reel, scene by scene (29.5s)
 
 1. Open card: مِيقات wordmark on a dawn ground
-2. Home, "Pray on time." (accurate times + live countdown)
-3. Widget, "Always a glance away."
-4. Qibla, "Face the Kaaba." (AR Qibla through the camera)
-5. Jumu'ah card: Surah Al-Kahf and the Friday adhkar
-6. Radio, "Recitation, all day."
-7. Hadith, "A hadith each day." (verse, surah, hadith)
-8. End card: name, tagline, link
+2. Home, live countdown to Maghrib ("Pray on time.") over the horizon dawn sky
+3. Qibla, the live map with the great-circle line to Makkah ("Face the Kaaba.") over the masjid photo
+4. Verse, Surah Al-Kahf of the day ("Surah Al-Kahf, ready.") over a morning sky
+5. Radio, a reciter playing live ("Recitation, all day.") over a night sky
+6. Surah, Surah Ar-Rahman of the day ("A surah of the day.") over a dusk sky
+7. End card: name, tagline, link
 
-The app's six App Store screenshots (gold-on-black, with their own elegant
-headlines) float whole on the near-black ground with a gentle settle, so nothing is
-cropped and every headline stays readable. The three cards are rendered to match.
+What moves inside the phone is the real app running: the countdown ticks, the Qibla
+map holds its line to Makkah, the radio shows "LIVE". The iPhone frame, the dawn
+backgrounds and the serif captions are composited around it.
 
-## Honest note on the App Store preview
+## How the live footage was made (reproducible)
 
-Apple's app previews are meant to be **on-device screen recordings** of the app in
-use. The `appstore` cut here is built from the App Store marketing screenshots and
-title cards, which is perfect for social but may not pass App Store review as the
-listing's preview video. For the actual App Store listing, the safer path is a real
-screen recording of the app (Qibla moving, the countdown ticking, the radio
-playing). If Youssef records those, the same pipeline will cut them in. For every
-social channel, the `social` cut is the primary deliverable and has no such
+1. Built the iOS app for the Simulator (`xcodegen` + the Simulator build), launched
+   it, set the location to Istanbul so the times and Qibla are real.
+2. Recorded one ~2 minute session with `xcrun simctl io <udid> recordVideo` while
+   driving the app (home countdown, Verse, Surah, Radio play, Qibla map). Saved to
+   `footage/live/session.mp4` (1320x2868).
+3. `scripts/make-live-reel.sh` cuts the feature moments out of that recording, scales
+   each into the transparent iPhone frame (`footage/iphone-frame.png`), lays it over
+   a darkened AI sky or the masjid photo, adds the caption, and crossfades the
+   scenes. Per-scene in-points are in the script.
+
+The AI skies and the masjid photo come from the landing-site repo
+(`miqaat-landing/public/bg/*` and `public/masjid.webp`), copied into `assets/bg/`.
+
+## Note for the App Store listing
+
+This App Store cut uses the Simulator recording, which Apple accepts as device
+footage, and the end card carries no store badge or price. If a reviewer flags the
+captions or the title cards, the fallback is to upload a trimmed clip of the raw
+`session.mp4` on its own. For every social channel, the live cut has no such
 restriction.
 
 ## How it was built (reproducible)
 
-The build scripts are `scripts/` here in the repo, and `build/` in the working
-folder. Node uses the `motion-video` skill's own `node_modules` (symlinked in the
-working folder for puppeteer).
+Node uses the `motion-video` skill's own `node_modules` (symlinked here for
+puppeteer).
 
 ```bash
-# 1. brand (already done -> brand.json)
-node ~/.claude/skills/motion-video/scripts/mv.mjs brand --url https://www.miqaaat.com
+# cards, iphone frame + captions -> footage/
+node scripts/render-cards.mjs
+node scripts/render-overlays.mjs
 
-# 2. the three cards (open / jumuah / end / end-store) -> footage/card-*.png
-node build/render-cards.mjs
+# the live reel, both variants -> out/launch-v2-<variant>-silent.mp4
+bash scripts/make-live-reel.sh social
+bash scripts/make-live-reel.sh appstore
 
-# 3. the reel, both variants -> out/launch-<variant>-silent.mp4
-bash build/make-reel.sh social
-bash build/make-reel.sh appstore
+# the static fallback reel -> out/launch-<variant>-silent.mp4
+bash scripts/make-reel.sh social
+bash scripts/make-reel.sh appstore
 
-# 4. the carousel -> out/carousel/slide-*.png and carousel.pdf
-node build/render-carousel.mjs
-node build/make-pdf.mjs
+# the carousel -> out/carousel/slide-*.png and carousel.pdf
+node scripts/render-carousel.mjs
+node scripts/make-pdf.mjs
 ```
-
-Sources: the app's 6.9" App Store screenshots in
-`/Users/macbook/Documents/projects/miqaat/ios/screenshots/6.9/`.
 
 ## Adding the voice-over (Youssef)
 
@@ -101,14 +117,9 @@ Sources: the app's 6.9" App Store screenshots in
    `audio/launch-vo.mp4`.
 2. Source a dawn ambiance bed to `audio/ambiance-dawn.wav` (see
    `docs/audio-direction.md`).
-3. Mix:
-   ```bash
-   node ~/.claude/skills/motion-video/scripts/mv.mjs mix \
-     --v launch --vo audio/launch-vo.mp4 --music audio/ambiance-dawn.wav --music-start 0
-   ```
-   This ducks the ambiance under the voice, normalises to -16 LUFS, and writes the
-   final `out/launch-vo.mp4`. Re-run the picture note above if you change scene
-   lengths.
+3. Mix the voice over the ducked ambiance onto the live reel. The simplest is a
+   direct mux once the voice is placed; the mechanics (ducking, -16 LUFS, line
+   placement) are in `docs/audio-direction.md`.
 
 ## Scheduling
 

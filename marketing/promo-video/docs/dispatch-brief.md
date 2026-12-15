@@ -38,8 +38,8 @@ If an account cannot be scheduled, schedule the others and report which one fail
 Reel, 1080x1920 MP4:
 - Social (Instagram Reel, Facebook Reel, LinkedIn native video, TikTok):
   `/Users/macbook/Documents/projects/miqaat-campaign/out/launch-vo.mp4`
-  (until the voice-over is mixed, the silent master is
-  `/Users/macbook/Documents/projects/miqaat-campaign/out/launch-social-silent.mp4`)
+  (until the voice-over is mixed, the silent master is the live cut
+  `/Users/macbook/Documents/projects/miqaat-campaign/out/launch-v2-social-silent.mp4`)
 - Optional English-subtitled version for TikTok/Reels reach: burn
   `docs/subtitles-en.srt` onto the social cut if wanted.
 
@@ -50,7 +50,7 @@ Carousel, 8 slides, 1080x1350 PNG, in order:
   `/Users/macbook/Documents/projects/miqaat-campaign/out/carousel/carousel.pdf`
 
 Do NOT post the App Store cut
-(`/Users/macbook/Documents/projects/miqaat-campaign/out/launch-appstore-silent.mp4`)
+(`/Users/macbook/Documents/projects/miqaat-campaign/out/launch-v2-appstore-silent.mp4`)
 to social. That one is only for the App Store listing (it omits the App Store badge
 and link on purpose).
 

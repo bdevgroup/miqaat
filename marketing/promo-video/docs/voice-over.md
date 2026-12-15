@@ -12,21 +12,26 @@ guide for timing, not a pronunciation you need to follow.
 
 ---
 
-## Reel: `launch` (vertical, ~30s)
+## Reel: `launch` (vertical, 29.5s)
 
-| # | Scene (what is on screen) | Hold | Words |
+The reel is built from **live screen recordings of the real app** (captured in the
+iOS Simulator, location set to Istanbul), framed inside an iPhone and floated over
+the AI dawn skies and the masjid photo. The motion you see inside the phone is the
+app actually running: the countdown ticking, the Qibla map, the radio going live.
+
+| # | Scene (live app inside the iPhone) | Hold | Words |
 |---|---|---|---|
-| 1 | Open card: مِيقات wordmark on a dawn ground | ~3.5s | ~7 |
-| 2 | Home — "Pray on time." (accurate times + live countdown) | ~4.2s | ~8 |
-| 3 | Widget — "Always a glance away." | ~3.2s | silent |
-| 4 | Qibla — "Face the Kaaba." (AR Qibla through the camera) | ~4.0s | ~8 |
-| 5 | Jumu'ah card — Surah Al-Kahf and the Friday adhkar | ~4.0s | ~9 |
-| 6 | Radio — "Recitation, all day." | ~3.8s | ~8 |
-| 7 | Hadith — "A hadith each day." | ~3.5s | silent |
-| 8 | End card — name, tagline, link | ~3.8s | ~7 |
+| 1 | Open card: مِيقات wordmark on a dawn ground | ~4.0s | ~7 |
+| 2 | Home — live countdown to Maghrib ("Pray on time.") | ~5.0s | ~8 |
+| 3 | Qibla — the live map, great-circle line to Makkah ("Face the Kaaba.") | ~5.0s | ~8 |
+| 4 | Verse — Surah Al-Kahf of the day ("Surah Al-Kahf, ready.") | ~5.0s | ~9 |
+| 5 | Radio — a reciter playing live ("Recitation, all day.") | ~4.5s | ~8 |
+| 6 | Surah — Surah Ar-Rahman of the day ("A surah of the day.") | ~4.5s | silent |
+| 7 | End card — name, tagline, link | ~4.5s | ~7 |
 
-Two scenes (3 and 7) carry no voice line on purpose: the app's own on-screen
-headline does the talking, and the breath keeps the piece reverent, not rushed.
+Scene 6 carries no voice line on purpose: the app's own content does the talking,
+and the breath keeps the piece reverent, not rushed. The six lines below map to
+scenes 1 to 5 and 7.
 
 ### The lines, in order
 
@@ -66,15 +71,17 @@ you can shorten first.
 
 ---
 
-## On-screen copy (the cards I built, not the app screenshots)
+## On-screen copy (the captions and cards I set)
 
-The six app screenshots already carry their own headlines, so the only text I set
-is on the three cards:
+Each live scene has a short serif caption below the phone, in the house gold-on-black:
 
 - **Open card:** مِيقات · Miqāt · "Prayer times, Athan and Qibla"
-- **Jumu'ah card:** "Friday, set apart." / "Surah Al-Kahf and the Jumu'ah adhkar,
-  gathered for you."
-- **End card (social):** "مِيقات · Miqāt" / "Pray every prayer on time." / "Now on
+- **Home:** Prayer times / "Pray on time."
+- **Qibla:** Qibla / "Face the Kaaba."
+- **Verse:** Friday / "Surah Al-Kahf, ready."
+- **Radio:** Live radio / "Recitation, all day."
+- **Surah:** Each day / "A surah of the day."
+- **End card (social):** "مِيقات · Miqāt" / "Prayer times, Athan and Qibla" / "Now on
   the App Store" / apps.apple.com/app/id6843912169 / miqaaat.com
 - **End card (App Store cut):** same, with the App Store line and the apps.apple.com
   link removed (Apple rejects previews that show the App Store badge, the word
