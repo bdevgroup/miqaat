@@ -1,0 +1,383 @@
+{
+  "urls": [
+    "https://www.miqaaat.com"
+  ],
+  "vars": {
+    "--color-paper": "#211b12",
+    "--color-amber": "#a9781e",
+    "--color-amber-deep": "#8a6016",
+    "--color-night": "#f4efe4",
+    "--color-night-2": "#fbf8f1",
+    "--color-muted": "#6e6456",
+    "--color-line": "#ddd2bd"
+  },
+  "used": {
+    "headings": {
+      "#211b12": 17
+    },
+    "links": {
+      "#17130d": 8,
+      "#211b12": 4,
+      "#6e6456": 2
+    },
+    "buttons-text": {
+      "#211b12": 4
+    },
+    "backgrounds": {
+      "#f4efe4": 1,
+      "#fbf8f1": 1
+    },
+    "body-text": {
+      "#211b12": 1
+    }
+  },
+  "fonts": {
+    "display": "Inter",
+    "text": "Inter",
+    "mono": "JetBrains Mono"
+  },
+  "fontFiles": [
+    {
+      "family": "Inter",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-cyrillic-ext-400-normal.f572b170.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-cyrillic-400-normal.372704ff.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-greek-ext-400-normal.4ce1df5d.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-greek-400-normal.d7020e3c.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-vietnamese-400-normal.de4fc44f.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-latin-ext-400-normal.32a25442.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-latin-400-normal.ef6d3f52.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-cyrillic-ext-500-normal.fe0d9b14.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-cyrillic-500-normal.7c15bba8.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-greek-ext-500-normal.cbd51e2d.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-greek-500-normal.f41f43db.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-vietnamese-500-normal.7c0a695f.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-latin-ext-500-normal.d9b491de.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-latin-500-normal.b7b43ace.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-cyrillic-ext-600-normal.f7b3c15b.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-cyrillic-600-normal.2f42892a.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-greek-ext-600-normal.1f33d317.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-greek-600-normal.cc532937.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-vietnamese-600-normal.9d518599.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-latin-ext-600-normal.38b075d8.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-latin-600-normal.8fb1a964.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-cyrillic-ext-700-normal.74b516d2.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-cyrillic-700-normal.e9e5b2dc.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-greek-ext-700-normal.827cd618.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-greek-700-normal.97f0eeeb.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-vietnamese-700-normal.faf12809.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-latin-ext-700-normal.b63daa1a.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/inter-latin-700-normal.953b7aa5.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-cyrillic-ext-400-normal.64a6e830.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-cyrillic-400-normal.37a51f11.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-latin-ext-400-normal.b6d2befb.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-latin-400-normal.b60fe5ec.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-cyrillic-ext-600-normal.16ede95a.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-cyrillic-600-normal.5107454b.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-latin-ext-600-normal.19d8af60.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "600",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-latin-600-normal.7eba6137.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-cyrillic-ext-700-normal.0c73d147.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-cyrillic-700-normal.d6bd3314.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-latin-ext-700-normal.faa08336.woff2"
+    },
+    {
+      "family": "Caveat",
+      "weight": "700",
+      "url": "https://www.miqaaat.com/_next/static/media/caveat-latin-700-normal.9726ba42.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-cyrillic-ext-400-normal.17d05b18.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-cyrillic-400-normal.17524150.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-greek-400-normal.77d339c7.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-vietnamese-400-normal.553f85d1.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-latin-ext-400-normal.4d63b447.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-latin-400-normal.db9d659a.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-cyrillic-ext-500-normal.d9de1144.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-cyrillic-500-normal.ae6258df.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-greek-500-normal.89c6cba8.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-vietnamese-500-normal.3bbdce79.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-latin-ext-500-normal.b7bedb53.woff2"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/jetbrains-mono-latin-500-normal.af2e87f5.woff2"
+    },
+    {
+      "family": "Instrument Serif",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/instrument-serif-latin-ext-400-italic.62f67739.woff2"
+    },
+    {
+      "family": "Instrument Serif",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/instrument-serif-latin-400-italic.7cb8e1b9.woff2"
+    },
+    {
+      "family": "Instrument Serif",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/instrument-serif-latin-ext-400-normal.87b08ce1.woff2"
+    },
+    {
+      "family": "Instrument Serif",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/instrument-serif-latin-400-normal.e872e3f2.woff2"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/cormorant-garamond-cyrillic-ext-400-normal.a731b325.woff2"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/cormorant-garamond-cyrillic-400-normal.45ad9b64.woff2"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/cormorant-garamond-vietnamese-400-normal.8013fb29.woff2"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/cormorant-garamond-latin-ext-400-normal.d75a2a84.woff2"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weight": "400",
+      "url": "https://www.miqaaat.com/_next/static/media/cormorant-garamond-latin-400-normal.92f9a759.woff2"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/cormorant-garamond-cyrillic-ext-500-normal.d97f4cfb.woff2"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/cormorant-garamond-cyrillic-500-normal.abfcc86a.woff2"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/cormorant-garamond-vietnamese-500-normal.899649e4.woff2"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/cormorant-garamond-latin-ext-500-normal.3cab7b12.woff2"
+    },
+    {
+      "family": "Cormorant Garamond",
+      "weight": "500",
+      "url": "https://www.miqaaat.com/_next/static/media/cormorant-garamond-latin-500-normal.37a9a8cd.woff2"
+    }
+  ],
+  "logos": [
+    {
+      "tag": "link",
+      "url": "https://www.miqaaat.com/favicon.svg",
+      "alt": ""
+    },
+    {
+      "tag": "link",
+      "url": "https://www.miqaaat.com/favicon.svg",
+      "alt": ""
+    }
+  ]
+}

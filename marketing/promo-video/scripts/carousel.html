@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{--ink:#0e0c0a;--gold:#dfae56;--gold2:#c9922f;--cream:#f4efe4;--muted:#b8ab93;}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1350px;background:var(--ink);overflow:hidden;
+    font-family:"Hoefler Text","Didot",Georgia,serif}
+  .slide{position:relative;width:1080px;height:1350px;background:var(--ink)}
+  .bloom{position:absolute;left:50%;top:60%;width:1200px;height:1200px;margin-left:-600px;margin-top:-600px;
+    background:radial-gradient(circle,rgba(223,174,86,.16),rgba(14,12,10,0) 62%);pointer-events:none}
+  .vign{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(130% 92% at 50% 46%,rgba(14,12,10,0) 56%,rgba(6,5,4,.8) 100%)}
+  .grain{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.05;mix-blend-mode:soft-light;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+  .gi{font-style:italic;color:var(--gold)}
+  .kicker{position:absolute;top:80px;left:90px;z-index:3;font-size:26px;letter-spacing:.4em;text-transform:uppercase;
+    color:var(--gold);font-weight:600;padding-left:.4em}
+  .pageno{position:absolute;top:80px;right:96px;z-index:3;font-size:26px;letter-spacing:.2em;color:var(--muted)}
+  .ar{font-family:"Geeza Pro","Baghdad",serif}
+  .rule{width:120px;height:1px;background:linear-gradient(90deg,rgba(223,174,86,0),var(--gold),rgba(223,174,86,0))}
+
+  /* phone shot */
+  .shot{position:absolute;left:50%;top:150px;transform:translateX(-50%);height:960px;z-index:2;
+    border-radius:52px;box-shadow:0 40px 120px rgba(0,0,0,.6);}
+  .legend{position:absolute;left:0;right:0;bottom:118px;z-index:4;text-align:center;padding:0 140px}
+  .legend .p{font-size:42px;color:var(--muted);line-height:1.45}
+
+  /* centred text slides */
+  .center{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:0 120px}
+  .center .big{font-size:150px;color:var(--cream);line-height:1}
+  .center .name{font-size:44px;letter-spacing:.5em;text-transform:uppercase;color:var(--gold);margin-top:24px;padding-left:.5em}
+  .center .h{font-size:104px;color:var(--cream);line-height:1.08}
+  .center .sub{font-size:44px;color:var(--muted);margin-top:34px;line-height:1.5;max-width:820px}
+  .center .rule{margin:34px 0}
+  .list{z-index:3;position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 120px}
+  .list .title{font-size:84px;color:var(--cream);margin-bottom:60px;line-height:1.05}
+  .row{display:flex;gap:30px;align-items:baseline;padding:30px 0;border-top:1px solid rgba(223,174,86,.18)}
+  .row:last-child{border-bottom:1px solid rgba(223,174,86,.18)}
+  .row .d{color:var(--gold);font-size:40px;min-width:46px}
+  .row .rt{color:var(--cream);font-size:50px}
+  .row .rp{color:var(--muted);font-size:34px;margin-top:6px}
+  .foot{position:absolute;left:0;right:0;bottom:110px;z-index:4;text-align:center}
+  .foot .store{font-size:30px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);padding-left:.3em}
+  .foot .url{font-size:40px;color:var(--cream);margin-top:16px}
+  .foot .site{font-size:34px;color:var(--muted);margin-top:8px}
+  .brandline{position:absolute;bottom:70px;left:90px;z-index:4;font-size:26px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <div class="bloom" id="bloom"></div>
+  <div id="body"></div>
+  <div class="vign"></div>
+  <div class="grain"></div>
+</div>
+<script>
+const SHOTS = 'file:///Users/macbook/Documents/projects/miqaat/ios/screenshots/6.9/';
+const slides = [
+  // 1 cover
+  { type:'center', html:
+      '<div class="ar big">مِيقات</div>' +
+      '<div class="name">Miqāt</div>' +
+      '<div class="rule"></div>' +
+      '<div class="h serif" style="font-size:72px">Pray <span class="gi">on time.</span></div>' +
+      '<div class="sub">Prayer times, Athan and Qibla, made with care for the way you pray.</div>',
+    kicker:'Now on the App Store', pageno:'' },
+  // 2 home
+  { type:'shot', img:'01-home.png', kicker:'Prayer times', pageno:'01',
+    h:'Accurate times, a <span class="gi">live countdown.</span>', p:'Exact times for where you are, and the next prayer always counting down.' },
+  // 3 widget
+  { type:'shot', img:'03-widget.png', kicker:'Home Screen', pageno:'02',
+    h:'Always a <span class="gi">glance away.</span>', p:'Your next prayer on the Home Screen, in small and medium widgets.' },
+  // 4 qibla
+  { type:'shot', img:'02-qibla.png', kicker:'Qibla', pageno:'03',
+    h:'Face the <span class="gi">Kaaba.</span>', p:'An augmented-reality Qibla that points through your camera.' },
+  // 5 jumuah (text)
+  { type:'center', kicker:'Friday', pageno:'04', html:
+      '<div class="h serif">Friday, <span class="gi">set apart.</span></div>' +
+      '<div class="sub">Surah Al-Kahf and the Jumu’ah adhkar, gathered and ready when the day comes.</div>' },
+  // 6 radio
+  { type:'shot', img:'06-radio.png', kicker:'Recitation', pageno:'05',
+    h:'Recitation, <span class="gi">all day.</span>', p:'Live Qur’an radio with tafseer and named reciters you know.' },
+  // 7 daily (hadith)
+  { type:'shot', img:'05-hadith.png', kicker:'Each day', pageno:'06',
+    h:'A verse, a surah, <span class="gi">a hadith.</span>', p:'Something to reflect on, waiting each time you open the app.' },
+  // 8 close
+  { type:'foot', kicker:'', pageno:'', html:
+      '<div class="center"><div class="ar big" style="font-size:120px">مِيقات</div>' +
+      '<div class="name">Miqāt</div><div class="rule" style="margin:30px 0"></div>' +
+      '<div class="sub" style="color:var(--gold);font-size:50px">Pray every prayer on time.</div></div>',
+    foot:'<div class="store">Now on the App Store</div><div class="url">apps.apple.com/app/id6843912169</div><div class="site">miqaaat.com</div>' },
+];
+const n = parseInt(new URLSearchParams(location.search).get('slide')||'1',10);
+const s = slides[n-1];
+const body = document.getElementById('body');
+const bloom = document.getElementById('bloom');
+let out = '';
+if (s.kicker) out += `<div class="kicker">${s.kicker}</div>`;
+if (s.pageno) out += `<div class="pageno">${s.pageno} / 06</div>`;
+if (s.type === 'shot') {
+  bloom.style.top = '66%';
+  out += `<img class="shot" src="${SHOTS}${s.img}">`;
+  out += `<div class="legend"><div class="p">${s.p}</div></div>`;
+} else if (s.type === 'center') {
+  out += `<div class="center">${s.html}</div>`;
+} else if (s.type === 'foot') {
+  out += s.html;
+  out += `<div class="foot">${s.foot}</div>`;
+}
+body.innerHTML = out;
+document.title = 'ready';
+</script>
+</body>
+</html>
