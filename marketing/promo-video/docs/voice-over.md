@@ -19,19 +19,20 @@ iOS Simulator, location set to Istanbul), framed inside an iPhone and floated ov
 the AI dawn skies and the masjid photo. The motion you see inside the phone is the
 app actually running: the countdown ticking, the Qibla map, the radio going live.
 
-| # | Scene (live app inside the iPhone) | Hold | Words |
+| # | Scene (inside the iPhone) | Hold | Words |
 |---|---|---|---|
-| 1 | Open card: مِيقات wordmark on a dawn ground | ~4.0s | ~7 |
-| 2 | Home — live countdown to Maghrib ("Pray on time.") | ~5.0s | ~8 |
-| 3 | Qibla — the live map, great-circle line to Makkah ("Face the Kaaba.") | ~5.0s | ~8 |
-| 4 | Verse — Surah Al-Kahf of the day ("Surah Al-Kahf, ready.") | ~5.0s | ~9 |
-| 5 | Radio — a reciter playing live ("Recitation, all day.") | ~4.5s | ~8 |
-| 6 | Surah — Surah Ar-Rahman of the day ("A surah of the day.") | ~4.5s | silent |
-| 7 | End card — name, tagline, link | ~4.5s | ~7 |
+| 1 | Open card: مِيقات wordmark on a dawn ground | ~3.5s | ~7 |
+| 2+3 | Home — motion-graphic intro assembles, then the live countdown ("Pray on time.") | ~6.7s | ~8 |
+| 4 | Qibla — the live map, great-circle line to Makkah ("Face the Kaaba.") | ~4.5s | ~8 |
+| 5 | Verse — Surah Al-Kahf of the day ("Surah Al-Kahf, ready.") | ~4.8s | ~9 |
+| 6 | Radio — a reciter playing live ("Recitation, all day.") | ~4.3s | ~8 |
+| 7 | Surah — Surah Ar-Rahman of the day ("A surah of the day.") | ~4.3s | silent |
+| 8 | End card — name, tagline, link | ~4.2s | ~7 |
 
-Scene 6 carries no voice line on purpose: the app's own content does the talking,
-and the breath keeps the piece reverent, not rushed. The six lines below map to
-scenes 1 to 5 and 7.
+The Home beat (scenes 2 and 3) is one line, carried across the motion-graphic intro
+and the live screen. Scene 7 carries no voice line on purpose: the app's own content
+does the talking, and the breath keeps the piece reverent, not rushed. The six lines
+below map to the Home beat, Qibla, Verse, Radio and the end card.
 
 ### The lines, in order
 
