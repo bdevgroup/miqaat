@@ -1,7 +1,7 @@
 package com.developbettersolutions.miqaat
 
 import android.Manifest
-import android.annotation.SuppressLint
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,106 +9,97 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import com.developbettersolutions.miqaat.location.LocationRepository
-import com.developbettersolutions.miqaat.notifications.PrayerAlarmScheduler
-import com.developbettersolutions.miqaat.service.AdhanPrayerTimeService
-import com.developbettersolutions.miqaat.ui.PrayerTimesScreen
-import com.developbettersolutions.miqaat.ui.VerseOfDayCard
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.developbettersolutions.miqaat.i18n.ProvideAppLang
+import com.developbettersolutions.miqaat.ui.onboarding.OnboardingScreen
+import com.developbettersolutions.miqaat.ui.shell.AppScaffold
+import com.developbettersolutions.miqaat.ui.theme.Background
 import com.developbettersolutions.miqaat.ui.theme.MiqaatTheme
-import java.time.Instant
-import java.time.ZoneId
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import com.developbettersolutions.miqaat.vm.MiqaatViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            MiqaatTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    HomeScreen()
-                }
-            }
-        }
+        setContent { MiqaatApp() }
     }
 }
 
-@SuppressLint("MissingPermission") // currentDeviceLocation() checks the grant itself.
 @Composable
-private fun HomeScreen() {
+private fun MiqaatApp() {
     val context = LocalContext.current
-    val service = remember { AdhanPrayerTimeService() }
-    val locationRepo = remember { LocationRepository(context) }
-    val scope = rememberCoroutineScope()
+    val vm: MiqaatViewModel = viewModel()
+    val state by vm.state.collectAsStateWithLifecycle()
 
-    var location by remember { mutableStateOf(locationRepo.lastKnownOrDefault()) }
+    val locationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { result -> vm.onLocationPermission(result.values.any { it }) }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
+    val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (granted) {
-            scope.launch { locationRepo.currentDeviceLocation()?.let { location = it } }
-        }
-    }
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { /* result handled by the system; alarms are scheduled regardless */ }
+    ) { granted -> vm.refreshNotificationStatus(granted) }
+
+    fun hasLocationPermission(): Boolean =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+
+    fun needsNotificationPermission(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
 
     LaunchedEffect(Unit) {
-        if (locationRepo.hasLocationPermission()) {
-            locationRepo.currentDeviceLocation()?.let { location = it }
-        } else {
-            permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        vm.start()
+        vm.refreshNotificationStatus(NotificationManagerCompat.from(context).areNotificationsEnabled())
+        if (hasLocationPermission()) vm.onLocationPermission(true)
+        if (needsNotificationPermission()) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
-    // Keep prayer reminders armed for the current location.
-    LaunchedEffect(location) {
-        PrayerAlarmScheduler(context).schedule(location = location)
-    }
-
-    // Tick once a second to drive the countdown.
-    var now by remember { mutableStateOf(Instant.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = Instant.now()
-            delay(1000)
+    val onUseMyLocation: () -> Unit = {
+        vm.useCurrentLocation()
+        if (!hasLocationPermission()) {
+            locationPermission.launch(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+            )
         }
     }
 
-    val zone = ZoneId.of(location.zoneId)
-    val today = now.atZone(zone).toLocalDate()
-    val schedule = remember(location, today) { service.schedule(today, location) }
+    val onToggleNotifications: () -> Unit = {
+        val newValue = !state.settings.notificationsEnabled
+        vm.setNotificationsEnabled(newValue)
+        if (newValue && needsNotificationPermission()) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        PrayerTimesScreen(locationName = location.name, schedule = schedule, now = now)
-        VerseOfDayCard()
+    MiqaatTheme {
+        ProvideAppLang(state.settings.effectiveLanguage) {
+            Surface(modifier = Modifier.fillMaxSize(), color = Background) {
+                if (!state.settings.onboardingComplete) {
+                    OnboardingScreen(vm = vm, state = state, onRequestLocation = onUseMyLocation)
+                } else {
+                    AppScaffold(
+                        vm = vm,
+                        state = state,
+                        onToggleNotifications = onToggleNotifications,
+                        onUseMyLocation = onUseMyLocation,
+                    )
+                }
+            }
+        }
     }
 }

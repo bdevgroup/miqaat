@@ -5,24 +5,24 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * Fires at a prayer time: posts the athan notification, then re-arms the rolling
- * window so the following prayers (and the next day's) stay scheduled.
+ * Fires at a reminder's time: posts the (already localised) notification, then
+ * re-arms the rolling 5-day window so following reminders stay scheduled.
  */
 class PrayerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_PRAYER) return
-        val name = intent.getStringExtra(EXTRA_NAME) ?: return
-        val time = intent.getStringExtra(EXTRA_TIME).orEmpty()
+        val title = intent.getStringExtra(EXTRA_TITLE) ?: return
+        val body = intent.getStringExtra(EXTRA_BODY).orEmpty()
         val id = intent.getIntExtra(EXTRA_ID, 0)
 
-        PrayerNotifier(context).notifyPrayer(name, time, id)
+        PrayerNotifier(context).notify(title, body, id)
         PrayerAlarmScheduler(context).schedule()
     }
 
     companion object {
         const val ACTION_PRAYER = "com.developbettersolutions.miqaat.action.PRAYER"
-        const val EXTRA_NAME = "name"
-        const val EXTRA_TIME = "time"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_BODY = "body"
         const val EXTRA_ID = "id"
     }
 }
