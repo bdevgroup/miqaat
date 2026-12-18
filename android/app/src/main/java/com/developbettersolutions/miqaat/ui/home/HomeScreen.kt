@@ -43,6 +43,7 @@ import com.developbettersolutions.miqaat.ui.theme.Ink
 import com.developbettersolutions.miqaat.ui.theme.Muted
 import com.developbettersolutions.miqaat.ui.theme.Primary
 import com.developbettersolutions.miqaat.ui.theme.Secondary
+import com.developbettersolutions.miqaat.ui.content.DailyTabs
 import com.developbettersolutions.miqaat.vm.LocationState
 import com.developbettersolutions.miqaat.vm.MiqaatUiState
 
@@ -52,9 +53,8 @@ import com.developbettersolutions.miqaat.vm.MiqaatUiState
  * prayer grid, a slot for the daily content tabs and the support card. Every
  * card reads from the shared [MiqaatUiState]; no prayer maths happens here.
  *
- * The [DailyTabs] slot below [PrayerGrid] is owned by the Content feature
- * session (`content/` + `DailyTabs`/`VerseOfDay`) and is left as a placeholder
- * so the two sessions do not collide.
+ * The [DailyTabs] row below [PrayerGrid] renders the daily content (qibla /
+ * verse / surah / hadith) from the `content/` feature package.
  */
 @Composable
 fun HomeScreen(
@@ -131,8 +131,8 @@ fun HomeScreen(
         HijriCard(state)
         PrayerGrid(state)
 
-        // --- DailyTabs slot (owned by the Content session) ---------------------
-        // The verse / hadith / Kahf tabs render here once `content/` lands.
+        // Daily content tabs (qibla / verse / surah / hadith).
+        DailyTabs(state)
 
         SupportCard()
     }
