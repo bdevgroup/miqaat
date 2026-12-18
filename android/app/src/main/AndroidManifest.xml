@@ -10,6 +10,9 @@
         android:name="android.hardware.location"
         android:required="false" />
 
+    <!-- Haptic lock-in when the phone faces the Qibla. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <!-- Prayer-time reminders. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
@@ -27,6 +30,14 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Miqaat">
+
+        <!-- Google Maps key for the Qibla map. Supplied via a git-ignored
+             local.properties (MAPS_API_KEY) or the MAPS_API_KEY env var and never
+             committed; resolves to empty when absent, in which case the map is
+             gated off and the Qibla tab is compass-only. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
 
         <activity
             android:name=".MainActivity"
