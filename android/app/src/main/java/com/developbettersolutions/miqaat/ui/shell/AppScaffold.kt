@@ -92,7 +92,7 @@ fun AppScaffold(
                     onToggleNotifications = onToggleNotifications,
                     onOpenSettings = { showSettings = true },
                 )
-                Tab.QIBLA -> QiblaScreen(state)
+                Tab.QIBLA -> QiblaScreen(vm, state)
                 Tab.RADIO -> RadioScreen()
             }
         }

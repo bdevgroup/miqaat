@@ -20,6 +20,22 @@ val keystoreProperties = Properties().apply {
 val hasReleaseSigning =
     keystorePropertiesFile.exists() || System.getenv("MIQAAT_KEYSTORE") != null
 
+// Google Maps key for the Qibla map, read from a git-ignored `local.properties`
+// (MAPS_API_KEY=...) or the MAPS_API_KEY environment variable. Never committed.
+// When absent the map is gated off at runtime (BuildConfig.HAS_MAPS_KEY) and the
+// Qibla tab ships compass-only, so the build still works without a key.
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties = Properties().apply {
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use { load(it) }
+    }
+}
+val mapsApiKey: String = (
+    localProperties.getProperty("MAPS_API_KEY")
+        ?: System.getenv("MAPS_API_KEY")
+        ?: ""
+    ).trim()
+
 android {
     namespace = "com.developbettersolutions.miqaat"
     compileSdk = 35
@@ -30,6 +46,9 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        buildConfigField("boolean", "HAS_MAPS_KEY", mapsApiKey.isNotEmpty().toString())
     }
 
     signingConfigs {
