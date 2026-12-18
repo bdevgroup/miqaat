@@ -10,6 +10,10 @@
         android:name="android.hardware.location"
         android:required="false" />
 
+    <!-- Daily content (Qur'an verse / surah / hadith) is fetched from QuranEnc
+         and HadeethEnc, then cached for offline use. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Prayer-time reminders. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
