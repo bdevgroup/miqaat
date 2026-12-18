@@ -14,8 +14,9 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val title = intent.getStringExtra(EXTRA_TITLE) ?: return
         val body = intent.getStringExtra(EXTRA_BODY).orEmpty()
         val id = intent.getIntExtra(EXTRA_ID, 0)
+        val channelId = intent.getStringExtra(EXTRA_CHANNEL) ?: PrayerNotifier.DEFAULT_CHANNEL_ID
 
-        PrayerNotifier(context).notify(title, body, id)
+        PrayerNotifier(context).notify(title, body, id, channelId)
         PrayerAlarmScheduler(context).schedule()
     }
 
@@ -24,5 +25,6 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         const val EXTRA_TITLE = "title"
         const val EXTRA_BODY = "body"
         const val EXTRA_ID = "id"
+        const val EXTRA_CHANNEL = "channel"
     }
 }

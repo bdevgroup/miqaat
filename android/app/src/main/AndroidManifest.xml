@@ -10,14 +10,18 @@
         android:name="android.hardware.location"
         android:required="false" />
 
-    <!-- Daily content (Qur'an verse / surah / hadith) is fetched from QuranEnc
-         and HadeethEnc, then cached for offline use. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Haptic lock-in when the phone faces the Qibla. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Prayer-time reminders. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Live radio streaming + background playback (Media3 MediaSessionService). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
         android:allowBackup="true"
@@ -26,6 +30,14 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Miqaat">
+
+        <!-- Google Maps key for the Qibla map. Supplied via a git-ignored
+             local.properties (MAPS_API_KEY) or the MAPS_API_KEY env var and never
+             committed; resolves to empty when absent, in which case the map is
+             gated off and the Qibla tab is compass-only. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
 
         <activity
             android:name=".MainActivity"
@@ -49,6 +61,16 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- Background live-radio playback with lock-screen / notification controls. -->
+        <service
+            android:name=".audio.RadioPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

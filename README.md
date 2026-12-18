@@ -61,12 +61,22 @@ cross-platform wrapper:
 
 | Platform | Where | Status |
 | --- | --- | --- |
-| iOS (Swift · SwiftUI) | [`ios/`](ios/README.md) | Feature-complete, preparing for the App Store. Prayer times (parity-tested to the desktop, to the minute), Qibla, Hijri, athan audio, notifications, live radio and home-screen widgets — plus an **AR Qibla** that points you to the Kaaba through the camera. |
+| iOS (Swift · SwiftUI) | [`ios/`](ios/README.md) | **[Live on the App Store](https://apps.apple.com/app/id6843912169).** Prayer times (parity-tested to the desktop, to the minute), Qibla, Hijri, athan audio, notifications, live radio and home-screen widgets — plus an **AR Qibla** that points you to the Kaaba through the camera. |
 | Android (Kotlin · Compose) | [`android/`](android/README.md) | Native skeleton: the prayer-times UI, theme and launcher icon are in place against stub services; the `adhan` port, location and content clients are the next steps. |
 
 An earlier Expo / React-Native scaffold lives in [`mobile/`](mobile/README.md); it
 proved out the shared `@miqaat/content` package but has been **superseded** by the
 native apps above.
+
+### The iOS app
+
+Now shipping on the App Store, built in Swift / SwiftUI:
+
+[![Download on the App Store](https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=180x60)](https://apps.apple.com/app/id6843912169)
+
+| Home | Qibla | Radio | Settings |
+| --- | --- | --- | --- |
+| ![Miqat iOS home screen with the time-of-day hero, next-prayer countdown, Hijri date and prayer grid](docs/img/ios/home.png) | ![Miqat iOS Qibla screen with a map and a great-circle line to the Kaaba](docs/img/ios/qibla.png) | ![Miqat iOS live radio screen listing Quran and recitation stations](docs/img/ios/radio.png) | ![Miqat iOS settings with location, calculation method and athan reciter](docs/img/ios/settings.png) |
 
 ## Install
 
