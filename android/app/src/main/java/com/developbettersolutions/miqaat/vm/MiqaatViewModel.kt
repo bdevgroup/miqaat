@@ -18,6 +18,7 @@ import com.developbettersolutions.miqaat.notifications.PrayerAlarmScheduler
 import com.developbettersolutions.miqaat.prayer.Qibla
 import com.developbettersolutions.miqaat.prayer.SolarPhase
 import com.developbettersolutions.miqaat.service.AdhanPrayerTimeService
+import com.developbettersolutions.miqaat.service.CalculationCatalog
 import com.developbettersolutions.miqaat.service.HijriCalendar
 import com.developbettersolutions.miqaat.service.Location
 import java.time.Instant
@@ -222,7 +223,19 @@ class MiqaatViewModel(app: Application) : AndroidViewModel(app) {
     // --- Mutators (persist to DataStore; collectors react) -------------------
 
     fun setLanguage(lang: AppLang) = viewModelScope.launch { settingsStore.setLanguage(lang) }
-    fun setMethod(id: Int) = viewModelScope.launch { settingsStore.setMethod(id) }
+    fun setMethod(id: Int) = viewModelScope.launch {
+        settingsStore.setMethod(id)
+        // The Custom method (0) maps to adhan's "Other" base with 0 degree twilight
+        // angles, so without angles Fajr collapses to sunrise and Isha to sunset.
+        // Seed sensible defaults (18 degree Fajr, 17 degree Isha) the first time
+        // Custom is chosen, leaving any angles the user already set untouched.
+        if (id == CalculationCatalog.CUSTOM_METHOD_ID) {
+            val s = _state.value.settings
+            if (s.customFajrAngle == null && s.customIshaAngle == null && s.customIshaInterval == null) {
+                settingsStore.setCustomAngles(18.0, 17.0, null)
+            }
+        }
+    }
     fun setMadhab(id: Int) = viewModelScope.launch { settingsStore.setMadhab(id) }
     fun setCustomAngles(fajr: Double?, isha: Double?, interval: Int?) =
         viewModelScope.launch { settingsStore.setCustomAngles(fajr, isha, interval) }
