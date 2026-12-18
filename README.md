@@ -61,7 +61,7 @@ cross-platform wrapper:
 
 | Platform | Where | Status |
 | --- | --- | --- |
-| iOS (Swift · SwiftUI) | [`ios/`](ios/README.md) | **Live on the App Store.** Prayer times (parity-tested to the desktop, to the minute), Qibla, Hijri, athan audio, notifications, live radio and home-screen widgets — plus an **AR Qibla** that points you to the Kaaba through the camera. |
+| iOS (Swift · SwiftUI) | [`ios/`](ios/README.md) | **[Live on the App Store](https://apps.apple.com/app/id6843912169).** Prayer times (parity-tested to the desktop, to the minute), Qibla, Hijri, athan audio, notifications, live radio and home-screen widgets — plus an **AR Qibla** that points you to the Kaaba through the camera. |
 | Android (Kotlin · Compose) | [`android/`](android/README.md) | Native skeleton: the prayer-times UI, theme and launcher icon are in place against stub services; the `adhan` port, location and content clients are the next steps. |
 
 An earlier Expo / React-Native scaffold lives in [`mobile/`](mobile/README.md); it
@@ -71,6 +71,8 @@ native apps above.
 ### The iOS app
 
 Now shipping on the App Store, built in Swift / SwiftUI:
+
+[![Download on the App Store](https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=180x60)](https://apps.apple.com/app/id6843912169)
 
 | Home | Qibla | Radio | Settings |
 | --- | --- | --- | --- |
