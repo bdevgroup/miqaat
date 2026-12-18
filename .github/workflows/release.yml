@@ -109,12 +109,31 @@ jobs:
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
           if [ -z "${CSC_LINK}" ]; then
             echo "::notice::No CSC_LINK secret, macOS build will be unsigned"
             echo "MIQAAT_MAC_SIGN=0" >> "$GITHUB_ENV"
             exit 0
+          fi
+          # Signing is on (CSC_LINK present), so this is a real release build.
+          # Notarization is NOT optional here: a signed-but-unnotarized DMG
+          # still trips Gatekeeper ("Apple cannot check it for malicious
+          # software"), which is exactly what shipped in v1.3.2. electron-builder
+          # SILENTLY SKIPS notarization (build still succeeds) if any of the three
+          # credentials below is missing, so guard it here and fail loudly rather
+          # than publish a half-done build. To intentionally ship unsigned, unset
+          # the CSC_LINK secret. See docs/macos-signing.md.
+          missing=""
+          [ -z "${APPLE_ID}" ] && missing="$missing APPLE_ID"
+          [ -z "${APPLE_APP_SPECIFIC_PASSWORD}" ] && missing="$missing APPLE_APP_SPECIFIC_PASSWORD"
+          [ -z "${APPLE_TEAM_ID}" ] && missing="$missing APPLE_TEAM_ID"
+          if [ -n "${missing}" ]; then
+            echo "::error::macOS signing is configured (CSC_LINK present) but notarization secret(s) missing:${missing}. A signed build that is not notarized still fails Gatekeeper, so this release is stopped. Add the missing secret(s), or unset CSC_LINK to ship an unsigned build. See docs/macos-signing.md."
+            exit 1
           fi
           KEYCHAIN="$RUNNER_TEMP/miqaat-signing.keychain-db"
           KEYCHAIN_PWD="$(openssl rand -base64 24)"
