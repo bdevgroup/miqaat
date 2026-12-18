@@ -28,10 +28,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.developbettersolutions.miqaat.i18n.LocalAppLang
 import com.developbettersolutions.miqaat.i18n.tr
 import com.developbettersolutions.miqaat.model.Prayer
 import com.developbettersolutions.miqaat.ui.components.MiqCard
-import com.developbettersolutions.miqaat.ui.content.VerseOfDay
 import com.developbettersolutions.miqaat.ui.theme.Border
 import com.developbettersolutions.miqaat.ui.theme.Card
 import com.developbettersolutions.miqaat.ui.theme.Ink
@@ -141,10 +141,16 @@ fun HomeScreen(
             }
         }
 
-        // Verse of the day: real Al-Kahf ayah from QuranEnc, cache-first, with
-        // its enforced attribution line (Content session).
+        // Verse of the day (placeholder until the Content session wires the client)
         MiqCard {
-            VerseOfDay()
+            val lang = LocalAppLang.current
+            Text(tr("verse.title").uppercase(), color = Muted, fontWeight = FontWeight.SemiBold)
+            Text(
+                tr("content.loading"),
+                color = Ink,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+            Text(tr("verse.surah"), color = Muted, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
