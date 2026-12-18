@@ -9,10 +9,10 @@ import androidx.core.app.NotificationManagerCompat
 import com.developbettersolutions.miqaat.R
 
 /**
- * Creates the prayer-reminder notification channel and posts the athan
- * notification when a prayer time is reached. The athan audio clip is a next
- * step (the channel uses the default sound for now); on iOS the equivalent is
- * the closed-app athan alert.
+ * Creates the prayer-reminder notification channel and posts reminders (prayer
+ * times, the Thursday Al-Kahf reminder, the Friday Jumu'ah reminders). The athan
+ * audio clip / per-prayer sound is a next step (the Athan session); the channel
+ * uses the default sound until then.
  */
 class PrayerNotifier(context: Context) {
 
@@ -26,19 +26,19 @@ class PrayerNotifier(context: Context) {
         ).apply {
             description = "Reminders at each prayer time."
         }
-        val manager = appContext.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(channel)
+        appContext.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    /** Posts the athan notification for [prayerName] (e.g. "Dhuhr") at [timeText]. */
+    /** Posts a reminder with the given [title]/[body] under notification [id]. */
     @SuppressLint("MissingPermission") // guarded by canPost() below.
-    fun notifyPrayer(prayerName: String, timeText: String, id: Int) {
+    fun notify(title: String, body: String, id: Int) {
         if (!canPost()) return
         ensureChannel()
         val notification = NotificationCompat.Builder(appContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("$prayerName · $timeText")
-            .setContentText("It is time for $prayerName.")
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
@@ -46,9 +46,6 @@ class PrayerNotifier(context: Context) {
         NotificationManagerCompat.from(appContext).notify(id, notification)
     }
 
-    // Reflects the user's choice across versions: on Android 13+ this tracks the
-    // POST_NOTIFICATIONS runtime grant, and on earlier versions it is true unless
-    // the user turned notifications off.
     private fun canPost(): Boolean =
         NotificationManagerCompat.from(appContext).areNotificationsEnabled()
 
