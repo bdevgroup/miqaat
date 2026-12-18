@@ -14,3 +14,11 @@
 *.jks
 keystore.properties
 google-services.json
+
+# Athan audio bundled under res/raw (full athan athan_<id>, dua_after_athan,
+# and the trimmed athan_<id>_notif notification sounds). Resolved by name at
+# runtime; the app ships silent until the owner adds them, exactly like iOS.
+app/src/main/res/raw/*.mp3
+app/src/main/res/raw/*.ogg
+app/src/main/res/raw/*.wav
+app/src/main/res/raw/*.m4a

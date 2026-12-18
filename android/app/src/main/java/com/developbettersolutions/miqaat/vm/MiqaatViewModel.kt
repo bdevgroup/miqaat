@@ -3,10 +3,14 @@ package com.developbettersolutions.miqaat.vm
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.developbettersolutions.miqaat.audio.AthanPlayer
+import com.developbettersolutions.miqaat.audio.CustomReciterStore
+import com.developbettersolutions.miqaat.audio.ReciterCatalog
 import com.developbettersolutions.miqaat.data.AppSettings
 import com.developbettersolutions.miqaat.data.PinnedLocation
 import com.developbettersolutions.miqaat.data.SettingsStore
 import com.developbettersolutions.miqaat.i18n.AppLang
+import com.developbettersolutions.miqaat.model.Prayer
 import com.developbettersolutions.miqaat.location.LocationRepository
 import com.developbettersolutions.miqaat.model.PrayerSchedule
 import com.developbettersolutions.miqaat.model.PrayerTime
@@ -40,10 +44,20 @@ class MiqaatViewModel(app: Application) : AndroidViewModel(app) {
     private val locationRepo = LocationRepository(app)
     private val service = AdhanPrayerTimeService()
 
+    /** Plays the athan (foreground only) when a prayer time arrives, and backs
+     *  the Settings preview. Exposed so the UI can reflect its play state. */
+    val athanPlayer = AthanPlayer(app)
+
+    /** The user's uploaded athans, shared with the player and Settings. */
+    val customReciters = CustomReciterStore.get(app)
+
     private val _state = MutableStateFlow(MiqaatUiState())
     val state: StateFlow<MiqaatUiState> = _state.asStateFlow()
 
     private var started = false
+
+    /** The marker we are counting toward; the athan fires when it elapses. */
+    private var armed: PrayerTime? = null
 
     /** Begin the settings/ticker/location collectors. Idempotent. */
     fun start() {
@@ -137,8 +151,10 @@ class MiqaatViewModel(app: Application) : AndroidViewModel(app) {
     /** Next upcoming marker + countdown, rolling over to tomorrow's Fajr. */
     private fun updateNext() {
         val s = _state.value
+        fireAthanIfDue(s.now)
         val schedule = s.schedule
         if (schedule == null) {
+            armed = null
             _state.update { it.copy(next = null, countdown = "") }
             return
         }
@@ -151,7 +167,38 @@ class MiqaatViewModel(app: Application) : AndroidViewModel(app) {
                 ?.times?.firstOrNull { it.prayer.isPrayer }
         }
         val countdown = next?.let { formatCountdown(it.time.epochSecond - s.now.epochSecond) } ?: ""
+        armed = next
         _state.update { it.copy(next = next, countdown = countdown) }
+    }
+
+    /**
+     * If the armed instant has just elapsed (a real prayer, within the last
+     * minute so a long background gap does not trigger a late athan), play it.
+     * Foreground-only: the per-second tick that drives this pauses in the
+     * background, where the notification scheduler takes over instead.
+     */
+    private fun fireAthanIfDue(now: Instant) {
+        val due = armed ?: return
+        if (now.isBefore(due.time)) return
+        armed = null
+        if (!due.prayer.isPrayer) return
+        if (now.epochSecond - due.time.epochSecond >= 60) return
+        val reciterId = reciterFor(_state.value.settings, prayerKey(due.prayer))
+        if (reciterId == ReciterCatalog.NONE_ID) return
+        athanPlayer.play(reciterId)
+    }
+
+    /** The reciter id for a prayer: its per-prayer override, else the global one. */
+    private fun reciterFor(settings: AppSettings, prayerKey: String): String =
+        settings.perPrayerReciter[prayerKey]?.takeIf { it.isNotEmpty() } ?: settings.reciter
+
+    private fun prayerKey(prayer: Prayer): String = when (prayer) {
+        Prayer.FAJR -> "fajr"
+        Prayer.SUNRISE -> "sunrise"
+        Prayer.DHUHR -> "dhuhr"
+        Prayer.ASR -> "asr"
+        Prayer.MAGHRIB -> "maghrib"
+        Prayer.ISHA -> "isha"
     }
 
     // --- Heading (fed by the Qibla tab's sensors) ----------------------------
@@ -179,9 +226,33 @@ class MiqaatViewModel(app: Application) : AndroidViewModel(app) {
     fun setMadhab(id: Int) = viewModelScope.launch { settingsStore.setMadhab(id) }
     fun setCustomAngles(fajr: Double?, isha: Double?, interval: Int?) =
         viewModelScope.launch { settingsStore.setCustomAngles(fajr, isha, interval) }
-    fun setReciter(id: String) = viewModelScope.launch { settingsStore.setReciter(id) }
-    fun setPerPrayerReciter(prayerKey: String, id: String) =
-        viewModelScope.launch { settingsStore.setPerPrayerReciter(prayerKey, id) }
+    fun setReciter(id: String) = viewModelScope.launch {
+        athanPlayer.stop()
+        settingsStore.setReciter(id)
+    }
+    fun setPerPrayerReciter(prayerKey: String, id: String) = viewModelScope.launch {
+        athanPlayer.stop()
+        settingsStore.setPerPrayerReciter(prayerKey, id)
+    }
+
+    /** Toggle a Settings preview of a reciter's athan (athan only, no dua). */
+    fun previewReciter(id: String) {
+        if (athanPlayer.isPlaying.value) athanPlayer.stop() else athanPlayer.preview(id)
+    }
+
+    /**
+     * Delete a custom reciter and drop it everywhere it is selected: reset the
+     * global reciter to the default and clear any per-prayer override using it.
+     */
+    fun removeCustomReciter(id: String) = viewModelScope.launch {
+        athanPlayer.stop()
+        val s = _state.value.settings
+        if (s.reciter == id) settingsStore.setReciter(ReciterCatalog.DEFAULT_ID)
+        s.perPrayerReciter.filterValues { it == id }.keys.forEach {
+            settingsStore.setPerPrayerReciter(it, "")
+        }
+        customReciters.remove(id)
+    }
     fun setNotificationsEnabled(enabled: Boolean) =
         viewModelScope.launch { settingsStore.setNotificationsEnabled(enabled) }
     fun pin(location: Location) = viewModelScope.launch {
@@ -192,6 +263,11 @@ class MiqaatViewModel(app: Application) : AndroidViewModel(app) {
         resolveDeviceLocation()
     }
     fun completeOnboarding() = viewModelScope.launch { settingsStore.setOnboardingComplete(true) }
+
+    override fun onCleared() {
+        super.onCleared()
+        athanPlayer.stop()
+    }
 
     private fun formatCountdown(seconds: Long): String {
         val total = seconds.coerceAtLeast(0)
