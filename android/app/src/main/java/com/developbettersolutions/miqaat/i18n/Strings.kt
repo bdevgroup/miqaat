@@ -141,6 +141,7 @@ object Strings {
         "loc.using_gps" to e("Using your location", "Position actuelle", "موقعك الحالي"),
         "loc.use_mine" to e("Use my location", "Utiliser ma position", "استخدم موقعي"),
         "loc.search" to e("Search for a city", "Rechercher une ville", "ابحث عن مدينة"),
+        "loc.no_results" to e("No matches found", "Aucun résultat", "لا توجد نتائج", "کوئی نتیجہ نہیں"),
         "loc.quick_pick" to e("Quick pick", "Choix rapide", "اختيار سريع"),
         "settings.method" to e("Method", "Méthode", "الطريقة"),
         "settings.madhab" to e("Madhab", "Madhab", "المذهب"),

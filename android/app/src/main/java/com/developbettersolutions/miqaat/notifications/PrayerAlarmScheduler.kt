@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.developbettersolutions.miqaat.data.AppSettings
 import com.developbettersolutions.miqaat.data.SettingsStore
 import com.developbettersolutions.miqaat.i18n.AppLang
 import com.developbettersolutions.miqaat.i18n.Strings
@@ -51,7 +52,8 @@ class PrayerAlarmScheduler(context: Context) {
         val calc = settings ?: appSettings.calculation
         val lang = appSettings.effectiveLanguage
 
-        PrayerNotifier(appContext).ensureChannel()
+        val notifier = PrayerNotifier(appContext)
+        notifier.ensureChannel()
         val zone = ZoneId.of(loc.zoneId)
         val now = Instant.now()
         val today = now.atZone(zone).toLocalDate()
@@ -64,12 +66,17 @@ class PrayerAlarmScheduler(context: Context) {
                 if (!marker.prayer.isPrayer) continue
                 if (!marker.time.isAfter(now)) continue
                 val name = Strings.t("prayer.${prayerKey(marker.prayer)}", lang)
+                // The reciter for this prayer (its per-prayer override, else the
+                // global default) chooses the closed-app alert sound, delivered
+                // through a channel whose sound is that reciter's athan clip.
+                val reciterId = reciterFor(appSettings, prayerKey(marker.prayer))
                 arm(
                     alarmManager,
                     requestCode = offset * 100 + marker.prayer.ordinal,
                     triggerAt = marker.time,
                     title = Strings.t("notif.prayer.title", lang, name),
                     body = Strings.t("notif.prayer.body", lang, name),
+                    channelId = notifier.ensureReciterChannel(reciterId),
                 )
             }
 
@@ -110,8 +117,9 @@ class PrayerAlarmScheduler(context: Context) {
         triggerAt: Instant,
         title: String,
         body: String,
+        channelId: String = PrayerNotifier.DEFAULT_CHANNEL_ID,
     ) {
-        val pending = pendingIntent(requestCode, title, body)
+        val pending = pendingIntent(requestCode, title, body, channelId)
         val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             alarmManager.canScheduleExactAlarms()
         } else {
@@ -143,12 +151,18 @@ class PrayerAlarmScheduler(context: Context) {
         }
     }
 
-    private fun pendingIntent(requestCode: Int, title: String, body: String): PendingIntent {
+    private fun pendingIntent(
+        requestCode: Int,
+        title: String,
+        body: String,
+        channelId: String,
+    ): PendingIntent {
         val intent = Intent(appContext, PrayerAlarmReceiver::class.java).apply {
             action = PrayerAlarmReceiver.ACTION_PRAYER
             putExtra(PrayerAlarmReceiver.EXTRA_TITLE, title)
             putExtra(PrayerAlarmReceiver.EXTRA_BODY, body)
             putExtra(PrayerAlarmReceiver.EXTRA_ID, requestCode)
+            putExtra(PrayerAlarmReceiver.EXTRA_CHANNEL, channelId)
         }
         return PendingIntent.getBroadcast(
             appContext,
@@ -157,6 +171,10 @@ class PrayerAlarmScheduler(context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
+
+    /** The reciter id for a prayer: its per-prayer override, else the global one. */
+    private fun reciterFor(settings: AppSettings, prayerKey: String): String =
+        settings.perPrayerReciter[prayerKey]?.takeIf { it.isNotEmpty() } ?: settings.reciter
 
     private fun prayerKey(prayer: Prayer): String = when (prayer) {
         Prayer.FAJR -> "fajr"
