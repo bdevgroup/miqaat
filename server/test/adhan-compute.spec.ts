@@ -132,3 +132,46 @@ describe('computePrayerTimes', () => {
     });
   });
 });
+
+// Methods not covered by the online parity sweep (1–5).
+// Expected values: Aladhan /v1/timings, same date, coords and method.
+// Equinox date: no high-latitude rule involved.
+describe('method parameters match Aladhan', () => {
+  const EQUINOX = new Date('2026-03-20T12:00:00Z');
+
+  const localHM = (iso: string, tz: string) =>
+    new Date(iso).toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
+
+  const CASES = [
+    {
+      method: 12, label: 'Union Organization Islamic de France',
+      city: 'Paris', lat: 48.8566, lng: 2.3522, tz: 'Europe/Paris',
+      expected: { fajr: '05:45', maghrib: '19:03', isha: '20:12' },
+    },
+    {
+      method: 8, label: 'Gulf Region',
+      city: 'Riyadh', lat: 24.7136, lng: 46.6753, tz: 'Asia/Riyadh',
+      expected: { fajr: '04:35', maghrib: '18:04', isha: '19:34' },
+    },
+    {
+      method: 7, label: 'Institute of Geophysics, Tehran',
+      city: 'Tehran', lat: 35.6892, lng: 51.389, tz: 'Asia/Tehran',
+      expected: { fajr: '04:45', maghrib: '18:34', isha: '19:21' },
+    },
+  ];
+
+  it.each(CASES)('method $method ($label) in $city', ({ method, lat, lng, tz, expected }) => {
+    const t = computePrayerTimes({ lat, lng, date: EQUINOX, method, madhab: 0 });
+    expect({
+      fajr: localHM(t.fajr, tz),
+      maghrib: localHM(t.maghrib, tz),
+      isha: localHM(t.isha, tz),
+    }).toEqual(expected);
+  });
+
+  it('Gulf Region (8) puts Isha exactly 90 minutes after Maghrib', () => {
+    const t = computePrayerTimes({ lat: 24.7136, lng: 46.6753, date: EQUINOX, method: 8, madhab: 0 });
+    const minsAfter = (new Date(t.isha).getTime() - new Date(t.maghrib).getTime()) / 60_000;
+    expect(Math.round(minsAfter)).toBe(90);
+  });
+});
