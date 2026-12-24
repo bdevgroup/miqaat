@@ -12,7 +12,8 @@ export interface PrayerTimesResult {
 /**
  * Aladhan method IDs → adhan-js CalculationMethod factory + optional overrides.
  * Methods not in adhan-js fall back to CalculationMethod.Other() with custom angles.
- * Reference: https://aladhan.com/calculation-methods
+ * Reference: https://api.aladhan.com/v1/methods
+ * Aladhan IDs: 0 Qum, 7 Tehran, 8 Gulf, 12 UOIF France, 16 Dubai.
  */
 function paramsForAladhanMethod(methodId: number): adhan.CalculationParameters {
   switch (methodId) {
@@ -22,16 +23,20 @@ function paramsForAladhanMethod(methodId: number): adhan.CalculationParameters {
     case 3: return adhan.CalculationMethod.MuslimWorldLeague();
     case 4: return adhan.CalculationMethod.UmmAlQura();
     case 5: return adhan.CalculationMethod.Egyptian();
-    case 7: {
+    case 7: return adhan.CalculationMethod.Tehran();
+    case 8: { // Gulf Region
       const p = adhan.CalculationMethod.Other();
-      p.fajrAngle = 16; p.ishaAngle = 14; p.maghribAngle = 4;
+      p.fajrAngle = 19.5; p.ishaAngle = 0; p.ishaInterval = 90;
       return p;
     }
-    case 8: return adhan.CalculationMethod.Dubai();
     case 9: return adhan.CalculationMethod.Kuwait();
     case 10: return adhan.CalculationMethod.Qatar();
     case 11: return adhan.CalculationMethod.Singapore();
-    case 12: return adhan.CalculationMethod.Tehran();
+    case 12: { // UOIF France
+      const p = adhan.CalculationMethod.Other();
+      p.fajrAngle = 12; p.ishaAngle = 12;
+      return p;
+    }
     case 13: return adhan.CalculationMethod.Turkey();
     case 15: return adhan.CalculationMethod.MoonsightingCommittee();
     default: return adhan.CalculationMethod.MuslimWorldLeague();
