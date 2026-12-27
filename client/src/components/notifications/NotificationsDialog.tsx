@@ -12,12 +12,14 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Bell, BellOff, AlertCircle, Play } from 'lucide-react';
 import {
-  PRAYER_ORDER, PRAYER_LABELS, type AppSettings, type PrayerName,
+  PRAYER_ORDER, PRAYER_LABELS, RECITERS, type AppSettings, type PrayerName,
 } from '@/types';
 import { useUpdateSettings } from '@/hooks/useSettings';
 import { useAudio } from '@/stores/audio';
 import { useI18n } from '@/i18n/useI18n';
-import { resolveReciter, resolveAthanSource } from '@/lib/reciter';
+import {
+  resolveReciter, resolveAthanSource, PRE_SOUND_PRAYERS, preSoundKey,
+} from '@/lib/reciter';
 import { useCustomReciters } from '@/hooks/useCustomReciters';
 import { toast } from 'sonner';
 
@@ -36,6 +38,11 @@ const PER_PRAYER_KEY: Record<PrayerName, keyof AppSettings> = {
 
 const DUA_URL = './audio/dua-after-athan.mp3';
 
+// Sounds offered for the per-prayer pre-alert picker — the built-in athan
+// recordings, minus "No Athan" (the empty "use default" option covers the
+// silent case). Reuses the shipped assets rather than new audio.
+const PRE_ALERT_SOUNDS = RECITERS.filter((r) => r.id !== 'none');
+
 // Prayers you can test — sunrise excluded because it never plays an athan.
 const TESTABLE_PRAYERS: PrayerName[] = [
   'fajr', 'dhuhr', 'asr', 'maghrib', 'isha',
@@ -45,7 +52,7 @@ export function NotificationsDialog({ settings }: { settings: AppSettings }) {
   const [open, setOpen] = useState(false);
   const [testPrayer, setTestPrayer] = useState<PrayerName>('dhuhr');
   const update = useUpdateSettings();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { play, playChain } = useAudio();
   const customReciters = useCustomReciters();
   const apiUrl = (typeof window !== 'undefined' && window.__API_URL__) || '';
@@ -102,6 +109,14 @@ export function NotificationsDialog({ settings }: { settings: AppSettings }) {
       }
     } else {
       toast.warning('Reciter is set to "No Athan" — no audio will play.');
+    }
+  };
+
+  /** Preview a pre-alert sound (built-in reciter id) from the picker. */
+  const previewPreSound = (reciterId: string) => {
+    const source = resolveAthanSource(reciterId, customReciters.data, apiUrl);
+    if (source) {
+      play(source.url, { context: 'manual', reciterId: source.reciterId });
     }
   };
 
@@ -202,6 +217,59 @@ export function NotificationsDialog({ settings }: { settings: AppSettings }) {
                 <SelectItem value="30">30 {t('notif.min_before')}</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+
+          <Separator />
+
+          <div className="flex flex-col gap-3">
+            <div>
+              <Label>{t('notif.pre_sound_title')}</Label>
+              <div className="text-xs text-muted-foreground">{t('notif.pre_sound_desc')}</div>
+            </div>
+            <ul className="flex flex-col gap-1.5">
+              {PRE_SOUND_PRAYERS.map((name) => {
+                const soundKey = preSoundKey(name);
+                if (!soundKey) return null;
+                const value = (settings[soundKey] as string) || '';
+                return (
+                  <li
+                    key={name}
+                    className="flex items-center gap-2 rounded-md border bg-card px-3 py-2"
+                  >
+                    <Label className="flex-1 text-sm">{t(`prayer.${name}`)}</Label>
+                    <Select
+                      value={value || 'default'}
+                      onValueChange={(v) =>
+                        update.mutate({ [soundKey]: v === 'default' ? '' : v } as Partial<AppSettings>)
+                      }
+                    >
+                      <SelectTrigger className="h-8 w-40 text-xs" disabled={!master}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="default">{t('notif.use_default')}</SelectItem>
+                        {PRE_ALERT_SOUNDS.map((r) => (
+                          <SelectItem key={r.id} value={r.id}>
+                            {lang === 'ar' && r.nameAr ? r.nameAr : r.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 shrink-0"
+                      disabled={!master || !value}
+                      onClick={() => previewPreSound(value)}
+                      aria-label={t('notif.preview')}
+                    >
+                      <Play className="h-3.5 w-3.5" />
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
 
           <Separator />

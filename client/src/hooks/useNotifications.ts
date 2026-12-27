@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { PrayerTimesResponse, AppSettings, PrayerName } from '@/types';
 import { PRAYER_ORDER, PRAYER_LABELS } from '@/types';
 import { useTick } from '@/contexts/TickContext';
+import { useAudio } from '@/stores/audio';
+import { resolvePreAlertSound, resolveAthanSource } from '@/lib/reciter';
 
 // Widened to 60s so a throttled tick (background tab, OS sleep) doesn't miss
 // the firing window. We de-dupe per prayer per date via firedRef.
@@ -21,11 +23,16 @@ const PER_PRAYER_KEY: Record<PrayerName, keyof AppSettings> = {
  *  - Pre-alert (X minutes before prayer) as an OS toast.
  *  - OS toast at exact prayer time.
  *
- * Audio is intentionally NOT fired here. The main process schedules a
- * dedicated always-on-top "athan popup" window via `athan-scheduler.ts`,
- * which owns the audio playback regardless of whether the main window is
- * visible. This avoids: (a) double playback when both fire, (b) the
- * background-throttling miss when the main window is hidden in tray.
+ * The scheduled Athan audio is intentionally NOT fired here. The main
+ * process schedules a dedicated always-on-top "athan popup" window via
+ * `athan-scheduler.ts`, which owns that playback regardless of whether the
+ * main window is visible. This avoids: (a) double playback when both fire,
+ * (b) the background-throttling miss when the main window is hidden in tray.
+ *
+ * The one exception is the optional per-prayer pre-alert sound (v1.1.x): the
+ * main process doesn't schedule the reminder, so when a prayer has a sound
+ * override we play it here via the renderer's audio store. No double-play —
+ * the pre-alert and the Athan itself fire at different times.
  */
 export function useNotifications(
   times: PrayerTimesResponse | undefined,
@@ -59,7 +66,10 @@ export function useNotifications(
 
       const prayerTime = new Date(times[name]).getTime();
 
-      // Pre-alert — just an OS toast, no athan.
+      // Pre-alert — OS toast plus an optional per-prayer reminder sound.
+      // When the prayer has a sound override we play that athan in-app and
+      // silence the OS chime (so they don't double up); otherwise we keep the
+      // default OS notification chime, unchanged from before v1.1.x.
       if (preMs > 0) {
         const preKey = `${times.date}-${name}-pre`;
         const preFireAt = prayerTime - preMs;
@@ -70,11 +80,26 @@ export function useNotifications(
           !firedRef.current.has(preKey)
         ) {
           firedRef.current.add(preKey);
+
+          const soundId = resolvePreAlertSound(name, settings);
+          if (soundId) {
+            const source = resolveAthanSource(soundId, undefined, '');
+            if (source) {
+              // `manual` context: this is a reminder, not the scheduled
+              // Athan, so the now-playing banner stays hidden.
+              useAudio.getState().play(source.url, {
+                context: 'manual',
+                prayerName: name,
+                reciterId: source.reciterId,
+              });
+            }
+          }
+
           if (canToast) {
             try {
               new Notification(`${PRAYER_LABELS[name]} in ${preMinutes} min`, {
                 body: `${PRAYER_LABELS[name]} starts in ${preMinutes} minutes.`,
-                silent: false,
+                silent: soundId != null,
               });
             } catch {}
           }

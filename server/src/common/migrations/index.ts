@@ -14,6 +14,7 @@ import { migration012FlushCorruptedCache } from './012_flush_corrupted_cache';
 import { migration013ContentCache } from './013_content_cache';
 import { migration014HadithTafsirCache } from './014_hadith_tafsir_cache';
 import { migration015LibraryCache } from './015_library_cache';
+import { migration016PerPrayerPreSound } from './016_per_prayer_pre_sound';
 
 type Migration = { version: number; up: (db: any) => void };
 
@@ -33,6 +34,7 @@ const MIGRATIONS: Migration[] = [
   migration013ContentCache,
   migration014HadithTafsirCache,
   migration015LibraryCache,
+  migration016PerPrayerPreSound,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

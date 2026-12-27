@@ -13,6 +13,41 @@ const PER_PRAYER_RECITER_KEY: Partial<Record<PrayerName, keyof AppSettings>> = {
  * so it sits in the same single string field as built-in reciter ids
  * (`makkah`, `madina`, ...) without needing a parallel column.
  */
+/**
+ * Per-prayer pre-alert sound override keys. Empty value → fall back to the
+ * default OS notification chime. No sunrise entry (never plays an athan),
+ * matching PER_PRAYER_RECITER_KEY above.
+ */
+const PRE_SOUND_KEY: Partial<Record<PrayerName, keyof AppSettings>> = {
+  fajr: 'pre_sound_fajr',
+  dhuhr: 'pre_sound_dhuhr',
+  asr: 'pre_sound_asr',
+  maghrib: 'pre_sound_maghrib',
+  isha: 'pre_sound_isha',
+};
+
+/** Prayers that can have a pre-alert sound picker, in display order. */
+export const PRE_SOUND_PRAYERS: PrayerName[] = [
+  'fajr', 'dhuhr', 'asr', 'maghrib', 'isha',
+];
+
+/** The settings key holding a prayer's pre-alert sound override, if any. */
+export function preSoundKey(prayer: PrayerName): keyof AppSettings | undefined {
+  return PRE_SOUND_KEY[prayer];
+}
+
+/**
+ * Resolve the pre-alert reminder sound for a prayer. Returns a built-in
+ * reciter id to play as the reminder, or null to fall back to the default
+ * OS notification chime (the behaviour for every prayer before v1.1.x).
+ */
+export function resolvePreAlertSound(prayer: PrayerName, settings: AppSettings): string | null {
+  const key = PRE_SOUND_KEY[prayer];
+  if (!key) return null;
+  const value = (settings[key] as string | undefined)?.trim();
+  return value && value.length > 0 ? value : null;
+}
+
 const CUSTOM_PREFIX = 'custom:';
 
 export function isCustomReciterId(id: string): boolean {
