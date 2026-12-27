@@ -100,6 +100,15 @@ export interface AppSettings {
   reciter_asr: string;
   reciter_maghrib: string;
   reciter_isha: string;
+  /** Per-prayer pre-alert sound override. Empty = default OS notification
+   *  chime; otherwise a built-in reciter id (makkah/madina/alaqsa/egypt)
+   *  played as the reminder. Sunrise has no entry (never plays an athan),
+   *  mirroring the reciter_* overrides above. */
+  pre_sound_fajr: string;
+  pre_sound_dhuhr: string;
+  pre_sound_asr: string;
+  pre_sound_maghrib: string;
+  pre_sound_isha: string;
   passed_dim_mode: 'all' | 'current';
   hero_ambient: string;
   jumuah_enhancements: string;

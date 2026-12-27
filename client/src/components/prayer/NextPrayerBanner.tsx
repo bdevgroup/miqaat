@@ -1,5 +1,6 @@
 import { Card } from '@/components/ui/card';
 import { Countdown } from './Countdown';
+import { TasbihWidget } from './TasbihWidget';
 import { StarMotif } from '@/components/motifs/StarMotif';
 import type { NextPrayer } from '@/hooks/useNextPrayer';
 import { formatTime } from '@/lib/time';
@@ -133,6 +134,8 @@ export function NextPrayerBanner({
             </div>
           )}
         </div>
+
+        <TasbihWidget tz={tz} ambient={!!phase} />
       </div>
     </Card>
   );

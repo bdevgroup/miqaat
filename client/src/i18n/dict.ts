@@ -237,6 +237,17 @@ export const DICT: Dict = {
   'notif.per_prayer': { en: 'Per prayer', fr: 'Par prière', ar: 'لكل صلاة' },
   'notif.sound':       { en: 'Sound', fr: 'Son', ar: 'الصوت' },
   'notif.use_default': { en: 'Use default', fr: 'Par défaut', ar: 'الافتراضي' },
+  'notif.pre_sound_title': {
+    en: 'Pre-alert sound',
+    fr: 'Son du rappel',
+    ar: 'صوت التذكير المسبق',
+  },
+  'notif.pre_sound_desc': {
+    en: 'Play a chosen Athan as the reminder instead of the default chime.',
+    fr: 'Jouer un Athan choisi comme rappel au lieu du carillon par défaut.',
+    ar: 'تشغيل أذان مختار كتذكير بدلاً من النغمة الافتراضية.',
+  },
+  'notif.preview':     { en: 'Preview', fr: 'Aperçu', ar: 'معاينة' },
   'notif.pre_title':  { en: 'Remind me in advance', fr: 'Me prévenir à l’avance', ar: 'ذكّرني قبل الوقت' },
   'notif.pre_desc':   { en: 'Fire an earlier reminder before each enabled prayer.', fr: 'Envoie un rappel avant chaque prière activée.', ar: 'أرسل تذكيرًا قبل كل صلاة مفعّلة.' },
   'notif.at_prayer':  { en: 'At prayer time', fr: 'À l’heure de la prière', ar: 'عند وقت الصلاة' },
@@ -898,6 +909,15 @@ export const DICT: Dict = {
   'jumuah.salawat.unit': { en: 'today', fr: 'aujourd’hui', ar: 'اليوم' },
   'jumuah.salawat.reset': { en: 'Reset today’s count', fr: 'Réinitialiser le compteur du jour', ar: 'إعادة تصفير عدّ اليوم' },
   'jumuah.salawat.daily_reset': { en: 'Resets at midnight (local time).', fr: 'Réinitialisation à minuit (heure locale).', ar: 'يُعاد التصفير عند منتصف الليل (التوقيت المحلي).' },
+
+  // Tasbih widget on the next-prayer banner — Fatima's tasbih (33/33/34).
+  'tasbih.title':        { en: 'Tasbih', fr: 'Tasbih', ar: 'تسبيح' },
+  'tasbih.subhanallah':  { en: 'SubḥānAllāh', fr: 'SoubhanAllah', ar: 'سبحان الله' },
+  'tasbih.alhamdulillah':{ en: 'al-Ḥamdu lillāh', fr: 'Al-Hamdou lillah', ar: 'الحمد لله' },
+  'tasbih.allahuakbar':  { en: 'Allāhu Akbar', fr: 'Allahou Akbar', ar: 'الله أكبر' },
+  'tasbih.complete':     { en: 'Complete', fr: 'Terminé', ar: 'اكتمل' },
+  'tasbih.tap':          { en: 'Tap to count', fr: 'Touchez pour compter', ar: 'انقر للعدّ' },
+  'tasbih.reset':        { en: 'Reset', fr: 'Réinitialiser', ar: 'إعادة التصفير' },
 
   /* Settings — Jumu'ah */
 
